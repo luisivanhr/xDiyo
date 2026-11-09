@@ -69,7 +69,13 @@ class TemporalEventStore:
     be resolved upstream. A full fixture schedule freezes round anchors; an
     explicit round_issue_at preserves the original anchor after rescheduling.
     """
-    def __init__(self, history, team_seasons, *, schedule=None, provenance=None):
+    def __init__(self, history, team_seasons, *, schedule=None, provenance=None, phase_context=None):
+        from .phase_context import PhaseRankLookup
+        if phase_context is not None and not isinstance(phase_context, PhaseRankLookup):
+            raise TypeError('phase_context must be an immutable PhaseRankLookup.')
+        # Graph identity stays unchanged. Context has a separate source identity
+        # in the model configuration and is checked before every preparation.
+        self.phase_context = phase_context
         h = isolated_frame(history).reset_index(drop=True)
         required = [*MATCH_KEYS, "team_id", "opponent_id", "side", "kickoff_at",
                     "status", "goals_for", "goals_against"]

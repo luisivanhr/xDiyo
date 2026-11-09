@@ -5,6 +5,7 @@ import math
 import pandas as pd
 from .spatial import GraphHeatmaps
 from .extensions import BoundaryMemory, StatisticsForecast, GoalAuxiliary
+from .phase_context import PhaseRankFeatures
 
 CLASS_ORDER = (1, 0, -1)  # Native Outcome(perspective="home"): win, draw, loss.
 ENTRY_ORDER = ("retained", "promoted", "relegated", "unknown")
@@ -43,8 +44,17 @@ class TemporalGraphConfig:
     observed_gap_scale_days: float = 7.
     observed_gap_recent_days: float = 30.
     sender_state_mode: str = "updated"
+    phase_rank_features: PhaseRankFeatures | None = None
 
     def __post_init__(self):
+        if self.phase_rank_features is not None:
+            if not isinstance(self.phase_rank_features, PhaseRankFeatures):
+                raise TypeError('phase_rank_features must be PhaseRankFeatures or None.')
+            if self.temporal_mode == 'historical' or any(x is not None for x in
+                    (self.boundary_memory, self.statistics_forecast, self.heatmaps)):
+                raise ValueError('Native phase/rank context supports snapshot/time_features without other extensions.')
+            if any('rank' in x.lower() or 'countdown' in x.lower() for x in (*self.statistics, *self.fixture_features)):
+                raise ValueError('Native phase/rank context cannot also enter ordinary feature selections.')
         from .observed_gap import LEGACY_GAP_ENCODING, BOUNDED_GAP_ENCODING
         if self.fixture_gap_encoding not in (LEGACY_GAP_ENCODING, BOUNDED_GAP_ENCODING):
             raise ValueError('Unsupported fixture_gap_encoding.')

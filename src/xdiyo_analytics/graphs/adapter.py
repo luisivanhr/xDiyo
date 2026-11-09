@@ -436,6 +436,8 @@ class _Backend:
         if self.config.statistics_forecast is not None:
             digest.update(json.dumps(self.statistics_scale.state(), sort_keys=True).encode())
         config_state = asdict(self.config)
+        if config_state['phase_rank_features'] is None:
+            del config_state['phase_rank_features']  # Preserve all pre-context model versions.
         from .observed_gap import LEGACY_GAP_ENCODING, GAP_CONFIG_FIELDS
         if self.config.fixture_gap_encoding == LEGACY_GAP_ENCODING:
             for name in GAP_CONFIG_FIELDS:

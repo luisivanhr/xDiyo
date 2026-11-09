@@ -95,6 +95,9 @@ class GroupPlan:
                 meta[f'{side}_observed_gap_days'] = numeric[:, column]
                 meta[f'{side}_latest_eligible_observed_at'] = pd.to_datetime(observed_at, utc=True)
                 meta[f'{side}_has_eligible_observation'] = observed_at != missing_time
+        if self.config.phase_rank_features is not None:
+            meta = meta.copy()
+            meta['_phase_cutoff'] = self.config.history_cutoff(time)
         return positions, snap, home, away, meta, numeric
 
     def _summarize(self, index, numeric):
@@ -140,6 +143,7 @@ class PreparedGroups:
         from .temporal import time_encoding_key
         self._time_encoding_key = time_encoding_key(preprocessor.config)
         self._fixture_encoding_key = tuple(preprocessor.fixture_encoded_columns)
+        self._phase_encoding_key = repr(preprocessor.phase_schema)
         from ..training.residency import InputResident
         self._resident = InputResident(device, input_cache_policy)
         if self._resident.pool is not None:
@@ -154,7 +158,10 @@ class PreparedGroups:
         def cpu():
             p, prep = self._fixed_plan, self._fixed_preprocessor
             return prepare_group(p.raw(index, columns=prep.snapshot_columns(p.store)), prep, 'cpu', p.store, reconstruction_targets=self.reconstruction_targets)
-        return self._resident.lease((self._time_encoding_key, self._fixture_encoding_key, index), cpu, lambda: self[index])
+        key = (self._time_encoding_key, self._fixture_encoding_key, index)
+        if self.preprocessor.phase_schema is not None:
+            key += (self._phase_encoding_key,)
+        return self._resident.lease(key, cpu, lambda: self[index])
 
     def segment_lease(self, index, since, teams):
         """Cache immutable segment inputs only; learned carry is added by replay."""

@@ -51,6 +51,33 @@ class GraphPreprocessor:
         self._edge_cache = None
         self._map_cache = None
         self._temporal_index = None
+        self._phase_context = None
+        self._phase_edges = None
+        self._persist_edge_schema = True
+
+    @property
+    def phase_schema(self):
+        spec = self.config.phase_rank_features
+        return spec.schema() if spec is not None else None
+
+    @property
+    def phase_edge_columns(self):
+        spec = self.config.phase_rank_features
+        columns = spec.edge_columns if spec is not None else ()
+        return (*columns, *(name+'__missing' for name in columns))
+
+    def bind_context(self, store):
+        spec = self.config.phase_rank_features
+        if spec is None:
+            return
+        source = getattr(store, 'phase_context', None)
+        if source is None or source.source_id != spec.source_id or source.policy != spec.policy:
+            raise ValueError('Graph context source is absent or disagrees with the configured identity.')
+        identity = (id(store), store.version, source.source_id)
+        if self._phase_edges is None or self._phase_edges[0] != identity:
+            values = source.edges(store._history).astype(np.float32) if spec.edge_columns else None
+            self._phase_edges = (identity, values)
+        self._phase_context = source
 
     @property
     def temporal_columns(self):
@@ -61,7 +88,25 @@ class GraphPreprocessor:
 
     @property
     def edge_dim(self):
-        return 2*len(self.edge_columns) + len(self.leagues) + 2 + len(self.temporal_columns)
+        return 2*len(self.edge_columns) + len(self.leagues) + 2 + len(self.temporal_columns) + len(self.phase_edge_columns)
+
+    @property
+    def edge_encoded_columns(self):
+        columns = (*(name+'__standardized' for name in self.edge_columns),
+                   *(name+'__missing' for name in self.edge_columns),
+                   'receiver_is_home', 'competition_id=unknown',
+                   *(f'competition_id={key}' for key, _ in sorted(self.leagues.items(), key=lambda item: item[1])),
+                   *('time::'+name for name in self.temporal_columns),
+                   *('phase::'+name for name in self.phase_edge_columns))
+        if len(columns) != self.edge_dim or len(set(columns)) != len(columns):
+            raise ValueError('Encoded edge columns must have complete unique semantic identities.')
+        return columns
+
+    @property
+    def edge_schema(self):
+        return dict(encoding='native_named_edge_coordinates_v1',
+                    encoded_feature_order=list(self.edge_encoded_columns), encoded_dim=self.edge_dim,
+                    statistic_availability='optional_available_at_prefix_at_snapshot_cutoff')
 
     @property
     def fixture_encoded_columns(self):
@@ -76,6 +121,10 @@ class GraphPreprocessor:
         columns.extend(name + '__missing' for name in self.fixture_columns
                        if self.config.fixture_gap_encoding == LEGACY_GAP_ENCODING or name not in ('home_rest_days', 'away_rest_days'))
         columns.extend(('competition_id=unknown', *(f'competition_id={key}' for key, _ in sorted(self.leagues.items(), key=lambda item: item[1]))))
+        if self.config.phase_rank_features is not None:
+            names = self.config.phase_rank_features.fixture_columns
+            columns.extend('phase::'+name for name in names)
+            columns.extend('phase::'+name+'__missing' for name in names)
         return tuple(columns)
 
     @property
@@ -122,10 +171,19 @@ class GraphPreprocessor:
         return np.eye(len(self.leagues)+1)[[self.leagues.get(x, 0) for x in leagues]]
 
     def edges(self, snapshot):
-        return self._encode_edges(snapshot.edges)
+        return self._encode_edges(snapshot.edges, cutoff=snapshot.cutoff)
 
-    def _encode_edges(self, h):
-        return np.concatenate((self.edge_scale.transform(self.numeric_edges(h)),
+    def _encode_edges(self, h, *, cutoff=None):
+        numeric = self.numeric_edges(h).copy()
+        for column in self.config.statistics:
+            bound = 'available_at::'+column
+            if bound in h:
+                if cutoff is None:
+                    raise ValueError('Statistic availability requires an explicit history cutoff.')
+                release = pd.to_datetime(h[bound], utc=True)
+                available = release.notna() & release.le(pd.Timestamp(cutoff))
+                numeric[~available.to_numpy(), self.edge_columns.index(column)] = np.nan
+        return np.concatenate((self.edge_scale.transform(numeric),
                                h.side.eq("home").to_numpy(dtype=float)[:, None],
                                self.one_hot(h.competition_id)), axis=1)
 
@@ -141,6 +199,11 @@ class GraphPreprocessor:
         """
         if snapshot.store_version != store.version:
             raise ValueError('Cannot encode a snapshot from a different event store.')
+        if any('available_at::'+column in store._history for column in self.config.statistics):
+            # Never cache a later release state for an earlier query. Source
+            # rows stay immutable; both values and masks are encoded at cutoff.
+            rows = snapshot.edges.index.to_numpy(dtype=np.int64)
+            return self._encode_edges(store._history.iloc[rows], cutoff=snapshot.cutoff).astype(np.float32)
         identity = (id(store), store.version, tuple(self.edge_columns),
                     json.dumps(asdict(self.config), sort_keys=True),
                     json.dumps(self.state(), sort_keys=True))
@@ -212,7 +275,11 @@ class GraphPreprocessor:
         return maps[rows], available[rows]
 
     def native_tensors(self, snapshot, device, store, *, reconstruction_targets=False):
+        self.bind_context(store)
         snapshot._encoded_x = self.cached_edges(snapshot, store)
+        if self.phase_edge_columns:
+            snapshot._phase_x = self._phase_edges[1][snapshot.edges.index.to_numpy(dtype=np.int64)]
+            snapshot._phase_key = self.phase_schema
         if self.config.temporal_mode != 'snapshot':
             from .temporal import TemporalHistoryIndex, TimeIndexedPlan, time_encoding_key
             index = self._temporal_index
@@ -240,6 +307,14 @@ class GraphPreprocessor:
         return [c for c in store._history if c in names]
 
     def fixture(self, fixtures, numeric):
+        encoded = self._ordinary_fixture(fixtures, numeric)
+        if self.config.phase_rank_features is None:
+            return encoded
+        if self._phase_context is None:
+            raise ValueError('Native context must be bound to its event store before fixture encoding.')
+        return np.concatenate((encoded, self._phase_context.fixture(fixtures, self.config.phase_rank_features)), axis=1)
+
+    def _ordinary_fixture(self, fixtures, numeric):
         # Keep caller metadata attrs intact without copying them onto a Series.
         inputs = pd.DataFrame(fixtures, copy=False)
         values = np.asarray(numeric, dtype=float)
@@ -288,6 +363,10 @@ class GraphPreprocessor:
                     getattr(snapshot, '_temporal_encoding_key', None) != time_encoding_key(self.config)):
                 raise ValueError('Time features require native_tensors with the full immutable event store.')
             encoded = np.concatenate((encoded, snapshot._temporal_x), axis=1)
+        if self.phase_edge_columns:
+            if not hasattr(snapshot, '_phase_x') or getattr(snapshot, '_phase_key', None) != self.phase_schema:
+                raise ValueError('Historical rank context requires native_tensors with its immutable source.')
+            encoded = np.concatenate((encoded, snapshot._phase_x), axis=1)
         result = dict(x=tensor(encoded),
                     receiver=tensor(snapshot.receiver, torch.long),
                     sender=tensor(snapshot.sender, torch.long),
@@ -308,6 +387,10 @@ class GraphPreprocessor:
                      fixture_scale=self.fixture_scale.state())
         if self.config.fixture_gap_encoding == BOUNDED_GAP_ENCODING:
             state['fixture_schema'] = self.fixture_schema
+        if self.phase_schema is not None:
+            state['phase_rank_schema'] = self.phase_schema
+        if self._persist_edge_schema:
+            state['edge_schema'] = self.edge_schema
         return state
 
     @classmethod
@@ -316,6 +399,14 @@ class GraphPreprocessor:
         obj.leagues = dict(state["leagues"])
         obj.edge_scale = MaskedScale.from_state(state["edge_scale"])
         obj.fixture_scale = MaskedScale.from_state(state["fixture_scale"])
+        # Preserve the exact state/version of older prediction artifacts.
+        obj._persist_edge_schema = 'edge_schema' in state
+        if obj._persist_edge_schema and state['edge_schema'] != obj.edge_schema:
+            raise ValueError('Saved encoded edge schema disagrees with configuration.')
+        if obj.edge_scale.mean.shape != (len(obj.edge_columns),) or obj.edge_scale.scale.shape != (len(obj.edge_columns),):
+            raise ValueError('Saved edge scaler width disagrees with the input schema.')
+        if state.get('phase_rank_schema') != obj.phase_schema:
+            raise ValueError('Saved native context route, window or source schema disagrees with configuration.')
         if obj.fixture_scale.mean.shape != (len(obj.fixture_columns),) or obj.fixture_scale.scale.shape != (len(obj.fixture_columns),):
             raise ValueError('Saved fixture scaler width disagrees with the input schema.')
         if config.fixture_gap_encoding == BOUNDED_GAP_ENCODING:

@@ -1074,3 +1074,116 @@ include CE/RPS uncertainty, phase/seed/league metrics, case probabilities,
 learning curves and measured costs. These inspected development periods leave
 generalization and incremental propagation benefit unresolved. No extra arms,
 new feature experiment or deployment was started. Stop for review.
+
+## 2026-10-27: regular-season phase and rank study started
+
+The next authorized wide handoff is running as 26 cells across two chronological
+folds and seeds 17/42/73. The user's subsequent instruction excludes every
+playoff from targets, graph history and feature-producer sources. The amended
+outer cohort contains 8,473 fixtures; all 156 GAT fits are new, because prior
+trained controls no longer match. No fit had begun when that amendment arrived.
+
+Optional native countdown/current-rank/historical-prematch-rank routes,
+matched beta-zero/beta-0.1 goal supervision, targeted reviewed feature-source
+repairs, cutoff invariance and CPU/CUDA continuation checks are implemented.
+The fitting sources/configuration are frozen. Window selection and final cell
+selection use only each fold's own inner raw CE. New outer predictions remain
+gated. [Implementation and preflight note](gat_phase_form_rank_20261027.md) and
+[live run status](../../experiments/gat_phase_form_rank_20261027_01/STATUS.md)
+record the active work. Results are pending; earlier findings remain unchanged.
+
+### 2026-10-28: checkpoint recovery and standalone execution
+
+The Codex restart interrupted the terminal-owned runner at 24 completed fits.
+Native continuation recovered the active fit without resetting its budget.
+After it completed, the user's standalone-execution request moved the runner
+to an independent hidden Windows process. All 25 completed fits were retained;
+`time_B__CD__fold_1__42` resumed from update 24 and advanced to update 27 after
+the old terminal exited. Fitting/reporting freezes, playoff exclusions and
+selection gates remain unchanged. The
+[implementation note](gat_phase_form_rank_20261027.md#standalone-execution-recovery-2026-10-28)
+links the process and checkpoint evidence. The full matrix and reports remain
+in progress.
+
+At 08:15 JST, a subsequent status check found the first standalone controller
+had exited after the 26th fit finished, without advancing to the next fit or
+recording a Python traceback. Its cause was not established. The corrected
+08:18 JST launch uses the same environment's `pythonw.exe` and explicitly
+verifies console absence in the controller and two successive CUDA child
+processes. Both children exited successfully and the parent continued. All 26
+completed fits and both scientific source freezes were preserved. This
+supersedes the earlier process-ownership-only verification; details and receipts
+are in the implementation note's console-free launcher correction.
+
+### 2026-10-29: goal RMSE as a curiosity
+
+The user requested home and away goal RMSE as a report side note only. It does
+not contribute to model evaluation, rankings, selection or success criteria.
+The existing saved goal rates suffice: squared fixture errors are pooled
+across folds before taking the root, and seeds are scored separately before
+averaging. The trained goal heads and fitting-only goal-mean comparator are
+included; dormant B heads remain excluded. The fitting protocol and source
+freeze stay unchanged. The report-only revision and verification history are
+recorded in the experiment's
+[reporting amendment](../../experiments/gat_phase_form_rank_20261027_01/REPORTING_AMENDMENTS.md).
+
+
+<!-- completed:gat_phase_form_rank_20261027_01 -->
+## Season phase and form-rank study completed
+
+All 156 regular-season fits completed and passed the saved-prediction, continuation, cutoff and prior-artifact audits. The common B-selected windows are {'fold_1': 10, 'fold_2': 20}; latest-fold inner selection recommends `time_B/N`. The fold-local selected procedure scores combined raw outer micro CE 1.012355 and normalized RPS 0.205926 over 8,473 retained fixtures, averaging separately scored seeds. Measured fitting time was 54.078 hours over 14742 full-population updates.
+
+All 75 CE/RPS contrasts, ten draw-loss contrasts, 13 matched auxiliary effects, goal-rate diagnostics, native coverage and phase diagnostics are in the [complete report](../../experiments/gat_phase_form_rank_20261027_01/summary.html). No playoff enters targets or history. Ranks remain explicitly unsupported in the declared Scottish/curtailed scopes. Goal improvement alone is not outcome success; these repeatedly inspected periods remain exploratory. Stop for review; no push, merge or extra experiment.
+
+
+<!-- started:gat_capacity_shots_for_20261031_01 -->
+## Capacity and shots-for study
+
+The authorized 108-record matrix is prepared on `codex/gat-shots-for-capacity`: 102 new CUDA fits and six verified N32 controls. Corrected ranks, receiver-only shot edges, fixed ten-fixture decoder summaries and semantic initialization mapping are verified. The [change and protocol record](gat_capacity_shots_for_20261031.md) tracks implementation and interpretation boundaries. Keep both widths in every stage and seal inner selections before new outer predictions.
+
+
+<!-- completed:gat_capacity_shots_for_20261031_01 -->
+## Capacity and shots-for study completed
+
+108 represented records (102 new, six reused), two widths, three recipes and three shot routes completed the declared protocol. Selections: {'fold_1': 'time_B/N/d32/E_FOR', 'fold_2': 'time_B/N/d32/E_FOR'}. Selected outer raw scores: {'log_loss': 1.0093563404632462, 'rps': 0.20504863907169213, 'draw_log_loss': 0.5758164183610627}. Rank correction, native shot joins, original cutoffs, initialization parity, resumable training and all paired contrasts passed verification. [Report](../../experiments/gat_capacity_shots_for_20261031_01/REPORT.html). Goal RMSE remains curiosity only. Stop for review; exploratory periods, no push or merge.
+
+
+<!-- visual-report:gat_capacity_shots_for_20261031_01 -->
+## Capacity and shots: visual report
+
+The user requested a readable report with diagrams and plots. The [visual reading version](../../experiments/gat_capacity_shots_for_20261031_01/VISUAL_REPORT.html) presents the saved evidence with architecture and split diagrams, CE/RPS/draw charts, paired intervals, learning curves, capacity/cost, and curiosity-only goal RMSE. Full tables remain expandable. The original sealed reports, fits, source freezes and selection remain unchanged; the companion has a separate presentation receipt.
+
+
+<!-- started:gat_corners_propagation_20261101_01 -->
+## Final study: corners and sender propagation
+
+The final authorized handoff is implemented as 54 declared records: 18 compatible archived width-32 E_FOR references, 18 corner additions, and 18 layer-zero sender controls. Parent populations, corrected rank/countdown context, canonical untrained states and training rules are preserved. No playoffs. All 18 reference reloads and real-input parity checks passed before new fitting. New code is isolated in `examples/gat_corners_propagation/`; no native model changes were required. The standalone pipeline will seal inner selections, evaluate all cells, produce visual reports and stop for review. [Study documentation](gat_corners_propagation_20261101.md).
+
+
+<!-- launched:gat_corners_propagation_20261101_01 -->
+Standalone launch verified on 2026-11-01 at 13:13 UTC: WMI-owned console-free controller, outside the Codex job, two successful sequential CUDA child probes on RTX 4070 SUPER. The first COR_FA fit (B/N, fold 1, seed 17) is advancing with resumable update checkpoints. Fitting freeze `868a8767f9c74749861617642181d138b3a40555dd8fd198b6e381f457799cb6`. Verification: 80 focused/inherited tests passed plus one dedicated cutoff/persistence test; four opt-in cold-process CUDA tests skipped. CPU cold-process and in-process CPU/CUDA continuation passed. All 18 references are compatible; native corner coverage is 55,100/55,100 directed rows for each coordinate, with 1,282 genuine zeros. Offline preparation and synthetic final reports passed browser checks. Status and completed counts remain in the run folder; no new result is claimed here.
+
+
+<!-- completed:gat_corners_propagation_20261101_01 -->
+## Final corners and sender-propagation study completed
+
+54 represented records (36 new, 18 reused), width 32, three recipes and three conditions completed the declared protocol. Selections: {'fold_1': 'time_C/E1/d32/E_FOR/COR_FA', 'fold_2': 'time_B/N/d32/E_FOR/COR_FA'}. Selected outer raw scores: {'log_loss': 1.007542108912182, 'rps': 0.20446750564267782, 'draw_log_loss': 0.5756494101459481}. Inherited rank context, native corner joins and sender mechanism, original cutoffs, initialization parity, resumable training and all paired contrasts passed verification. [Report](../../experiments/gat_corners_propagation_20261101_01/REPORT.html). Goal RMSE remains curiosity only. Stop for review; exploratory periods, no push or merge.
+
+
+<!-- started:gat_speed_residuals_20261102_01 -->
+## Speed optimization and own-residual feedback
+
+The new authorized study preserves the completed COR_FA corners models and all prior artifacts. It declares 72 records: 18 reused controls plus 54 new R_EDGE, R_LAST and R_EWMA5 fits. Exact CUDA speed gates precede any new scientific fitting; the recurrent models use detached own H/D/A feedback and rebuild history after every update. All three unchanged recipes passed three-update repeatability; all proposed speed candidates passed short exact checks, eviction and resume. The first full C/E1 training trajectory reproduced the archived best update 88 and stopping update 103. An unscoped standalone-inference check exposed a verification-harness bug, retained in the recovery receipt. Restoring the deterministic execution scope passed repeated exact inference/reload checks without changing tolerances or model training. A full recurrent C/E1 update and fresh historical replay passed. The complete reference stopping check is being repeated with the corrected harness. Initial and labeled synthetic final reports passed offline desktop/mobile checks; current scientific results remain pending. [Study documentation](gat_speed_residuals_20261102.md). No new scientific result, push or merge is claimed.
+
+
+<!-- completed:gat_speed_residuals_20261102_01 -->
+## Speed and own-residual feedback study completed
+
+All 72 records (54 new residual fits and 18 exact COR_FA controls) completed the declared sequence. Inner-only selections: {'fold_1': 'time_C/E1/R_NONE', 'fold_2': 'time_B/N/R_EDGE'}. 7/9 primary residual contrasts had lower pooled outer CE. The report distinguishes those fixed comparisons from the selected procedure, with RPS, draw/winner decomposition, paired intervals, learning curves and computational costs. [Visual report](../../experiments/gat_speed_residuals_20261102_01/REPORT.html). Source/population checks, all reports and protected parent hashes passed the final audit. Goal RMSE remains a curiosity. These reused periods are exploratory; stop for review, no push or merge.
+
+<!-- classification:gat_speed_residuals_classification_20261104_01 -->
+## Saved-forecast classification supplement, 2026-11-04
+
+Computed H/D/A argmax accuracy, per-class precision and recall, class-macro and support-weighted metrics, and confusion matrices directly from all 72 saved outer prediction files. No retraining or model inference was performed. The two disjoint outer folds contain 8,473 fixtures; seeds 17, 42 and 73 are scored separately and then averaged. All 12 fixed configurations and the four frozen selection procedures are retained, including per-fold, per-seed and per-league tables. Home/away label orientation, regular-season membership, identical populations, input hashes and all archived accuracy values were verified; count-derived metrics agree with scikit-learn.
+
+Fixed-configuration accuracy ranges from 49.95% to 50.08%, compared with 43.53% for always choosing home. Draw recall ranges from 0.21% to 1.15% under this argmax rule: draws are chosen in only 0.30% to 1.10% of matches, versus an observed draw frequency of 26.78%. These are additional descriptive metrics on previously inspected periods; the CE-based selection is unchanged. [Supplement with charts](../../experiments/gat_speed_residuals_classification_20261104_01/REPORT.md) and [verification](../../experiments/gat_speed_residuals_classification_20261104_01/VERIFICATION.json). The completed source experiment and its artifacts remain unchanged.

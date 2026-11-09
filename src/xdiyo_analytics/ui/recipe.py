@@ -60,6 +60,8 @@ def validate_recipe(recipe):
     duplicate_ratings = set(saved_ratings) & set(recipe.get('ratings', {}))
     if duplicate_ratings:
         raise ValueError(f'Saved and generated rating names must be distinct: {sorted(duplicate_ratings)}')
+    from .countdown_migration import reject_obsolete_countdown
+    reject_obsolete_countdown(recipe)
     recipe = deepcopy(recipe)
     # Older UI recipes predate the badge toggle. Preserve an explicit opt-out.
     for reporter in [*recipe.get('post_reporters', {}).values(), *recipe.get('pre_reporters', {}).values()]:
@@ -114,6 +116,8 @@ def catalog_for_ui():
     catalog.register('input.OddsSeries', OddsSeries, category='odds_input')
     catalog.register('input.TeamCatalog', TeamCatalog.from_json, category='input')
     catalog.register('input.RatingRun', RatingRun.load, category='input')
+    from ..ratings import StandingsRun
+    catalog.register('input.StandingsRun', StandingsRun.load, category='input')
     catalog.register('input.BayesianModel', BayesianModel.load, category='input',
                      description='Load fixed Bayesian parameter JSON trained before the prediction period. Loading parameters does not fit them on this recipe history.')
     catalog.register('input.BayesianRatingRun', BayesianRatingRun.load, category='input',
@@ -215,6 +219,38 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
         label = recipe['labels'].get(recipe['target'], {})
         if label.get('component') != 'labels.Outcome' or label.get('params', {}).get('perspective') != 'home' or label.get('params', {}).get('source') is not None:
             raise ValueError('Temporal GAT requires labels.Outcome(perspective="home") from match goals.')
+    def needs_standings(value):
+        if isinstance(value, dict):
+            return value.get('component') == 'features.DerivedStandings' or any(needs_standings(v) for v in value.values())
+        return isinstance(value, list) and any(needs_standings(v) for v in value)
+    derived_standings = needs_standings(recipe.get('features', {}))
+    standings_source = None
+    saved_standings_options = recipe.get('feature_options', {})
+    needs_standings_source = (derived_standings and not saved_standings_options.get('standings_run')
+                              and saved_standings_options.get('standings_history') is None)
+    if needs_standings_source:
+        # Standings must see the full result population even when the modelling
+        # population excludes awarded games or lacks statistics/odds.
+        standings_options = {**data_options, 'tables': ['matches', 'team_seasons'], 'include_awarded': True}
+        standings_data = load_seasons(**standings_options)
+        standings_source = build_team_history(standings_data)
+    def countdown_nodes(value):
+        if isinstance(value, dict):
+            if value.get('component') == 'features.SeasonCountdown':
+                yield value.get('params', {})
+            for child in value.values():
+                yield from countdown_nodes(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from countdown_nodes(child)
+    countdown_data = None
+    countdown_specs = list(countdown_nodes([recipe.get('features', {}), recipe.get('context_features', {})]))
+    if countdown_specs:
+        tables = ['matches']
+        if any(p.get('total_rounds') is None and p.get('team_count') is None
+               and p.get('format') not in ('scotland', 'japan_transition') for p in countdown_specs):
+            tables.append('team_seasons')
+        countdown_data = load_seasons(**{**data_options, 'tables': tables, 'include_awarded': True})
     data = load_seasons(**data_options)
     heatmaps = data.tables.get('heatmap_points')
     if heatmaps is not None:
@@ -237,6 +273,18 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
                                 for key, entry in team_catalog.entries.items()})
     context = {'history': history, 'matches': data.matches, 'team_catalog': team_catalog}
     options = catalog.build(recipe.get('feature_options', {}), context)
+    if countdown_data is not None:
+        options.setdefault('schedule_history', countdown_data.matches)
+        if 'team_seasons' in countdown_data.tables:
+            options.setdefault('team_seasons', countdown_data['team_seasons'])
+    if needs_standings_source:
+        options.setdefault('standings_history', standings_source)
+        options.setdefault('team_seasons', standings_data['team_seasons'])
+    if derived_standings and options.get('standings_history') is not None:
+        if options.get('available_at') is not None and options.get('standings_available_at') is None:
+            if not isinstance(options['available_at'], str):
+                raise ValueError('With separate standings history, supply standings_available_at for full-population release times.')
+            options['standings_available_at'] = options['available_at']
     if heatmaps is not None:
         options.setdefault('heatmaps', heatmaps)
     if 'team_seasons' in data.tables:
@@ -319,7 +367,19 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
     calendar.update(catalog.build(recipe.get('context_features', {})))
     if calendar:
         from ..features.contextual import evaluate_context_features
-        extra = evaluate_context_features(dataset.metadata, calendar)
+        context_cutoffs = None
+        if countdown_specs:
+            from ..features.history import aligned_times
+            keys = ['competition_id', 'season_id', 'event_id']
+            if 'team_id' in dataset.metadata:
+                keys.append('team_id')
+            timing = history[keys].copy()
+            timing['_context_cutoff'] = aligned_times(history, options.get('cutoffs'), default='kickoff_at').to_numpy()
+            if timing.groupby(keys, dropna=False)._context_cutoff.nunique(dropna=False).gt(1).any():
+                raise ValueError('Context countdown requires matching fixture prediction cutoffs.')
+            joined = dataset.metadata[keys].merge(timing.drop_duplicates(keys), on=keys, how='left', validate='many_to_one', sort=False)
+            context_cutoffs = pd.Series(joined._context_cutoff.to_numpy(), index=dataset.metadata.index)
+        extra = evaluate_context_features(dataset.metadata, calendar, schedule_history=options.get('schedule_history'), team_seasons=options.get('team_seasons'), cutoffs=context_cutoffs)
         if set(extra).intersection(dataset.X):
             raise ValueError('Context features must have distinct names from existing inputs.')
         dataset.X = pd.concat([dataset.X, extra], axis=1)

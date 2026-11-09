@@ -46,6 +46,10 @@ class TemporalGraphSerializer:
             metadata["input_cache_policy"] = asdict(adapter.input_cache_policy)
         if adapter.config.temporal_mode != 'snapshot':
             metadata['temporal_feature_order'] = backend.preprocessor.temporal_columns
+        if adapter.config.phase_rank_features is not None:
+            backend.preprocessor.bind_context(adapter.event_store)
+            adapter.event_store.phase_context.save(path)
+            metadata['phase_rank_schema'] = backend.preprocessor.phase_schema
         if adapter.config.statistics_forecast is not None:
             metadata['statistics_scale'] = backend.statistics_scale.state()
         (path/"graph.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
@@ -94,6 +98,16 @@ class TemporalGraphSerializer:
             config_state['boundary_memory'] = BoundaryMemory(**config_state['boundary_memory'])
         if config_state.get('statistics_forecast') is not None:
             config_state['statistics_forecast'] = StatisticsForecast.from_dict(config_state['statistics_forecast'])
+        if config_state.get('phase_rank_features') is not None:
+            from .phase_context import PhaseRankFeatures, PhaseRankLookup
+            from copy import copy
+            config_state['phase_rank_features'] = PhaseRankFeatures(**config_state['phase_rank_features'])
+            source = PhaseRankLookup.load(path)
+            if source.source_id != config_state['phase_rank_features'].source_id:
+                raise ValueError('Saved native context source disagrees with configuration.')
+            # Do not mutate the caller's store when attaching a saved context.
+            store = copy(store)
+            store.phase_context = source
         config = TemporalGraphConfig(**config_state)
         from ..training.control import TrainingControl, EarlyStopping, ReduceOnPlateau
         control = dict(meta.get('control', {}))
@@ -108,6 +122,9 @@ class TemporalGraphSerializer:
         backend = _Backend(config, store, 0, adapter.device, getattr(adapter, "input_cache_policy", None))
         backend.preprocessor = GraphPreprocessor.from_state(config, meta["preprocessing"])
         p = backend.preprocessor
+        if meta.get('phase_rank_schema') != p.phase_schema:
+            raise ValueError('Saved native context route schema disagrees with preprocessing.')
+        p.bind_context(store)
         if tuple(meta["edge_feature_order"]) != p.edge_columns or tuple(meta["fixture_feature_order"]) != p.fixture_columns:
             raise ValueError("Saved feature order disagrees with the architecture configuration.")
         fields = {'fixture_encoded_feature_order', 'fixture_encoded_dimension', 'fixture_gap_schema'}

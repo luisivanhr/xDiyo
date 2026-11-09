@@ -15,3 +15,5 @@ __all__ += ["GraphProfile"]
 
 from .extensions import BoundaryMemory, StatisticTarget, NumericStatisticTarget, StatisticsForecast, GoalAuxiliary
 __all__ += ["BoundaryMemory", "StatisticTarget", "NumericStatisticTarget", "StatisticsForecast", "GoalAuxiliary"]
+from .phase_context import PhaseRankFeatures, PhaseRankLookup
+__all__ += ["PhaseRankFeatures", "PhaseRankLookup"]

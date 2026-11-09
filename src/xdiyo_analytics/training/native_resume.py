@@ -79,13 +79,21 @@ def _preprocessing(backend):
     return json.dumps(pack(obj.state()), ensure_ascii=False, allow_nan=False)
 
 
+def _graph_semantics(backend):
+    from dataclasses import asdict
+    config = backend.config
+    return dict(sender_state_mode=config.sender_state_mode,
+                fixture_schema=backend.preprocessor.fixture_schema,
+                phase_rank_schema=backend.preprocessor.phase_schema,
+                goal_auxiliary=asdict(config.goal_auxiliary) if config.goal_auxiliary is not None else None)
+
+
 def capture_backend(backend):
     state = dict(model=_cpu(backend.model.state_dict()), optimizer=_cpu(backend.optimizer.state_dict()),
                 gradients=[None if p.grad is None else _cpu(p.grad) for p in backend.model.parameters()],
                 preprocessing=_preprocessing(backend), training=backend.model.training)
     if hasattr(getattr(backend, 'config', None), 'sender_state_mode'):
-        state['graph_semantics'] = dict(sender_state_mode=backend.config.sender_state_mode,
-            fixture_schema=backend.preprocessor.fixture_schema)
+        state['graph_semantics'] = _graph_semantics(backend)
     if hasattr(backend, 'statistics_scale'):
         state['statistics_scale'] = deepcopy(backend.statistics_scale.state())
     return state
@@ -93,15 +101,21 @@ def capture_backend(backend):
 
 def restore_backend(backend, state):
     if hasattr(getattr(backend, 'config', None), 'sender_state_mode'):
-        expected = dict(sender_state_mode=backend.config.sender_state_mode,
-                        fixture_schema=backend.preprocessor.fixture_schema)
+        expected = _graph_semantics(backend)
         actual = state.get('graph_semantics')
         if actual is None:
             from ..graphs.observed_gap import LEGACY_GAP_ENCODING
             if backend.config.sender_state_mode != 'updated' or backend.config.fixture_gap_encoding != LEGACY_GAP_ENCODING:
                 raise ValueError('Legacy continuation cannot select a corrected schema or sender mode.')
-        elif actual != expected:
-            raise ValueError('Training checkpoint sender mode or fixture schema is incompatible.')
+        else:
+            if 'phase_rank_schema' not in actual and 'goal_auxiliary' not in actual:
+                if backend.config.phase_rank_features is not None:
+                    raise ValueError('Legacy continuation has no native context source or route identity.')
+                # Pre-context continuations still use the enclosing session's
+                # exact configuration fingerprint. New captures seal both tasks.
+                expected = {k:v for k,v in expected.items() if k not in ('phase_rank_schema','goal_auxiliary')}
+            if actual != expected:
+                raise ValueError('Training checkpoint sender mode, fixture schema, context or goal objective is incompatible.')
     if _preprocessing(backend) != state['preprocessing']:
         raise ValueError('Training checkpoint preprocessing is incompatible with rebuilt inputs.')
     if hasattr(backend, 'statistics_scale'):
