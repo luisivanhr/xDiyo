@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from xdiyo_analytics.features import (BayesianRating, BinnedAggregate, Constant,
-    FixedBins, Lag, MatchScore, QuantileBins, Stat, evaluate_features)
+    FixedBins, Lag, RollingMean, MatchScore, QuantileBins, Stat, evaluate_features)
 from xdiyo_analytics.histories import build_team_history
 from test_match_score import score_data
 
@@ -80,20 +80,49 @@ def test_coincident_quantiles_lookup_and_truncation():
         pd.testing.assert_frame_equal(before.iloc[:6],evaluate_features(h.iloc[:6],{'p':p}))
 
 
-def test_local_day_same_day_lookup_and_delayed_completion():
+@pytest.mark.parametrize('reference', ['window','league'])
+def test_inherits_monday_evening_cutoff_and_finished_source_set(reference):
     h = sample().iloc[:4].copy()
-    h['competition_id']=11620
-    h['kickoff_at']=pd.to_datetime(['2023-07-01T01:30Z','2023-07-01T23:00Z','2023-07-02T01:00Z','2023-07-03T00:30Z'])
-    h['a']=[7,8,9,0]
-    h['b']=[1,12,3,0]
-    p = replace(PROFILE, lookup=Lag(B))
-    ds={}
-    res=evaluate_features(h,{'p':p,'ordinary':Lag(B)},binned_diagnostics=ds)
-    assert ds['p'][2]['event_ids'] == [1] and res.p.iloc[2] == 7
-    assert res.ordinary.iloc[2] == 12
-    h['result_available_at']=pd.to_datetime(['2023-07-04T01:00Z',None,None,None],utc=True)
-    res=evaluate_features(h,{'p':p},binned_diagnostics=ds)
-    assert not ds['p'][2]['event_ids'] and np.isnan(res.p.iloc[2])
+    h['kickoff_at'] = pd.to_datetime(['2023-07-02T10:00Z', '2023-07-03T10:00Z',
+                                      '2023-07-03T19:00Z', '2023-07-04T18:00Z'])
+    h['result_available_at'] = pd.to_datetime(['2023-07-02T12:00Z', '2023-07-03T12:00Z',
+                                              '2023-07-03T21:00Z', '2023-07-04T20:00Z'])
+    h['a'] = [2, 10, 100, 999]
+    h['b'] = [1, 9, 100, 999]
+    issued = h.kickoff_at.copy()
+    issued.iloc[-1] = pd.Timestamp('2023-07-03T20:00Z')
+    p = replace(PROFILE, bins=QuantileBins(2, reference))
+    features = {'one':replace(PROFILE,bins=FixedBins(())), 'ordinary':RollingMean(A,window=5),
+                'lookup':replace(p,lookup=Lag(B)), 'previous':Lag(B)}
+    diag = {}
+    result = evaluate_features(h,features,cutoffs=issued,binned_diagnostics=diag)
+    assert result.one.iloc[-1] == result.ordinary.iloc[-1] == 6
+    assert diag['one'][-1]['event_ids'] == [1,2]
+    assert diag['lookup'][-1]['edges'] == [5]
+    assert result.previous.iloc[-1] == 9 and result.lookup.iloc[-1] == 10
+    # Equality at release is eligible. A frozen midnight cutoff still excludes Monday.
+    for cutoff, expected in [('2023-07-03T12:00Z',6),('2023-07-03T00:00Z',2)]:
+        issued.iloc[-1] = pd.Timestamp(cutoff)
+        result = evaluate_features(h, features, cutoffs=issued)
+        assert result.one.iloc[-1] == result.ordinary.iloc[-1] == expected
+    default = evaluate_features(h, features)
+    assert default.one.iloc[-1] == default.ordinary.iloc[-1] == pytest.approx(112/3)
+
+
+def test_precise_release_on_resumption_day_beats_date_only_fallback():
+    h = sample().iloc[:3].copy()
+    h['a'] = [2, 10, 99]
+    h['completion_date'] = [None, '2023-04-03', None]
+    completed = h.kickoff_at.copy()
+    completed.iloc[1] = pd.Timestamp('2023-04-03T12:00Z')
+    features = {'binned':replace(PROFILE,bins=FixedBins(())), 'rolling':RollingMean(A)}
+    issued = h.kickoff_at.copy()
+    for hour, expected in [(11,2),(12,6)]:
+        issued.iloc[-1] = pd.Timestamp(f'2023-04-03T{hour}:00Z')
+        result = evaluate_features(h, features, cutoffs=issued, available_at=completed)
+        assert result.binned.iloc[-1] == result['rolling'].iloc[-1] == expected
+    date_only = evaluate_features(h, features, cutoffs=issued)
+    assert date_only.binned.iloc[-1] == date_only['rolling'].iloc[-1] == 2
 
 
 def test_prior_bayesian_opponent_mean_profile():
@@ -107,7 +136,7 @@ def test_prior_bayesian_opponent_mean_profile():
     spec=BinnedAggregate(MatchScore(side='against'),by,QuantileBins(5,'league',60),shrinkage=2)
     diagnostics={}
     actual=evaluate_features(h,{'profile':spec,'lookup':replace(spec,lookup=by)},binned_diagnostics=diagnostics)
-    cutoff=h.kickoff_at.dt.normalize()  # December/January London
+    cutoff=h.kickoff_at
     rating=evaluate_features(h,{'r':by},cutoffs=cutoff).r.to_numpy()
     populated=0
     for row in range(len(h)):
@@ -145,9 +174,12 @@ def test_recipe_and_export_use_selected_operator(monkeypatch):
     pd.testing.assert_frame_equal(prepared.dataset.X, namespace['prepared'].dataset.X)
 
 
-def test_resumed_game_and_explicit_source_release():
+@pytest.mark.parametrize('exact_release', [False, True])
+def test_resumed_game_and_explicit_source_release(exact_release):
     h = sample()
     h['completion_date'] = [None,'2023-04-06',None,None,None,None,None,None]
+    if exact_release:
+        h['result_available_at'] = pd.to_datetime([None,'2023-04-06T23:00Z',None,None,None,None,None,None], utc=True)
     h['available_at::a'] = h.kickoff_at.copy()
     h.loc[0,'available_at::a'] = h.kickoff_at.iloc[5]
     h['available_at::b'] = h.kickoff_at.copy()

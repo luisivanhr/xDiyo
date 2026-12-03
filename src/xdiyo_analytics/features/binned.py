@@ -151,6 +151,7 @@ def binned_values(history, node, source, by, lookup, candidates, available_at, d
         occupied = np.zeros(bins.count, dtype=int)
         valid = occupied.copy()
         values = np.full(bins.count, 0.0 if node.aggregation == 'count' else np.nan)
+        raw_means = np.full(bins.count, np.nan) if diagnostics is not None and node.shrinkage else None
         if edges is not None:
             rows = classified
             assignments = np.searchsorted(edges, b[rows], side='right')
@@ -162,6 +163,8 @@ def binned_values(history, node, source, by, lookup, candidates, available_at, d
             for k in np.flatnonzero(valid):
                 sample = a[rows[usable & (assignments == k)]]
                 values[k] = reduce(sample)
+                if raw_means is not None:
+                    raw_means[k] = values[k]
                 if node.shrinkage:
                     values[k] = (sample.sum() + node.shrinkage * prior) / (len(sample) + node.shrinkage)
         if query is None:
@@ -172,5 +175,7 @@ def binned_values(history, node, source, by, lookup, candidates, available_at, d
             diagnostics.append(dict(edges=None if edges is None else list(edges), occupancy=occupied.tolist(),
                                     valid_count=valid.tolist(), aggregates=values.tolist(),
                                     event_ids=history.event_id.iloc[window].tolist()))
+            if raw_means is not None:
+                diagnostics[-1]["raw_mean"] = raw_means.tolist()
     columns = ['lookup'] if query is not None else [f'bin_{i + 1}' for i in range(bins.count)]
     return pd.DataFrame(output, index=history.index, columns=columns)

@@ -43,6 +43,32 @@ def availability_times(history, values=None):
     return respect_result_availability(history, aligned_times(history, values, default="kickoff_at"))
 
 
+def completed_history_availability(history, available_at, league_timezones):
+    """Supplement a bare resumption date when the release proxy predates that date."""
+    if 'completion_date' not in history:
+        return available_at
+    bare = history.completion_date.notna()
+    if 'result_available_at' in history:
+        bare &= history.result_available_at.isna()
+    if not bare.any():
+        return available_at
+
+    from ..data.league_day import day_boundary
+    release = availability_times(history, available_at)
+    subset = history.loc[bare]
+    zones = league_timezones or 'native'
+    # Compare civil days (including DST) while retaining an explicit release
+    # within the completion day. Unknown releases remain unknown.
+    reported = day_boundary(subset.drop(columns='completion_date'), release.loc[bare], zones, after_match=True)
+    completed = day_boundary(subset, aligned_times(subset, None, default='kickoff_at'), zones, after_match=True)
+    earlier_day = reported.lt(completed)
+    if not earlier_day.any():
+        return available_at
+    release = release.copy()
+    release.loc[bare] = release.loc[bare].mask(earlier_day, completed)
+    return release
+
+
 def league_season_team_counts(history):
     """Count distinct participating team IDs from the complete loaded history.
 

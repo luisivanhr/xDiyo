@@ -31,6 +31,8 @@ def binned_explorer(history, profile, *, team_id, competition_id, value_label, v
                            edges=snap['edges'], occupancy=snap['occupancy'], valid=snap['valid_count'],
                            aggregates={key: [v if np.isfinite(v) else None for v in diagnostics[key][pos]['aggregates']]
                                        for key in features}))
+        if profile.shrinkage:
+            frames[-1]["raw_mean"] = [v if np.isfinite(v) else None for v in snap["raw_mean"]]
     payload = dict(frames=frames, window=profile.window, bins=profile.bins.count,
                    value=value_label, unit=value_unit, by=class_label, shrinkage=profile.shrinkage)
     study = StudyResult(f'{value_label} by {class_label.lower()}',
@@ -71,6 +73,7 @@ def render_binned(data):
 <button class="bin-next" type="button">Next</button><button class="bin-reset" type="button">Reset</button></div>
 <label class="bin-scrub">Snapshot <input type="range" min="0" value="0" step="1"><output></output></label>
 <p class="bin-window"></p><div class="bin-axis">Bin occupancy · matches</div><div class="bin-chart"></div>
-<div class="bin-axis bin-metric"></div><div class="bin-values"></div>
+<div class="bin-raw" hidden><div class="bin-axis bin-raw-label"></div><div class="bin-values bin-raw-values"></div></div>
+<div class="bin-axis bin-metric"></div><div class="bin-values bin-selected"></div>
 <p class="bin-boundaries"></p><p class="bin-detail" role="status"></p>
 <script>{(assets/'binned.js').read_text(encoding='utf-8')}</script></section>"""

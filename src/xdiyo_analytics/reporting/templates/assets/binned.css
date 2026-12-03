@@ -7,7 +7,13 @@
 .bin-chart,.bin-values {display:grid; grid-template-columns:repeat(var(--bins),minmax(0,1fr)); gap:.5rem}
 .bin-chart {border-bottom:1px solid #60768b; background:linear-gradient(to top,transparent 50%,#344252 50%,transparent calc(50% + 1px))}
 .bin-cell {min-width:0; background:transparent; border:0; padding:0 .25rem; color:inherit; display:grid; grid-template-rows:7.5rem auto; align-items:end; cursor:help}
-.bin-bar {display:block; width:100%; background:#3189ae; border-radius:4px 4px 0 0; transition:height .22s ease; min-height:0}
+.bin-cell:nth-child(6n+1) {--bin-color:#268bd2}
+.bin-cell:nth-child(6n+2) {--bin-color:#2aa198}
+.bin-cell:nth-child(6n+3) {--bin-color:#b58900}
+.bin-cell:nth-child(6n+4) {--bin-color:#805ad5}
+.bin-cell:nth-child(6n+5) {--bin-color:#dc322f}
+.bin-cell:nth-child(6n) {--bin-color:#238b57}
+.bin-bar {display:block; width:100%; background:var(--bin-color); border-radius:4px 4px 0 0; transition:height .22s ease; min-height:0}
 .bin-label {padding:.45rem 0; font-size:.85rem}
 .bin-values span {padding:.45rem .1rem; background:#203247; color:#f4fbff; text-align:center; border-radius:4px}
 .bin-boundaries,.bin-detail,.bin-window {min-height:1.4em}

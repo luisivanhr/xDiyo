@@ -31,25 +31,36 @@
     button.append(bar, label);
     find('.bin-chart').append(button);
     const value = document.createElement('span');
-    find('.bin-values').append(value);
+    find('.bin-selected').append(value);
+    const raw = document.createElement('span');
+    if (data.shrinkage) find('.bin-raw-values').append(raw);
     function inspect() {focused = k; find('.bin-detail').textContent = button.title;}
     button.addEventListener('mouseenter', inspect);
     button.addEventListener('focus', inspect);
-    return {button, bar, label, value};
+    return {button, bar, label, value, raw};
   });
   function draw() {
     const f = data.frames[index], prev = data.frames[index-1];
     const reducer = select.value, title = select.selectedOptions[0].text;
     const unit = reducer === 'count' ? 'valid observations' : data.unit;
-    find('.bin-metric').textContent = title + ' · ' + data.value + ' (' + unit + ')';
-    cells.forEach(({button, bar, label, value}, k) => {
+    const adjusted = reducer === 'mean' && data.shrinkage > 0;
+    const metric = adjusted ? 'Shrinkage-adjusted mean (k = ' + data.shrinkage + ')' : title;
+    find('.bin-metric').textContent = metric + ' · ' + data.value + ' (' + unit + ')';
+    find('.bin-raw').hidden = !adjusted;
+    find('.bin-raw-label').textContent = 'Arithmetic mean · ' + data.value + ' (' + unit + ')';
+    cells.forEach(({button, bar, label, value, raw}, k) => {
       const range = interval(f.edges, k), count = f.occupancy[k];
       const agg = f.aggregates[reducer][k];
       bar.style.height = (100 * count / peak) + '%';
       label.textContent = range + ' · ' + count;
       value.textContent = agg === null ? 'Missing' : number.format(agg);
+      if (adjusted) {
+        const mean = f.raw_mean?.[k];
+        raw.textContent = mean == null ? (f.raw_mean ? 'Missing' : 'Unavailable') : number.format(mean);
+      }
       button.title = data.by + ' ' + range + ' · occupancy ' + count + ' · valid A ' + f.valid[k]
-        + ' · ' + title + ' ' + value.textContent + ' ' + unit;
+        + (adjusted ? ' · Arithmetic mean ' + raw.textContent + ' ' + unit : '')
+        + ' · ' + metric + ' ' + value.textContent + ' ' + unit;
       button.setAttribute('aria-label', button.title);
     });
     const previous = prev ? prev.window : [];

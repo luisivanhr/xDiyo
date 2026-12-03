@@ -1,6 +1,6 @@
 """Evaluate feature expressions using shared history eligibility and alignment."""
 
-from .history import availability_times
+from .history import availability_times, completed_history_availability
 
 from numbers import Integral, Real
 
@@ -105,18 +105,6 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
     the original history index. Keyed output can safely be shuffled before joining
     labels; its keys must remain attached when saving or transforming the frame.
     """
-    return _evaluation(history, features, group_by=group_by, cutoffs=cutoffs, available_at=available_at,
-        team_counts=team_counts, ratings=ratings, team_seasons=team_seasons, season_starts=season_starts,
-        keyed=keyed, heatmaps=heatmaps, rating_runs=rating_runs, standings_history=standings_history,
-        standings_available_at=standings_available_at, standings_run=standings_run, schedule_history=schedule_history,
-        league_timezones=league_timezones, binned_diagnostics=binned_diagnostics)
-
-
-def _evaluation(history, features, *, group_by=("team_id", "competition_id"),
-                      cutoffs=None, available_at=None, team_counts=None, ratings=None,
-                      team_seasons=None, season_starts=None, keyed=False, heatmaps=None,
-                      rating_runs=None, standings_history=None, standings_available_at=None,
-                      standings_run=None, schedule_history=None, league_timezones=None, binned_diagnostics=None, operands_only=False):
     import numpy as np
     import pandas as pd
 
@@ -135,6 +123,7 @@ def _evaluation(history, features, *, group_by=("team_id", "competition_id"),
         if cutoffs is not None and aligned_times(history,cutoffs,default='kickoff_at').gt(history.kickoff_at).any():
             raise ValueError('Named dataset cutoff cannot exceed its frozen interval start')
         available_at=history['catalogue_history_available_at']
+    available_at = completed_history_availability(history, available_at, league_timezones)
     cache, histories, rating_cache = {}, {}, {}
     evaluation_stack, dependencies = [], {}
     point_sources = {}
@@ -293,55 +282,23 @@ def _evaluation(history, features, *, group_by=("team_id", "competition_id"),
         finally:
             evaluation_stack.pop()
 
-    # A binned operand, including a current Bayesian lookup, must use the same
-    # prediction day as the profile. Other named features keep their own timing.
-    daily_evaluate = None
-    daily_cutoffs = None
-    daily_histories = {}
-    daily_available = available_at
-
     def profile(node, h2h):
-        nonlocal daily_cutoffs, daily_evaluate, daily_available
-        if daily_cutoffs is None:
-            from .history import aligned_times
-            from ..data.league_day import day_boundary
-            issuance = aligned_times(history, cutoffs, default='kickoff_at')
-            if issuance.gt(aligned_times(history, None, default='kickoff_at')).any():
-                raise ValueError('Prediction cutoffs must not follow the target kickoff.')
-            daily_cutoffs = day_boundary(history, issuance, league_timezones or 'native')
-            # A suspended game can have a reviewed completion date without an
-            # exact final whistle. Only later local dates can use its result.
-            resumed = 'completion_date' in history and history.completion_date.notna().any()
-            if resumed:
-                release = availability_times(history, available_at)
-                next_day = day_boundary(history, aligned_times(history, None, default='kickoff_at'),
-                                        league_timezones or 'native', after_match=True)
-                daily_available = release.mask(history.completion_date.notna() & release.lt(next_day), next_day)
-            daily_evaluate = evaluate if issuance.equals(daily_cutoffs) and not resumed else _evaluation(
-                history, features, group_by=group_by, cutoffs=daily_cutoffs, available_at=daily_available,
-                team_counts=team_counts, ratings=ratings, team_seasons=team_seasons, season_starts=season_starts,
-                heatmaps=heatmaps, rating_runs=rating_runs, standings_history=standings_history,
-                standings_available_at=standings_available_at, standings_run=standings_run,
-                schedule_history=schedule_history, league_timezones=league_timezones, operands_only=True)
-        a, scope = daily_evaluate(node.source, h2h)
-        b, b_scope = daily_evaluate(node.by, h2h)
+        a, scope = evaluate(node.source, h2h)
+        b, b_scope = evaluate(node.by, h2h)
         if scope != b_scope:
             raise ValueError('Binned operands must use the same historical scope.')
         query = None
         if node.lookup is not None:
             if not prediction_safe(node.lookup):
                 raise ValueError('Binned lookup requires a pre-match expression.')
-            query, _ = daily_evaluate(node.lookup, h2h)
-        key = scope, node.venue
-        if key not in daily_histories:
-            daily_histories[key] = _eligible_history_index(history, group_by=group_by,
-                head_to_head=scope, venue=node.venue, cutoffs=daily_cutoffs, available_at=daily_available)
+            query, _ = evaluate(node.lookup, h2h)
+        candidates = history_rows(scope, node.venue)
         records = [] if binned_diagnostics is not None else None
         bounds = ((raw_releases(node.source, h2h)[0], raw_releases(node.by, h2h)[0])
                   if release_names else ((), ()))
         if release_names and node.lookup is not None:
             raw_releases(node.lookup, h2h)  # Check historical lookup producers with explicit raw releases.
-        frame = binned_values(history, node, a, b, query, daily_histories[key], daily_available, records, bounds)
+        frame = binned_values(history, node, a, b, query, candidates, available_at, records, bounds)
         if records is not None:
             frame.attrs['binned_profile'] = records
         return frame, scope
@@ -771,15 +728,6 @@ def _evaluation(history, features, *, group_by=("team_id", "competition_id"),
             if scopes == {"constant"}:
                 return "constant"
         return "team"
-
-    if operands_only:
-        name = 'binned operand'
-        def aligned_operand(node, h2h):
-            result = evaluate(node, h2h)
-            if rating_runs is not None:
-                rating_runs.update(retained_ratings)
-            return result
-        return aligned_operand
 
     outputs, spatial_metadata, warm_audits, feature_scopes = [], {}, {}, {}
     point_audits, weighted_audits, standings_audits, inspection_audits = {}, {}, {}, {}

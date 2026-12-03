@@ -25,7 +25,9 @@ Use the statistic's actual group in your selected publication. The standard look
 
 ## Windows and classes
 
-The operator uses the competition-local day of the recipe's issuance. Eligible finished matches must have started before the start of that day and satisfy the existing result-release bounds. A reviewed completion date excludes the match until the following local day. Earlier frozen issuance and explicit availability still apply. The operator uses the native league timezone mapping by default, or the existing `league_timezones` mapping for custom competitions. Historical derived operands and current lookups are evaluated on that same daily clock. Other feature roots keep their configured timing.
+The profile inherits the evaluator’s exact prediction cutoff, including an explicit intraday, frozen-round or calendar-day cutoff. Ordinary rolling features, binned windows, league quantiles, derived operands and pre-match lookups use the same issuance. Finished source rows must have started strictly before it and satisfy the selected result availability at or before it. The native reviewed `result_available_at` bound applies to resumed matches. If only a later completion date is known and the release proxy predates it, feature evaluation conservatively waits until the next local day. An explicit release on the completion day retains its exact time. With no supplied cutoff, evaluation uses the usual target kickoff.
+
+Rebuild any binned features prepared with commit `276c0479` before comparing or fitting models. That version truncated issuance to local midnight.
 
 The normal history grouping, kickoff ordering and venue filter apply before taking the last `window` match slots. Set `venue` to `"all"`, `"home"` or `"away"`. Missing A or B still consumes a slot. Match windows may cross seasons under the usual grouping.
 
@@ -39,7 +41,7 @@ The default `aggregation="mean"` is the arithmetic average. Other options are `"
 
 Without a lookup the feature returns one column per class, ordered low to high. A single class or a lookup uses the feature's unsuffixed name. Edges, occupancy, valid counts, aggregates and ordered source event IDs are available separately in the optional diagnostics for each named profile, aligned to input row order.
 
-Positive `shrinkage=k` is supported only for mean. In an occupied class with valid A it gives `(sum(A_bin) + k * mean(A_window)) / (count(A_bin) + k)`. The prior uses finite A across the eligible team window. This reproduces the corresponding populated classes in the earlier Bayesian opponent-strength mean profile with the same reference, window and weight. The old profile supplied the prior for empty classes; this operator returns missing there.
+Positive `shrinkage=k` is supported only for mean. In an occupied class with valid A it gives `(sum(A_bin) + k * mean(A_window)) / (count(A_bin) + k)`. The prior uses finite A across the eligible team window. This reproduces the corresponding populated classes in the earlier Bayesian opponent-strength mean profile with the same reference, window and weight. With shrinkage enabled, the explorer displays both the arithmetic mean and the shrinkage-adjusted mean, including the weight. The old profile supplied the prior for empty classes; this operator returns missing there.
 
 ## Animated explorer
 

@@ -19,6 +19,11 @@ def test_binned_report_controls(tmp_path):
             select=page.get_by_role('combobox',name='Aggregation',exact=True)
             assert select.input_value()=='mean'
             cells=page.locator('.bin-values span')
+            bars=page.locator('.bin-bar')
+            def bar_colors():
+                return bars.evaluate_all('els => els.map(el => getComputedStyle(el).backgroundColor)')
+            colors=bar_colors()
+            assert len(set(colors))==4
             assert cells.all_text_contents()==['Missing']*4
             slider=page.get_by_role('slider')
             def scrub(frame):
@@ -30,6 +35,7 @@ def test_binned_report_controls(tmp_path):
                 scrub(frame)
                 for method,value in expected.items():
                     select.select_option(method)
+                    assert bar_colors()==colors
                     assert cells.nth(1).inner_text()==value
                     assert method.title() in page.locator('.bin-metric').inner_text()
                 page.locator('.bin-cell').nth(1).focus()
@@ -48,3 +54,37 @@ def test_binned_report_controls(tmp_path):
             browser.close()
     finally:
         ui.close()
+
+
+def test_adjusted_mean_shows_arithmetic_and_weighted_values(tmp_path):
+    from dataclasses import replace
+    from test_binned_aggregate import PROFILE, sample
+    from xdiyo_analytics.reporting import binned_explorer
+
+    report = binned_explorer(sample(), replace(PROFILE, shrinkage=2), team_id=2, competition_id=17,
+                             value_label='Shots on target', value_unit='shots', class_label='Total shots')
+    path = tmp_path / 'report.html'
+    report.to_html(path)
+    with playwright.sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(path.as_uri())
+        slider = page.get_by_role('slider')
+        slider.press('Home')
+        for _ in range(5):
+            slider.press('ArrowRight')
+        # A = [1, missing, 8, 2, 4]; prior = 3.75.
+        assert page.locator('.bin-raw-label').inner_text() == 'Arithmetic mean · Shots on target (shots)'
+        assert page.locator('.bin-raw-values span').all_text_contents() == ['1','3','8','Missing']
+        assert page.locator('.bin-metric').inner_text() == 'Shrinkage-adjusted mean (k = 2) · Shots on target (shots)'
+        selected = page.locator('.bin-selected span').all_text_contents()
+        assert float(selected[1]) == (6 + 2*3.75)/4 and selected[3] == 'Missing'
+        page.locator('.bin-cell').nth(1).focus()
+        detail = page.locator('.bin-detail').inner_text()
+        assert 'Arithmetic mean 3 shots' in detail and 'Shrinkage-adjusted mean (k = 2) 3.375 shots' in detail
+        reducer = page.get_by_role('combobox', name='Aggregation')
+        reducer.select_option('sum')
+        assert page.locator('.bin-raw').is_hidden()
+        reducer.select_option('mean')
+        assert page.locator('.bin-raw').is_visible()
+        browser.close()
