@@ -337,6 +337,25 @@ def build():
                 if name == 'side': f.update(kind='select', choices=['for','against','both'], help='For is goals scored by the focal team; against is goals conceded; both creates separate scored and conceded columns. Wrap in Rolling mean or Lag to use previous matches only.')
             if name == 'venue' and key.startswith('features.'):
                 f.update(kind='select', choices=[{'value':'all','label':'All venues'}, {'value':'same','label':'Same venue as target fixture'}, {'value':'home','label':'Home matches only'}, {'value':'away','label':'Away matches only'}], primary=True, help='All venues uses every eligible previous match. Same venue uses previous home matches before a home fixture, or previous away matches before an away fixture. Fixed home/away always selects that historical venue, even when the team currently plays at the opposite venue. This is independent of for/against; the match window is applied after filtering.')
+            if key == 'features.BinnedAggregate':
+                if name in ('source', 'by', 'lookup'):
+                    f.update(kind='component', categories=['feature'], initial_component='features.Stat' if name != 'lookup' else 'features.Lag',
+                             title={'source':'Value (A)', 'by':'Classifying value (B)', 'lookup':'Pre-match lookup'}[name])
+                if name == 'bins':
+                    f.update(kind='component', components=['features.QuantileBins','features.FixedBins'], initial_component='features.QuantileBins')
+                if name == 'aggregation':
+                    f.update(kind='select', choices=['mean','median','count','sum'], primary=True)
+                if name == 'venue':
+                    f.update(choices=['all','home','away'])
+                if name == 'shrinkage':
+                    f.update(kind='number', min=0, step='any', help='Optional mean-only weight toward the whole-window mean. Leave at zero for ordinary aggregates.')
+            if key == 'features.FixedBins' and name == 'edges':
+                f.update(kind='list', item={'kind':'number','step':'any'}, help='Increasing interior cuts. Equality goes into the higher bin.')
+            if key == 'features.QuantileBins':
+                if name == 'population':
+                    f.update(kind='select', choices=['window','league'], initial='window')
+                else:
+                    f.update(kind='number', min=1, step=1)
             if key == 'features.RegionMass':
                 if name == 'region': f.update(kind='select', choices=['own_half','opponent_half'], primary=True, help='Integrate the grid over the focal team’s own or opponent half. A cell crossing halfway contributes proportionally. Density is multiplied by area; mass sums proportions; count sums points.')
                 if name == 'source': f.update(kind='component', components=['features.Heatmap','features.Lag','features.RollingMean','features.EMA'], initial_component='features.RollingMean')

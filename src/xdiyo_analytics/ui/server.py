@@ -548,6 +548,9 @@ def launch_ui(workspace='.', *, port=0, open_browser=True, catalog=None, retenti
 
         def do_GET(self):
             name = urlparse(self.path).path.lstrip('/') or 'index.html'
+            if name == 'binned-explorer':
+                from ..reporting.binned import binned_demo
+                return self.respond(binned_demo().to_html().encode(), content_type='text/html')
             if name == 'report.css':
                 from ..reporting.viewer import CSS
                 return self.respond(CSS.encode(), content_type='text/css')

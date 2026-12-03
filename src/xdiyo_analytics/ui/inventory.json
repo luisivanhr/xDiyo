@@ -23984,6 +23984,187 @@
         }
       ],
       "accepts_extra": false
+    },
+    "features.BinnedAggregate": {
+      "id": "features.BinnedAggregate",
+      "title": "BinnedAggregate",
+      "category": "feature",
+      "description": "Reduce one numeric observation within classes of another in prior matches.",
+      "fields": [
+        {
+          "name": "source",
+          "title": "Value (A)",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "feature"
+          ],
+          "help": "Choose the observed statistic or expression consumed by this calculation.",
+          "initial_component": "features.Stat",
+          "primary": true
+        },
+        {
+          "name": "by",
+          "title": "Classifying value (B)",
+          "required": true,
+          "kind": "component",
+          "help": "By for BinnedAggregate. Optional; leave disabled to use the standard behavior.",
+          "categories": [
+            "feature"
+          ],
+          "initial_component": "features.Stat",
+          "primary": false
+        },
+        {
+          "name": "bins",
+          "title": "Bins",
+          "required": true,
+          "kind": "rule_number",
+          "help": "Histogram bin rule. Auto selects the number from the observed distribution.",
+          "components": [
+            "features.QuantileBins",
+            "features.FixedBins"
+          ],
+          "initial_component": "features.QuantileBins",
+          "primary": false,
+          "rules": [
+            "auto",
+            "fd",
+            "sturges",
+            "sqrt"
+          ],
+          "number_default": 20,
+          "min": 1
+        },
+        {
+          "name": "aggregation",
+          "title": "Aggregation",
+          "required": false,
+          "kind": "select",
+          "default": "mean",
+          "help": "Aggregation for BinnedAggregate. Default: mean.",
+          "choices": [
+            "mean",
+            "median",
+            "count",
+            "sum"
+          ],
+          "primary": false
+        },
+        {
+          "name": "window",
+          "title": "Window",
+          "required": false,
+          "kind": "number",
+          "default": 20,
+          "help": "Number of eligible past observations in the rolling window. Example: 5 uses the last five matches; a League source can use rounds or days.",
+          "step": 1,
+          "primary": true
+        },
+        {
+          "name": "venue",
+          "title": "Venue",
+          "required": false,
+          "kind": "select",
+          "default": "all",
+          "help": "All venues uses every eligible previous match. Same venue uses previous home matches before a home fixture, or previous away matches before an away fixture. Fixed home/away always selects that historical venue, even when the team currently plays at the opposite venue. This is independent of for/against; the match window is applied after filtering.",
+          "choices": [
+            "all",
+            "home",
+            "away"
+          ],
+          "primary": true
+        },
+        {
+          "name": "lookup",
+          "title": "Pre-match lookup",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Lookup for BinnedAggregate. Optional; leave disabled to use the standard behavior.",
+          "categories": [
+            "feature"
+          ],
+          "initial_component": "features.Lag",
+          "primary": false
+        },
+        {
+          "name": "shrinkage",
+          "title": "Shrinkage",
+          "required": false,
+          "kind": "number",
+          "default": 0.0,
+          "help": "Optional mean-only weight toward the whole-window mean. Leave at zero for ordinary aggregates.",
+          "step": "any",
+          "min": 0,
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.FixedBins": {
+      "id": "features.FixedBins",
+      "title": "FixedBins",
+      "category": "bins",
+      "description": "Ordered interior cut points. The outer bins extend to infinity.",
+      "fields": [
+        {
+          "name": "edges",
+          "title": "Edges",
+          "required": true,
+          "kind": "list",
+          "help": "Increasing interior cuts. Equality goes into the higher bin.",
+          "item": {
+            "kind": "number",
+            "step": "any"
+          },
+          "primary": false
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.QuantileBins": {
+      "id": "features.QuantileBins",
+      "title": "QuantileBins",
+      "category": "bins",
+      "description": "Linear empirical quantiles of finite B in the window or prior league team rows.",
+      "fields": [
+        {
+          "name": "count",
+          "title": "Count",
+          "required": true,
+          "kind": "number",
+          "help": "Count for QuantileBins. Optional; leave disabled to use the standard behavior.",
+          "step": 1,
+          "min": 1,
+          "primary": false
+        },
+        {
+          "name": "population",
+          "title": "Population",
+          "required": true,
+          "kind": "select",
+          "help": "Population for QuantileBins. Optional; leave disabled to use the standard behavior.",
+          "choices": [
+            "window",
+            "league"
+          ],
+          "initial": "window",
+          "primary": false
+        },
+        {
+          "name": "min_reference",
+          "title": "Min reference",
+          "required": false,
+          "kind": "number",
+          "default": 1,
+          "help": "Min reference for QuantileBins. Default: 1.",
+          "step": 1,
+          "min": 1,
+          "primary": false
+        }
+      ],
+      "accepts_extra": false
     }
   },
   "stages": {

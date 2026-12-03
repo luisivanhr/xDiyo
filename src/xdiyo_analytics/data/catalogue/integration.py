@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 SAFE={'MatchScore','IsHome','ForAgainst','H2H','Lag','RollingMean','RollingStd','RollingSkewness','RollingZScore','EMA','HistoryInspector',
-      'Constant','Column','Abs','Sum','Product','Difference','Ratio','RollingWeightedMean','Outcome','MatchTotal','TeamValue'}
+      'Constant','Column','Abs','Sum','Product','Difference','Ratio','RollingWeightedMean','BinnedAggregate','FixedBins','QuantileBins','Outcome','MatchTotal','TeamValue'}
 
 
 def feature_requirements(value):

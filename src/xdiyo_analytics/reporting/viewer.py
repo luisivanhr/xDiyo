@@ -196,6 +196,9 @@ def render_report(report, *, path=None, renderers=None, spatial_transport=None, 
 
     def artifact_html(artifact):
         nonlocal has_plots, plot_number
+        if artifact.kind == 'binned':
+            from .binned import render_binned
+            return render_binned(artifact.data)
         if artifact.kind == 'ratings':
             has_plots = True
             return render_ratings(artifact.data)

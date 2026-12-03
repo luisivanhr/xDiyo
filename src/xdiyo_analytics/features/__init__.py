@@ -22,9 +22,11 @@ from .point_geometry import SpatialPointSummary
 from .spatial_distribution import SpatialEntropy, SpatialConcentration
 from .spatial_distance import SpatialHistoricalDeviation, SpatialFixtureDistance
 from .movement import TeamMovement
+from .binned import BinnedAggregate, FixedBins, QuantileBins
 from .weighted import RollingWeightedMean
 
 __all__ = [
+    "BinnedAggregate", "FixedBins", "QuantileBins",
     "DerivedStandings", "SeasonCountdown",
     "RollingWeightedMean", "HistoryInspector",
     "SpatialHistoricalDeviation", "SpatialFixtureDistance",

@@ -32,3 +32,6 @@ __all__ += ["GATLossReporter", "EmbeddingReporter", "GraphAttentionWeightReporte
 
 from .graph_statistics import GraphStatisticsReporter
 __all__ += ["GraphStatisticsReporter"]
+
+from .binned import binned_explorer
+__all__ += ['binned_explorer']
