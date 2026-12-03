@@ -150,7 +150,7 @@ def binned_values(history, node, source, by, lookup, candidates, available_at, d
             edges = _quantiles(b[classified], bins)
         occupied = np.zeros(bins.count, dtype=int)
         valid = occupied.copy()
-        values = np.full(bins.count, 0.0 if node.aggregation == 'count' else np.nan)
+        values = np.full(bins.count, 0.0 if edges is not None and node.aggregation == 'count' else np.nan)
         raw_means = np.full(bins.count, np.nan) if diagnostics is not None and node.shrinkage else None
         if edges is not None:
             rows = classified

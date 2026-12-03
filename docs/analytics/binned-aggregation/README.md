@@ -33,7 +33,7 @@ The normal history grouping, kickoff ordering and venue filter apply before taki
 
 - **FixedBins(edges)** takes interior cuts. For cuts 8 and 12 the classes are B < 8, 8 ≤ B < 12, and B ≥ 12. An empty cut list gives one class.
 - **QuantileBins(count, population, min_reference=1)** takes linearly interpolated quantiles of finite historical B, independently of A. Use `"window"` for the selected team window or `"league"` for all eligible team-match observations in that competition across the supplied history, including other teams and venues. Supply complete league histories for league quantiles.
-- Each snapshot uses one set of cuts for every historical assignment and the optional lookup. Exact ties go to the higher class, including above all repeated cuts. Coincident quantiles leave empty classes in place. An insufficient reference yields unknown cuts, zero assigned observations and missing lookup.
+- Each snapshot uses one set of cuts for every historical assignment and the optional lookup. Exact ties go to the higher class, including above all repeated cuts. Coincident quantiles leave empty classes in place. Until the quantile reference reaches its minimum size, every profile and lookup aggregate is missing, including count. The diagnostic counters show zero assigned observations during this period.
 
 ## Outputs
 

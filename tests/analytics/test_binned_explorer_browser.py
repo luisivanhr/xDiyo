@@ -25,6 +25,10 @@ def test_binned_report_controls(tmp_path):
             colors=bar_colors()
             assert len(set(colors))==4
             assert cells.all_text_contents()==['Missing']*4
+            select.select_option('count')
+            assert cells.all_text_contents()==['Missing']*4
+            page.get_by_role('button',name='Next',exact=True).click()
+            assert cells.all_text_contents()==['0','0','0','1']
             slider=page.get_by_role('slider')
             def scrub(frame):
                 slider.press('End')

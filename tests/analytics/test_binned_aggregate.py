@@ -45,6 +45,27 @@ def test_window_and_diagnostics(method,before,after):
     assert (v == 0 if method == 'count' else np.isnan(v))
 
 
+@pytest.mark.parametrize('population', ['window', 'league'])
+def test_count_starts_only_when_quantile_bins_exist(population):
+    history = sample().iloc[:3].copy()
+    history['b'] = [5, 5, 5]
+    spec = replace(PROFILE, bins=QuantileBins(2, population, min_reference=2), aggregation='count')
+    diagnostics = {}
+    result = evaluate_features(history, {
+        'profile': spec,
+        'below': replace(spec, lookup=Constant(4)),
+        'at_cut': replace(spec, lookup=Constant(5)),
+    }, binned_diagnostics=diagnostics)
+
+    assert result.iloc[:2].isna().all().all()
+    assert diagnostics['profile'][1]['edges'] is None
+    assert np.isnan(diagnostics['profile'][1]['aggregates']).all()
+    # The cut now exists. Both B values land in the upper bin, but only one A is valid.
+    assert diagnostics['profile'][2]['edges'] == [5]
+    assert diagnostics['profile'][2]['occupancy'] == [0, 2]
+    assert result.iloc[2].to_dict() == {'profile::bin_1': 0, 'profile::bin_2': 1, 'below': 0, 'at_cut': 1}
+
+
 def test_default_venues_and_lookup():
     h = sample()
     opts = dict(binned_diagnostics={})
