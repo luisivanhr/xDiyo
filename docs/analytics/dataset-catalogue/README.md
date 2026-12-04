@@ -8,7 +8,29 @@ The initial squad-classification batch covers senior Premier League participants
 
 The entire input population is validated, including all five workbook sheets, before publication. Aggregate dispositions distinguish competition review, season review, identity review, squad review, reserve exclusion and accepted observations. Expanding coverage requires canonical review decisions and a new immutable version. The original broad-statistics dataset remains fully accessible through its legacy loader; the new filtered publication is a separate product.
 
-The data remain **local research publications**. Redistribution rights have not been established. This commit contains implementation, synthetic tests and aggregate receipts, not either original file or derived match/statistics/odds Parquets.
+The `comprehensive_dataset` and `international_dataset` snapshots described above are **local research publications**. This catalogue ships the importer, tests and aggregate receipts, not those snapshots or their source files.
+
+## Footiqo odds included in the repository
+
+The reviewed **Footiqo odds snapshot is already included in xDiyo** as ordinary
+[Parquet files](../../../data/odds/footiqo/29a84259c0b8a53578d8b6bc) on `main`. A normal Git checkout includes the data; no Git LFS, original workbook, or local catalogue import is needed. The snapshot covers 45,695 distinct provider fixtures across 13 leagues.
+
+From the repository root:
+
+```python
+from xdiyo_analytics.odds import load_odds
+
+odds = load_odds(
+    "data/odds/footiqo/29a84259c0b8a53578d8b6bc",
+    league="Premier_League",
+    season="25_26",
+    sheet="Odds",
+)
+```
+
+Footiqo is a separate odds source, not a `list_datasets` entry or a
+training input for Compact40. For the fixture crosswalk, coverage and
+opening/closing price limitations, see the [published odds guide](../../../data/odds/README.md#footiqo).
 
 ## Import locally
 
