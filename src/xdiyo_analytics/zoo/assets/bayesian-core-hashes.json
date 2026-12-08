@@ -1,0 +1,13 @@
+{
+  "away::bayesian::score::team::attack_mean": "b383fd3e6bd10c7edf5cf69a1b0c133e8294deeb4b890c3987c28af6356ddf14",
+  "away::bayesian::score::team::attack_sd": "db57b071507731b4d860686bce4e4189ab8780be0af55d0014e2596445b7e655",
+  "away::bayesian::score::team::defence_vulnerability_mean": "64983d8be1fa2c04d231e485012caf762d09121cd3699906dbd1cdbf7f8d79f2",
+  "away::bayesian::score::team::defence_vulnerability_sd": "3a10fafad41314f6a966f024aec6f38380285ce5f5f505e686f793b256babd68",
+  "fixture::bayesian_fixture::expected_goal_difference": "149424570e9da6284c4c7ee412c61f8d9957438cc58a0136ca31f299343f055c",
+  "fixture::bayesian_fixture::expected_total_goals": "655a6908384774d2fe25ee28525298c15bcb4484a70c64a3917a9881a50bf64f",
+  "fixture::bayesian_fixture::p_draw": "89cda78c4de5c19da8fda131d083ab0a1a5d63df455f893bb1b6d1e43309138e",
+  "home::bayesian::score::team::attack_mean": "876fcec37a2d583be96182f23b6b8fa49923a5307f3940395ad9d03ef2181ada",
+  "home::bayesian::score::team::attack_sd": "4ddc714463301925f8ef3d250faa0fd7f2aea9dcb83d6708daad6a84e99e87d2",
+  "home::bayesian::score::team::defence_vulnerability_mean": "b286cd6b483458518425f4d11b58927d637d30a5859e96a9272701ce7d052a16",
+  "home::bayesian::score::team::defence_vulnerability_sd": "b7f8c38062521142af8e198d8efbf63e3c657c6f8b670018665132c53d4389c7"
+}

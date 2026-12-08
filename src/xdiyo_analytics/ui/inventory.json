@@ -24165,6 +24165,23 @@
         }
       ],
       "accepts_extra": false
+    },
+    "features.FirstXGBZoo": {
+      "id": "features.FirstXGBZoo",
+      "title": "FirstXGBZoo",
+      "category": "recipe_marker",
+      "description": "Complete frozen Euro13 recipe loaded from the First XGB Zoo catalogue.",
+      "fields": [
+        {
+          "name": "catalogue_id",
+          "title": "Catalogue id",
+          "required": true,
+          "kind": "text",
+          "help": "Identifier stored in the imported First XGB Zoo recipe.",
+          "primary": false
+        }
+      ],
+      "accepts_extra": false
     }
   },
   "stages": {

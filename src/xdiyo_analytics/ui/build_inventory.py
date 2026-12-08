@@ -16,6 +16,7 @@ from ..features.point_geometry import POINT_FIELDS
 
 
 HELP = {
+    'catalogue_id': 'Identifier stored in the imported First XGB Zoo recipe.',
     'schedule_history': 'Full fixture history for SeasonCountdown. Recipes load it before filters. Upcoming scheduled dates are used. Outliers use the closest main round-cluster interval; no schedule snapshots or played-status evidence are required.',
     'standings_history': 'Optional complete standings team history. Recipes load the unfiltered result population automatically.',
     'standings_available_at': 'Availability series/column for the complete standings history, honoring reviewed bounds.',

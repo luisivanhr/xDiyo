@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "parameters": {
+    "team_discount": 0.9897354108078474,
+    "season_discount": 0.7214967016950734,
+    "home_discount": 0.9974354621881295,
+    "home_season_discount": 0.9127248610237163,
+    "kappa": 8.25917624249681,
+    "attack_mean": 1.0,
+    "defence_mean": 1.0,
+    "home_mean": 1.0,
+    "attack_shape": 10.0,
+    "defence_shape": 10.0,
+    "home_shape": 10.0,
+    "entry_attack_shift": 0.15761648399292952,
+    "entry_defence_shift": 0.10114310260906396,
+    "entry_attack_shape": 25.32114357796778,
+    "entry_defence_shape": 23.122208870526293
+  },
+  "per_league": [],
+  "training_cutoff": "2020-08-01T10:30:00+00:00",
+  "config": {
+    "bivariate": true,
+    "method": "vb",
+    "tolerance": 1e-09,
+    "max_iterations": 500,
+    "clock": "days",
+    "time_unit_days": 7,
+    "score_basis": "provider_current",
+    "transition": "mirrored",
+    "bridge_gaps": [],
+    "bridge_discount": 0.8,
+    "tail_tolerance": 1e-10,
+    "max_total_goals": 10000
+  },
+  "provenance": {
+    "availability": "explicit",
+    "cutoff": "2020-08-01T10:30:00+00:00",
+    "cutoff_rule": "kickoff < cutoff and availability <= cutoff; filtered prequential forecasts",
+    "entry_mechanism_counts": {
+      "bridge": 0,
+      "mirrored": 244
+    },
+    "fit_fields": [
+      "team_discount",
+      "season_discount",
+      "home_discount",
+      "home_season_discount",
+      "kappa",
+      "entry_attack_shift",
+      "entry_defence_shift",
+      "entry_attack_shape",
+      "entry_defence_shape"
+    ],
+    "fit_fields_interpretation": "Optimization coordinates after excluding unused dispersion and entry mechanisms; participation and optimizer success do not establish statistical identification.",
+    "fits": [
+      {
+        "entry_mechanism_counts": {
+          "bridge": 0,
+          "mirrored": 244
+        },
+        "first_kickoff": "2015-07-24T18:30:00+00:00",
+        "fit_fields": [
+          "team_discount",
+          "season_discount",
+          "home_discount",
+          "home_season_discount",
+          "kappa",
+          "entry_attack_shift",
+          "entry_defence_shift",
+          "entry_attack_shape",
+          "entry_defence_shape"
+        ],
+        "inactive_fit_fields": {},
+        "last_available_at": "2020-08-01T00:00:00+00:00",
+        "last_kickoff": "2020-07-31T19:00:00+00:00",
+        "league_counts": [
+          {
+            "competition_id": 38,
+            "matches": 1190,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 44,
+            "matches": 1530,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 182,
+            "matches": 1799,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 36,
+            "matches": 971,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 34,
+            "matches": 1799,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 18,
+            "matches": 2759,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 17,
+            "matches": 1900,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 37,
+            "matches": 1456,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 35,
+            "matches": 1530,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 8,
+            "matches": 1900,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 23,
+            "matches": 1890,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 54,
+            "matches": 2288,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          },
+          {
+            "competition_id": 53,
+            "matches": 2107,
+            "observed_season_boundaries": 4,
+            "observed_seasons": 5
+          }
+        ],
+        "leagues": 13,
+        "matches": 23119,
+        "movement_counts": {
+          "other_entry": 1,
+          "promoted": 177,
+          "relegated": 67,
+          "retained": 1000
+        },
+        "optimizer": {
+          "evaluations": 621,
+          "initial_objective": 1.0139908129358308,
+          "iterations": 55,
+          "mean_negative_log_likelihood": 1.0135542179306698,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "penalized_objective": 1.0136191093165816,
+          "reference_mean_negative_log_likelihood": 1.0135542179306698,
+          "reference_objective_verified": true,
+          "reference_penalized_objective": 1.0136191093165816,
+          "status": 0,
+          "success": true
+        },
+        "population_sha256": "0cd4c52476e895c1b4cb8af95820509da81d1a86c2e2886a5040eac12500d77b",
+        "season_completeness": "Observed season labels only; completeness and consecutive coverage are caller-audited."
+      }
+    ],
+    "inactive_fit_fields": {},
+    "minimum_observed_seasons": 3,
+    "mode": "pooled",
+    "movement_counts": {
+      "other_entry": 1,
+      "promoted": 177,
+      "relegated": 67,
+      "retained": 1000
+    },
+    "objective": "outcome_log_loss",
+    "optimizer": "scipy.L-BFGS-B",
+    "population": {
+      "first_kickoff": "2015-07-24T18:30:00+00:00",
+      "last_available_at": "2020-08-01T00:00:00+00:00",
+      "last_kickoff": "2020-07-31T19:00:00+00:00",
+      "league_counts": [
+        {
+          "competition_id": 38,
+          "matches": 1190,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 44,
+          "matches": 1530,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 182,
+          "matches": 1799,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 36,
+          "matches": 971,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 34,
+          "matches": 1799,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 18,
+          "matches": 2759,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 17,
+          "matches": 1900,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 37,
+          "matches": 1456,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 35,
+          "matches": 1530,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 8,
+          "matches": 1900,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 23,
+          "matches": 1890,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 54,
+          "matches": 2288,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        },
+        {
+          "competition_id": 53,
+          "matches": 2107,
+          "observed_season_boundaries": 4,
+          "observed_seasons": 5
+        }
+      ],
+      "leagues": 13,
+      "matches": 23119,
+      "population_sha256": "0cd4c52476e895c1b4cb8af95820509da81d1a86c2e2886a5040eac12500d77b",
+      "season_completeness": "Observed season labels only; completeness and consecutive coverage are caller-audited."
+    },
+    "regularization": 0.01,
+    "regularization_center": "initial_parameters",
+    "requested_fit_fields": [
+      "team_discount",
+      "season_discount",
+      "home_discount",
+      "home_season_discount",
+      "kappa",
+      "entry_attack_shift",
+      "entry_defence_shift",
+      "entry_attack_shape",
+      "entry_defence_shape"
+    ],
+    "schema": 1,
+    "score_basis": "provider_current",
+    "success": true
+  }
+}

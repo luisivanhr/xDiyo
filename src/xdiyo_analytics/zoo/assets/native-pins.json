@@ -1,0 +1,2264 @@
+{
+  "Bundesliga_20_21": {
+    "directory": "_tables/competition=35/season=28210/versions/89a84d117f9947be8a0512645d22824f",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4128075,
+        "file": "heatmap_points.parquet",
+        "rows": 503805,
+        "sha256": "474626002a1ec289f3ce93790ed6e54d7ec8380950843310254716c15114ba0e"
+      },
+      "matches": {
+        "bytes": 28899,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "957c9f076ace2f6711fea4534aa3a3861c78942be2d732133929d2996ffe91bf"
+      },
+      "statistics": {
+        "bytes": 746321,
+        "file": "statistics.parquet",
+        "rows": 70780,
+        "sha256": "b708af0cd282ccae94a7a217c55224895bdc13528377a9bac856a68bcad1df24"
+      },
+      "team_seasons": {
+        "bytes": 8621,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "941f35b801ab6bf3f7cca218d311bb074408e408cd904b9e9f81246c8df1c924"
+      }
+    }
+  },
+  "Bundesliga_21_22": {
+    "directory": "_tables/competition=35/season=37166/versions/07b621a9b819494b8fd34a41cf8f4ff4",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4023752,
+        "file": "heatmap_points.parquet",
+        "rows": 491859,
+        "sha256": "0b7b3940849b6f46e605ef7540d6199a68e48a384e60ba932d4221fb47b84af0"
+      },
+      "matches": {
+        "bytes": 29380,
+        "file": "matches.parquet",
+        "rows": 305,
+        "sha256": "744352b1440d06e3dcc8417aa24b593da7e715207c941bc27b18d0e7d12a365f"
+      },
+      "statistics": {
+        "bytes": 748210,
+        "file": "statistics.parquet",
+        "rows": 71058,
+        "sha256": "92add2f827ab11c7ab68987598533b79da8fc7890584b60f4a1a4783d8fc121d"
+      },
+      "team_seasons": {
+        "bytes": 8621,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "bdc3bbe54f20b6ce55bf3eb8974018e30147d9b77a341e4ab16b8ffe7a191ab6"
+      }
+    }
+  },
+  "Bundesliga_22_23": {
+    "directory": "_tables/competition=35/season=42268/versions/af088c34deeb432088ae44054dc65dfa",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3941008,
+        "file": "heatmap_points.parquet",
+        "rows": 483409,
+        "sha256": "72aa7c30efac27d6ce75c531cc5a5796a77a003f4d62cc519612343a72f4f2fa"
+      },
+      "matches": {
+        "bytes": 29303,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "1f8580e2f796ab49c6dad39f02cdb38693f9b39fe818e9eba3f75ac6579d7dfe"
+      },
+      "statistics": {
+        "bytes": 862650,
+        "file": "statistics.parquet",
+        "rows": 75564,
+        "sha256": "2807891d8fd5450eab1a95ce07cede8f55f08226e969f692ee8e42f3a794a6b6"
+      },
+      "team_seasons": {
+        "bytes": 8614,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "2d924a742a04ee4845f4067095b6e1d1e2b7547d2eb412b82c81862bd251d799"
+      }
+    }
+  },
+  "Bundesliga_23_24": {
+    "directory": "_tables/competition=35/season=52608/versions/57d04d58d6c343e1a3e7754b12170fab",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3961480,
+        "file": "heatmap_points.parquet",
+        "rows": 485675,
+        "sha256": "db8b81fdf22404370c4fa7c3e56309be7cc969815a9dde4a0b769c6827af72dd"
+      },
+      "matches": {
+        "bytes": 29358,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "098bf8e66be0264624b833373929360c513e5e533c6b1ef1266402ec5ef2261f"
+      },
+      "statistics": {
+        "bytes": 886728,
+        "file": "statistics.parquet",
+        "rows": 77670,
+        "sha256": "74d72c13af5ae6fd6b28bc5f96ef9f18de6031b7b1d298494e2024c0005f55bd"
+      },
+      "team_seasons": {
+        "bytes": 8627,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "547443a8a8847422e209830a59e1e4bb4d2d8fc57e27ad67ec33e9ef5a162961"
+      }
+    }
+  },
+  "Bundesliga_24_25": {
+    "directory": "_tables/competition=35/season=63516/versions/2f4b1a6732d1421c8c4634905a4a4c59",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3886151,
+        "file": "heatmap_points.parquet",
+        "rows": 474253,
+        "sha256": "40801c2878e4be844d3f880c4580a4322f11407f7a967b8fb70bb7f56ac5b559"
+      },
+      "matches": {
+        "bytes": 26764,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "b8258c389ecfc715f07bd81bab71ef35f523e4902855c38b5404323106c0db80"
+      },
+      "statistics": {
+        "bytes": 966666,
+        "file": "statistics.parquet",
+        "rows": 81572,
+        "sha256": "3508505b8e23445ef9b75798b9a7c43bab669d4eea693602dec559eb613aa99e"
+      },
+      "team_seasons": {
+        "bytes": 8628,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "eabfed531fb2c6148e658090f397358a7a2b8ec8659854b98ab34797b2041194"
+      }
+    }
+  },
+  "Bundesliga_25_26": {
+    "directory": "_tables/competition=35/season=77333/versions/c015f64751ca4f379e5e76c3b338071c",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3873922,
+        "file": "heatmap_points.parquet",
+        "rows": 473789,
+        "sha256": "8cbd892bd07efbb03f3ba7c434645cd802b755ee25d01af34f9110491102ac3e"
+      },
+      "matches": {
+        "bytes": 29220,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "48a2b5c4d2764dddc8e6bc16904b017db0fe81c9aac2045fda99b0faa56e96ec"
+      },
+      "statistics": {
+        "bytes": 965034,
+        "file": "statistics.parquet",
+        "rows": 81856,
+        "sha256": "aa1908972e0e069d395ade3b936155b52f78541815e0ac9a2a1c6eb84a458cef"
+      },
+      "team_seasons": {
+        "bytes": 8622,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "b69e692c93fd2185b4142654c7c4ea15cd9322cc9f6377343b663dd7080aa017"
+      }
+    }
+  },
+  "Bundesliga_2_20_21": {
+    "directory": "_tables/competition=44/season=29312/versions/5e717560cfe34ef6a16f5632cf7ad409",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3830934,
+        "file": "heatmap_points.parquet",
+        "rows": 471764,
+        "sha256": "167e3916d37bd96ce93de2aa654f3c34c12ee6f53b799dc6ea16781a8a34b729"
+      },
+      "matches": {
+        "bytes": 28717,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "011e0c368a25db01a507dff4a77c4ef162756eb07350d23d153b9f6917b427be"
+      },
+      "statistics": {
+        "bytes": 747422,
+        "file": "statistics.parquet",
+        "rows": 70614,
+        "sha256": "1c62e24613bd0450c48936f0b3777ca4ef0f4b4bc50ad9466a93f6c7c75c95ed"
+      },
+      "team_seasons": {
+        "bytes": 8861,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "8ac50c6aeed6cddc5a4b626811b67970d581392696537dbc218fceb709f649fa"
+      }
+    }
+  },
+  "Bundesliga_2_21_22": {
+    "directory": "_tables/competition=44/season=37168/versions/34cce1bc27b94e63b730def61157222d",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3825348,
+        "file": "heatmap_points.parquet",
+        "rows": 476711,
+        "sha256": "be66cdcf0af2dfd49800f4012293f72f2d4673ac99d4d3208863770764171144"
+      },
+      "matches": {
+        "bytes": 28887,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "59453482325ddeb26600cb1dc179a3fddaf5b68eea35ac752ff17fea0add5481"
+      },
+      "statistics": {
+        "bytes": 741160,
+        "file": "statistics.parquet",
+        "rows": 70974,
+        "sha256": "cdced40573c3ef261b6df302a611864d59b505ad209ae66947232e9c52d89d15"
+      },
+      "team_seasons": {
+        "bytes": 8828,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "1fb1bc44d18f43d3a554db07c0b6f00a2f7736fa704462fefccd892c4d7fa3e2"
+      }
+    }
+  },
+  "Bundesliga_2_22_23": {
+    "directory": "_tables/competition=44/season=42269/versions/2c2e16e4dbf44a9195ca418154c7490f",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3762215,
+        "file": "heatmap_points.parquet",
+        "rows": 463974,
+        "sha256": "2f3a77bda5544f09ddcb93a111b89d048109b0935190fe6e6322dc9a8caa9f22"
+      },
+      "matches": {
+        "bytes": 29133,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "a4c4ab1ee5375ac94f5894afed12af86b9f7536b5f1d0484bc07ac6145eb610f"
+      },
+      "statistics": {
+        "bytes": 749296,
+        "file": "statistics.parquet",
+        "rows": 71046,
+        "sha256": "2720751f480cce5c8c1b956e6bbebc6b79d51efa41010b7b3a7e7b1186f96e2a"
+      },
+      "team_seasons": {
+        "bytes": 8854,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "c1e97a7775a515c7c14cc371513770d427c63e109f939402efda191be99aa1dd"
+      }
+    }
+  },
+  "Bundesliga_2_23_24": {
+    "directory": "_tables/competition=44/season=52607/versions/9881c89e9e544e16808b9017d37ee178",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3665135,
+        "file": "heatmap_points.parquet",
+        "rows": 460335,
+        "sha256": "5b7ab5f803b2cddf322f011986e210e954a85045515ab9181a70c3ba475a38cc"
+      },
+      "matches": {
+        "bytes": 29313,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "29dc611e0c0107b015035189431403a91477faf93a1109e88dd2ca4ca9f74c35"
+      },
+      "statistics": {
+        "bytes": 783388,
+        "file": "statistics.parquet",
+        "rows": 73292,
+        "sha256": "c31d74e96c7c7448db3bfc1c365877dd0767c32844b617a7b5eefb63ad74739f"
+      },
+      "team_seasons": {
+        "bytes": 8845,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "a6c7ec8b8bc3c34077910686cf726404c65c0a69c50e151f5c465abffb5b9b46"
+      }
+    }
+  },
+  "Bundesliga_2_24_25": {
+    "directory": "_tables/competition=44/season=63514/versions/6b0fd48a15a34461a21488843a3f97e0",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3579806,
+        "file": "heatmap_points.parquet",
+        "rows": 447909,
+        "sha256": "31befd254c22471cf009fabd1ad438c41f570c980a03e11c52aa3dcf8ef78b61"
+      },
+      "matches": {
+        "bytes": 29372,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "77694793832444952f7b27ccee54595f9f91bd4e6c8a56e09bcb6f166e693401"
+      },
+      "statistics": {
+        "bytes": 876258,
+        "file": "statistics.parquet",
+        "rows": 77144,
+        "sha256": "edfc97d00a218bea02700ce4f629cb19c13ca9e66497417938b142829d12c503"
+      },
+      "team_seasons": {
+        "bytes": 8861,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "d9e44460fbfa51f36159494d686843545d03e9f373c0d033186b942433db98d2"
+      }
+    }
+  },
+  "Bundesliga_2_25_26": {
+    "directory": "_tables/competition=44/season=77354/versions/e24e40ccf978473692d50c9226c4ce6b",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3697262,
+        "file": "heatmap_points.parquet",
+        "rows": 455472,
+        "sha256": "92fb663a4281e903d742e38981948d751aed6697fdc97b622a79c723db4f141a"
+      },
+      "matches": {
+        "bytes": 29175,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "221dc424cf9dc9d4b3ba4b5ee4affcb9d2ab7dbf48de433383e086bfe9dd5861"
+      },
+      "statistics": {
+        "bytes": 970092,
+        "file": "statistics.parquet",
+        "rows": 81530,
+        "sha256": "79d8752740cb2ca8c1ae8f36d6ebc2ff2e3c6c31f2f4d369f5602975a0f8ad0a"
+      },
+      "team_seasons": {
+        "bytes": 8864,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "c934750a95183f51b59eda2f32f3939109727df24a6d5c21f85c7ef6863c8812"
+      }
+    }
+  },
+  "Championship_20_21": {
+    "directory": "_tables/competition=18/season=29438/versions/03f731a014544d85a09b4fbd1c0a149e",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 6645449,
+        "file": "heatmap_points.parquet",
+        "rows": 833724,
+        "sha256": "9a8cab8a163b2e506bcb78300616550a758e54858c093a454374e0ac4106214e"
+      },
+      "matches": {
+        "bytes": 39424,
+        "file": "matches.parquet",
+        "rows": 552,
+        "sha256": "db1c776f0d2f76b2a7e9fca4e7764cdcc794c6876e5564410b54a782705c2c85"
+      },
+      "statistics": {
+        "bytes": 1374214,
+        "file": "statistics.parquet",
+        "rows": 126258,
+        "sha256": "83af80c0d9b945b73145bf3cc96d67d9fca73523a65a75fb5b6f2b7a25e8007f"
+      },
+      "team_seasons": {
+        "bytes": 8902,
+        "file": "team_seasons.parquet",
+        "rows": 24,
+        "sha256": "8614cb4db66b04875d674b2ba9453efb374743dd9479812800f31628bbf6db3e"
+      }
+    }
+  },
+  "Championship_21_22": {
+    "directory": "_tables/competition=18/season=37154/versions/608fb3abf7104278a328ba53ef3289c4",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 6786672,
+        "file": "heatmap_points.parquet",
+        "rows": 843117,
+        "sha256": "89060fb9b414f01436bed2fc8da77731e214fd81f83526427e82bb6db126101a"
+      },
+      "matches": {
+        "bytes": 39387,
+        "file": "matches.parquet",
+        "rows": 552,
+        "sha256": "d10ed26cd7b863e954a60b005de09c7da99ab2ed69d3870290fb240bb0ec02ca"
+      },
+      "statistics": {
+        "bytes": 1388261,
+        "file": "statistics.parquet",
+        "rows": 127704,
+        "sha256": "e773f679fc585f16041fe1a29b72d335322702355d5438ca186f92aed4590276"
+      },
+      "team_seasons": {
+        "bytes": 8918,
+        "file": "team_seasons.parquet",
+        "rows": 24,
+        "sha256": "bedade1458bdc4cd1136461fdc6c48b35c1d522e9ad9ae621170441c928da2c2"
+      }
+    }
+  },
+  "Championship_22_23": {
+    "directory": "_tables/competition=18/season=42401/versions/8d7fc5c5767f45ce851cb508b16416b1",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 6689424,
+        "file": "heatmap_points.parquet",
+        "rows": 834863,
+        "sha256": "e3829ed9fd9caf4358893ea9f7de97ab8dcb8cdc355d0526f786a34c60e133d9"
+      },
+      "matches": {
+        "bytes": 38096,
+        "file": "matches.parquet",
+        "rows": 552,
+        "sha256": "cf6e8b7fd4c32442b6239d0324e7f462535d02ea50036fa4a239218ffdebbe5d"
+      },
+      "statistics": {
+        "bytes": 1383054,
+        "file": "statistics.parquet",
+        "rows": 127142,
+        "sha256": "08437ce7eb4f5a50d534942eee5eee3550a79724392ee4ccc543eb6212bd133b"
+      },
+      "team_seasons": {
+        "bytes": 8907,
+        "file": "team_seasons.parquet",
+        "rows": 24,
+        "sha256": "78f47dd9ff7e1aacd33781cbe0f32fb75a7965c2b9e58e18ef678c1779bc4747"
+      }
+    }
+  },
+  "Championship_23_24": {
+    "directory": "_tables/competition=18/season=52367/versions/0b4732194c354f7dada23b8b791ca4f9",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 6860760,
+        "file": "heatmap_points.parquet",
+        "rows": 850540,
+        "sha256": "9c6ebb77569d7718e32fb759baa4ea1b381ac1cd8da93f0b2535e7a9bddcc676"
+      },
+      "matches": {
+        "bytes": 39337,
+        "file": "matches.parquet",
+        "rows": 552,
+        "sha256": "35c574b7ac12476c828dae5496376d7c7ffa49d67868629895616bb7e4f4cd8a"
+      },
+      "statistics": {
+        "bytes": 1615541,
+        "file": "statistics.parquet",
+        "rows": 139182,
+        "sha256": "5cc01277a620abdcb8f929cd6103f91aac287c33a785e50a053862bfc3e9c9a8"
+      },
+      "team_seasons": {
+        "bytes": 8932,
+        "file": "team_seasons.parquet",
+        "rows": 24,
+        "sha256": "e8a66459ab041595acea8e4ba3924426ba2941edf99d13efcdea377ddfe7a2ba"
+      }
+    }
+  },
+  "Championship_24_25": {
+    "directory": "_tables/competition=18/season=61961/versions/01162808a32746abaeb83bc9e11768ed",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 6515919,
+        "file": "heatmap_points.parquet",
+        "rows": 807686,
+        "sha256": "955a509fcae99efa517025160cc24daa5a67c6a300427c5f113be866bc0cc0e8"
+      },
+      "matches": {
+        "bytes": 39636,
+        "file": "matches.parquet",
+        "rows": 552,
+        "sha256": "889c22133d1c8516bf952ea977aea641bc726849b5e61a1e625dfe16c2576f6c"
+      },
+      "statistics": {
+        "bytes": 1754986,
+        "file": "statistics.parquet",
+        "rows": 145896,
+        "sha256": "251da62a721184ce7f5398cadd43e3e5c8aea1eb89e39893b676615427cf35ba"
+      },
+      "team_seasons": {
+        "bytes": 8915,
+        "file": "team_seasons.parquet",
+        "rows": 24,
+        "sha256": "1a348a4795afa3c9d442e51134df308e3b81f1ae9201dc4d5e5cf9bd5b716d91"
+      }
+    }
+  },
+  "Championship_25_26": {
+    "directory": "_tables/competition=18/season=77347/versions/556c335085d04c1eacd17171e69d5d6d",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 6374574,
+        "file": "heatmap_points.parquet",
+        "rows": 804417,
+        "sha256": "370fad38484bf847e17dc5c45bd636396726c75b6d97abd075da8cecc7bc2443"
+      },
+      "matches": {
+        "bytes": 38973,
+        "file": "matches.parquet",
+        "rows": 552,
+        "sha256": "8b0d6eb335e11319e65aea77f859442dbca3b3b1623587846c7f80ae38ed5c77"
+      },
+      "statistics": {
+        "bytes": 1758221,
+        "file": "statistics.parquet",
+        "rows": 146190,
+        "sha256": "676884bf750dff48d6bede2ad8a083ee5ec4e0fbb05c8da3ef0452a4d3f8acdd"
+      },
+      "team_seasons": {
+        "bytes": 8920,
+        "file": "team_seasons.parquet",
+        "rows": 24,
+        "sha256": "8bad0245317dd7dc866e5dfc5cf5126097522da33fa0740bf4493851e28503c1"
+      }
+    }
+  },
+  "Eredivisie_20_21": {
+    "directory": "_tables/competition=37/season=29186/versions/523958c7a9c6471a917692d40938a420",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4045183,
+        "file": "heatmap_points.parquet",
+        "rows": 495789,
+        "sha256": "9ef9784a608c3f86d1d317720f92549fd468765dee3cb40fe2e7bf6b193faf45"
+      },
+      "matches": {
+        "bytes": 29293,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "4932ed3b0762c4984514c976d99633f48f5941c4e84297fbfc463ed1ec3f6ba1"
+      },
+      "statistics": {
+        "bytes": 753113,
+        "file": "statistics.parquet",
+        "rows": 70710,
+        "sha256": "362f56fb62496311eb299f4522a40bca0f8968948edabe201b7dafeb9f3c966c"
+      },
+      "team_seasons": {
+        "bytes": 8493,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "a3e24c881dfcfe1c36ec1b3537a3a22aec436b6a97c3d62e88e0c239b2e3d12d"
+      }
+    }
+  },
+  "Eredivisie_21_22": {
+    "directory": "_tables/competition=37/season=36890/versions/83ab69379e3343729ec770e87022b7d9",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4052986,
+        "file": "heatmap_points.parquet",
+        "rows": 496086,
+        "sha256": "c8391233e8a8c2868327beac13a79927e79fb936f3aef9880f5beb4d31a22a7e"
+      },
+      "matches": {
+        "bytes": 29643,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "61d321dad846a5c783ff8d6405d315ecb530c09b524fb1ef76f92a5d4e173a10"
+      },
+      "statistics": {
+        "bytes": 755201,
+        "file": "statistics.parquet",
+        "rows": 70956,
+        "sha256": "e9fcc0ff131bb12be7470ac976c438b0c8229ac5b408f09de30c0c2e27b0c114"
+      },
+      "team_seasons": {
+        "bytes": 8658,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "2af8308fd41fa9b68be266861e440b22baf3b7220188727656bf258d5bb12c6f"
+      }
+    }
+  },
+  "Eredivisie_22_23": {
+    "directory": "_tables/competition=37/season=42256/versions/8c2d8cf76abc4324a476b477ce548595",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3927070,
+        "file": "heatmap_points.parquet",
+        "rows": 482126,
+        "sha256": "c40be9c064e393b142439a003f072514d01a592ffd4c52d804783707a0172391"
+      },
+      "matches": {
+        "bytes": 29550,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "848f26cd46ffe90898d2ff9f296cfb945dc3865356392dc61fbe95dd035a6ffe"
+      },
+      "statistics": {
+        "bytes": 756697,
+        "file": "statistics.parquet",
+        "rows": 70984,
+        "sha256": "89b225ea8864e8026a37b372c4879646a68c104ca1fc197e56fbeef28c404dcf"
+      },
+      "team_seasons": {
+        "bytes": 8621,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "eedd007887ca8b31006e3c9847c1f35f4cc2de6dd6e316baed2d0f00aae4009b"
+      }
+    }
+  },
+  "Eredivisie_23_24": {
+    "directory": "_tables/competition=37/season=52554/versions/34e040e0a9ee4ba1982e54602aa7d7be",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3794173,
+        "file": "heatmap_points.parquet",
+        "rows": 465012,
+        "sha256": "f0f401c7cf2c7f24ae476cd090dfa5508e686e5c14cc6a4637b7aa1feed52fe1"
+      },
+      "matches": {
+        "bytes": 29774,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "8c1cd0bafb8bb2cf6e950af8e4984eb888ac96ab80bf073cd35d5eb452b9efcb"
+      },
+      "statistics": {
+        "bytes": 891586,
+        "file": "statistics.parquet",
+        "rows": 77678,
+        "sha256": "6475bf1b3b714daa45321f1eabd1a648a001ffc950d7ee7e5543279e0ebb73dc"
+      },
+      "team_seasons": {
+        "bytes": 8645,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "f972833b1881095c136fd1d8c8e251f1dcf69300e4a1dfec4e08140d5b549235"
+      }
+    }
+  },
+  "Eredivisie_24_25": {
+    "directory": "_tables/competition=37/season=61666/versions/a46b9ee7a3f9491987fac9d870a789e3",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3767483,
+        "file": "heatmap_points.parquet",
+        "rows": 464991,
+        "sha256": "47326df41f3d749169b32afcaeb3be20d78d2a6d4e1852872a6384423cb9f436"
+      },
+      "matches": {
+        "bytes": 29786,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "031572368a433cf2d40eecd6c79cb0f0756b81e223b7aba94b77e2c6c3de7724"
+      },
+      "statistics": {
+        "bytes": 965871,
+        "file": "statistics.parquet",
+        "rows": 81312,
+        "sha256": "ee0b3d4e0e27afc773398201d3fad42ff63ebde0a996c5977b96c5ee5252613a"
+      },
+      "team_seasons": {
+        "bytes": 8661,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "6d2ca3e87ac5f7bde848d750fbba32c885f8de699f53e76a178dc65924698f2a"
+      }
+    }
+  },
+  "Eredivisie_25_26": {
+    "directory": "_tables/competition=37/season=77012/versions/0918c01945e14828848ae1629c5f167e",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3613620,
+        "file": "heatmap_points.parquet",
+        "rows": 453882,
+        "sha256": "ef5f2a16b7af68d0cdc0e354abbbc29a365b911adbd0954586d450fc7c0e55c5"
+      },
+      "matches": {
+        "bytes": 29335,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "2fc33ec0e9e5915da3fa6d6addab78c6b7d6728a1b906694c726d8e31127b426"
+      },
+      "statistics": {
+        "bytes": 970105,
+        "file": "statistics.parquet",
+        "rows": 81672,
+        "sha256": "631927a6be6c2f83332c340874e32b3b756c07f876f51eb1a71748a524d2b15c"
+      },
+      "team_seasons": {
+        "bytes": 8647,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "d13d5608e6a2756f71a13282d7ffdbffacfe18fbd866097c5d1f2444f0fe6b20"
+      }
+    }
+  },
+  "La_Liga_20_21": {
+    "directory": "_tables/competition=8/season=32501/versions/4f60db90402644648c884ee4deaf7c48",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4736090,
+        "file": "heatmap_points.parquet",
+        "rows": 582322,
+        "sha256": "584b0744d5e0694f56f67541395f818a3489f4ffb33ad0a4760eab4a4fe6c95e"
+      },
+      "matches": {
+        "bytes": 32887,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "418d3cae93b67f250c497700c21e0148ec8762c7ddeaedca5169bb145415eaa2"
+      },
+      "statistics": {
+        "bytes": 934987,
+        "file": "statistics.parquet",
+        "rows": 87492,
+        "sha256": "b06de7054bcde2afa0e77432c7d831d155dbce7f6cb5b5a6de7cba906cb80f57"
+      },
+      "team_seasons": {
+        "bytes": 8544,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "885be063a16e5d9eb5fd03932b51b1dfe5233b46e4fba940377c1214e01cb1d6"
+      }
+    }
+  },
+  "La_Liga_21_22": {
+    "directory": "_tables/competition=8/season=37223/versions/15b741d4c9cd4ff4b20acba6450dc87c",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4731897,
+        "file": "heatmap_points.parquet",
+        "rows": 583657,
+        "sha256": "620d836d0420f93e08cb1f6e21ab1b0704c98d08e51a79780d3c07bdfd25745e"
+      },
+      "matches": {
+        "bytes": 33403,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "361ef1a047894203a2dcb57df4172686afe3170040640eba17431e46d49e8216"
+      },
+      "statistics": {
+        "bytes": 934797,
+        "file": "statistics.parquet",
+        "rows": 88026,
+        "sha256": "36140e206436e891d69e1d7e8700f74122d28d36ceac36fad3335b39b3c0d925"
+      },
+      "team_seasons": {
+        "bytes": 8560,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "5740cde4e5b261ee6212119acead7c3122298313fd88519c1c358f90af88b0ef"
+      }
+    }
+  },
+  "La_Liga_22_23": {
+    "directory": "_tables/competition=8/season=42409/versions/b90175046fc54eb5a619895569af4251",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4679977,
+        "file": "heatmap_points.parquet",
+        "rows": 575947,
+        "sha256": "c0a005a371887f5414287b57bf8806bd08571507f48df22efda62d637256f29e"
+      },
+      "matches": {
+        "bytes": 33409,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "5abeb4ebfc1c8cdd096397dd5b0550c3c1a75540014773e1ae4980e8e1ed19ce"
+      },
+      "statistics": {
+        "bytes": 1068875,
+        "file": "statistics.parquet",
+        "rows": 93798,
+        "sha256": "c77910bb4820b869bd0a42485f92c65768da76faa81f2f0e987660997067a242"
+      },
+      "team_seasons": {
+        "bytes": 8538,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "9571befd6db1409212d963c82cd37f93ca3b2a173b72fe47a2648c582abd5da8"
+      }
+    }
+  },
+  "La_Liga_23_24": {
+    "directory": "_tables/competition=8/season=52376/versions/29428db1e9d4409692678f952d37c196",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4703789,
+        "file": "heatmap_points.parquet",
+        "rows": 577491,
+        "sha256": "f5b2eb5a104f40d9cd9858852b9ecc1480bb15eb09b99e1f1ba5adc9640dacf8"
+      },
+      "matches": {
+        "bytes": 33336,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "73df9a9982a4fb4b2258be83b594dd01fc56759735eaee56b8b1bf7587c3f6a1"
+      },
+      "statistics": {
+        "bytes": 1106370,
+        "file": "statistics.parquet",
+        "rows": 96368,
+        "sha256": "7154127fc804af5c5d3ceb4a7c312bdc1879c819fc8065905c33c0bfd32c475b"
+      },
+      "team_seasons": {
+        "bytes": 8560,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "3165801a4b82bbab6f2f9d3906917543c06cf8bcb89458b375f07a6cbc84914d"
+      }
+    }
+  },
+  "La_Liga_24_25": {
+    "directory": "_tables/competition=8/season=61643/versions/07d47ab96fa54d71aa427b69e3c2b0c2",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4612273,
+        "file": "heatmap_points.parquet",
+        "rows": 566165,
+        "sha256": "85331c49fdc7258cb5acabf5c40d8a7e31c461812a6fd6c5b73cac4ae034175b"
+      },
+      "matches": {
+        "bytes": 33490,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "0b6dd1eee73d278e71326f9671d37a9df00af9f794550c8058f4be8e8d831e40"
+      },
+      "statistics": {
+        "bytes": 1204193,
+        "file": "statistics.parquet",
+        "rows": 101158,
+        "sha256": "08c97ef1cd83b37762c22a2125c24bb10df2888db0902d55ce23ed68f92b62ec"
+      },
+      "team_seasons": {
+        "bytes": 8569,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "8f28946365b53aeeeff3191eb7648967680863c7e35534d244e0a46ccf2b32fa"
+      }
+    }
+  },
+  "La_Liga_25_26": {
+    "directory": "_tables/competition=8/season=77559/versions/c199f09c90ad430681e277c09dd08420",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4643623,
+        "file": "heatmap_points.parquet",
+        "rows": 570768,
+        "sha256": "5f9a77fbc6374095431f9f5224e6891be9ea7ca030268cf5c2dd93c5bbd2b21d"
+      },
+      "matches": {
+        "bytes": 33051,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "ea63090907644f343815fd8634a99fd776ece9b4df25f7a04e3d83b285aeae46"
+      },
+      "statistics": {
+        "bytes": 1209647,
+        "file": "statistics.parquet",
+        "rows": 101372,
+        "sha256": "1da047890d13bf846104e1828dcb46b5e4ffbe8a8754b9455855fe56dff06d9d"
+      },
+      "team_seasons": {
+        "bytes": 8559,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "db63a45918b507378f221514db010a44eef9993674c6869ba6db6e43f49c12b0"
+      }
+    }
+  },
+  "La_Liga_2_20_21": {
+    "directory": "_tables/competition=54/season=32502/versions/ada39e2f7bd14706bfa33b523586bd80",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5269721,
+        "file": "heatmap_points.parquet",
+        "rows": 665900,
+        "sha256": "58b8a68627c41ea698782792dd90d51edfad6b34724e2d903fe721050c4d9242"
+      },
+      "matches": {
+        "bytes": 36903,
+        "file": "matches.parquet",
+        "rows": 462,
+        "sha256": "73fc4b10cb7e8978551caa0238c0ed4aa6ba31c90105f0844643901b477ed9a5"
+      },
+      "statistics": {
+        "bytes": 1114106,
+        "file": "statistics.parquet",
+        "rows": 105314,
+        "sha256": "86f1db93cca9fcb8403992158d7234d003386c0518d08363bac9e7bc786e855e"
+      },
+      "team_seasons": {
+        "bytes": 8812,
+        "file": "team_seasons.parquet",
+        "rows": 22,
+        "sha256": "7d56d86e14a41ddf01863628011d16c4a680a4e8f20ecc3ee31e79422784822e"
+      }
+    }
+  },
+  "La_Liga_2_21_22": {
+    "directory": "_tables/competition=54/season=37225/versions/de62ed12301546de9e07bdf0b52cad51",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5502271,
+        "file": "heatmap_points.parquet",
+        "rows": 694221,
+        "sha256": "d588df6ed435fe94e29c7edc4302fc57645ade6d83e1ff2135f5702b8452e15f"
+      },
+      "matches": {
+        "bytes": 36765,
+        "file": "matches.parquet",
+        "rows": 462,
+        "sha256": "648126fbf77359c2898e8886daa810cb7d164d7744d4ba2cf8eff7bebbb1e465"
+      },
+      "statistics": {
+        "bytes": 1151596,
+        "file": "statistics.parquet",
+        "rows": 106800,
+        "sha256": "0db88a0c488e66a0d41c167332d4553b9a68bad1b374c7b9b26b78113f22332d"
+      },
+      "team_seasons": {
+        "bytes": 8817,
+        "file": "team_seasons.parquet",
+        "rows": 22,
+        "sha256": "c629121e0b2299efd9ebefb552085e5b40122bcaaeadcfc4a7fadf4b497f32ed"
+      }
+    }
+  },
+  "La_Liga_2_22_23": {
+    "directory": "_tables/competition=54/season=42410/versions/3aa62ee4d61743b58c3a9fe2eca37535",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5524874,
+        "file": "heatmap_points.parquet",
+        "rows": 681816,
+        "sha256": "72acf21619f6713e1e1c8de2d6ae43e7b1c07c53f275ab7f466eb68621b93374"
+      },
+      "matches": {
+        "bytes": 37167,
+        "file": "matches.parquet",
+        "rows": 462,
+        "sha256": "783c592e19368f366e148bebe6ee57eb43be5e07741efb30d8861c47136bb905"
+      },
+      "statistics": {
+        "bytes": 1143622,
+        "file": "statistics.parquet",
+        "rows": 106546,
+        "sha256": "5ddec59d0c9a4d10dcde9e904b47567d642bf201dae32c3113fee1d1d0e99a6d"
+      },
+      "team_seasons": {
+        "bytes": 8845,
+        "file": "team_seasons.parquet",
+        "rows": 22,
+        "sha256": "bb5cba0a0707c969cf06e34cce41507bf877d94f4d9edd47654cd41c1d4eedfa"
+      }
+    }
+  },
+  "La_Liga_2_23_24": {
+    "directory": "_tables/competition=54/season=52563/versions/8838bc8f74de45759c6367f0a852ec05",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5360907,
+        "file": "heatmap_points.parquet",
+        "rows": 677810,
+        "sha256": "51cccf1fcbdc6bf15dd69b7a653809e2ef49f47c0d5c9ea711ed9f2937cade5c"
+      },
+      "matches": {
+        "bytes": 36862,
+        "file": "matches.parquet",
+        "rows": 462,
+        "sha256": "1410413c09e9f5e0e014af4696edc62ccd6e7435820d98de39ecd5bb1f6dee38"
+      },
+      "statistics": {
+        "bytes": 1202800,
+        "file": "statistics.parquet",
+        "rows": 109824,
+        "sha256": "9681d04fb739d06857b13ab27b621a6158670f4461eb833b663258c6dc05a053"
+      },
+      "team_seasons": {
+        "bytes": 8809,
+        "file": "team_seasons.parquet",
+        "rows": 22,
+        "sha256": "d723a826e1d4f6c9abae074576d837d7b2bcb229b697fe2d9cccee86200b8a2d"
+      }
+    }
+  },
+  "La_Liga_2_24_25": {
+    "directory": "_tables/competition=54/season=62048/versions/96c2ef16bd524a9d8b72d9d9859f8b4b",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5211606,
+        "file": "heatmap_points.parquet",
+        "rows": 657494,
+        "sha256": "c770e2b7b5823a8c8fa3279eda7949e001765a8f92c9dda0552c8d206615a6bc"
+      },
+      "matches": {
+        "bytes": 36966,
+        "file": "matches.parquet",
+        "rows": 462,
+        "sha256": "5c4d9c682c7a833cc524fe037f2d4b584987246cb2bc7b413991bd544e35642d"
+      },
+      "statistics": {
+        "bytes": 1305475,
+        "file": "statistics.parquet",
+        "rows": 114248,
+        "sha256": "84f1e8235a9ab7cda218a6cad69c871b99a8b9292f8695985c982108f49f46a6"
+      },
+      "team_seasons": {
+        "bytes": 8828,
+        "file": "team_seasons.parquet",
+        "rows": 22,
+        "sha256": "87825ecfadb9730e194b1ad9e6e1c381104013e16c56348d8d9a12d88ae5b87d"
+      }
+    }
+  },
+  "La_Liga_2_25_26": {
+    "directory": "_tables/competition=54/season=77558/versions/c7f3183fc5bb42ab94c80620e04a5d54",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5272635,
+        "file": "heatmap_points.parquet",
+        "rows": 666509,
+        "sha256": "6b726f57aa349709ceafd5e43e0851ba179d05f4be8f3a778f08eebf9910d18b"
+      },
+      "matches": {
+        "bytes": 36805,
+        "file": "matches.parquet",
+        "rows": 462,
+        "sha256": "dcfd7de75863f6018286d3ee095622a278541e89b3c420462cd18f3752551c4c"
+      },
+      "statistics": {
+        "bytes": 1357611,
+        "file": "statistics.parquet",
+        "rows": 117246,
+        "sha256": "912cc486b73ff6bf53b40c5614de4925e41f623227a6e56fda7c5430e69701cf"
+      },
+      "team_seasons": {
+        "bytes": 8814,
+        "file": "team_seasons.parquet",
+        "rows": 22,
+        "sha256": "23f54a8dfb0b50a6fd2a97d5667ffbdf35002bd9cc7a29c22094be78a5c5d781"
+      }
+    }
+  },
+  "Ligue_1_20_21": {
+    "directory": "_tables/competition=34/season=28222/versions/2aff25b519394831ae247284bf25ad19",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5035296,
+        "file": "heatmap_points.parquet",
+        "rows": 616825,
+        "sha256": "931235d3fb94c543be89eeac1e21203ed9f941858888b23a8694a12d42561907"
+      },
+      "matches": {
+        "bytes": 32103,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "fc640e00ac42a6a6ddfea458856e5a4bf343d633867385122b8caa9fcb295502"
+      },
+      "statistics": {
+        "bytes": 938173,
+        "file": "statistics.parquet",
+        "rows": 87628,
+        "sha256": "46cd56f7cedbba3db312ed052e932e0110dec80f8fdb2817768af90f56b1256a"
+      },
+      "team_seasons": {
+        "bytes": 8557,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "72163a56ca75de72e229a4322888dcdc8e88fa43309c23a9618afe2523afe4de"
+      }
+    }
+  },
+  "Ligue_1_21_22": {
+    "directory": "_tables/competition=34/season=37167/versions/ebf7d6896ff845dba00c54846f5f6097",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4950931,
+        "file": "heatmap_points.parquet",
+        "rows": 607386,
+        "sha256": "0c4c0afe2bc04ff7c32278fa2f16c834adb41ad712b87e4cec0613d85df218bd"
+      },
+      "matches": {
+        "bytes": 32194,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "c51f2c5b6bdd9fc480dd22cb88594dcd8cb510a83bdb032956b9b01ec4146b61"
+      },
+      "statistics": {
+        "bytes": 936530,
+        "file": "statistics.parquet",
+        "rows": 88336,
+        "sha256": "11d578291e38e51325b9d2d4e6cb10ce6d490893bcf0bff8e1d2b9928dcfcd00"
+      },
+      "team_seasons": {
+        "bytes": 8547,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "4194d15cf672bafae1f6bd27b384e9d2a712241d39d9ef75aa243899f9a61a84"
+      }
+    }
+  },
+  "Ligue_1_22_23": {
+    "directory": "_tables/competition=34/season=42273/versions/5fcb86d9994c4b6fb881b7517fb11f60",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4944213,
+        "file": "heatmap_points.parquet",
+        "rows": 603502,
+        "sha256": "7f12c83d2c3a5cc7cd50a887c4578431648c8d097083e0130fe9868c2646832a"
+      },
+      "matches": {
+        "bytes": 32596,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "3a8ef558ee718c9708a453a6c607cbecbd80d8476015be059489ddfc0b59ccf1"
+      },
+      "statistics": {
+        "bytes": 1080494,
+        "file": "statistics.parquet",
+        "rows": 94006,
+        "sha256": "ca7637043b506e902b6b0339f53a103219e8d2d79e4f9fa7394164be356d502f"
+      },
+      "team_seasons": {
+        "bytes": 8538,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "44ab00c06fdd2793dce6eda549371559d6e0e52577e266b8ea76599c4b827833"
+      }
+    }
+  },
+  "Ligue_1_23_24": {
+    "directory": "_tables/competition=34/season=52571/versions/9e1fb7307d3c4b209031d5434a1745e6",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3922340,
+        "file": "heatmap_points.parquet",
+        "rows": 475141,
+        "sha256": "a8af8f66b32fefb3ba7d54a55a04267abdd06037d353270f6248ff57e4b2ef8d"
+      },
+      "matches": {
+        "bytes": 29423,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "ebd527d44e8e06cdefe87a41f8b7a901e6a9a3ac39c8049f4dc6c8f6d80d4e5f"
+      },
+      "statistics": {
+        "bytes": 886042,
+        "file": "statistics.parquet",
+        "rows": 77512,
+        "sha256": "40e48047e92d297eff77a43663705f8e6205ceac9c408ca70fd7861694b9328b"
+      },
+      "team_seasons": {
+        "bytes": 8512,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "2d6d3d291d1516713fddcb1a0eafe38a1ba7ac1eb471b3bdf23a71af58405161"
+      }
+    }
+  },
+  "Ligue_1_24_25": {
+    "directory": "_tables/competition=34/season=61736/versions/7bf2f39b724d4a95a36b6ac29af7adbe",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3865977,
+        "file": "heatmap_points.parquet",
+        "rows": 472053,
+        "sha256": "c8cd553a113a48f8127ea9f5668725683bd38368d40c2b24e3a2437e04e2ed30"
+      },
+      "matches": {
+        "bytes": 29667,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "8710d19fa669d431beeee68af44aa12483c3384d59b223d0ff0600b4a960aff0"
+      },
+      "statistics": {
+        "bytes": 966407,
+        "file": "statistics.parquet",
+        "rows": 81584,
+        "sha256": "1d359572737542a55c389ae320f9fc44b6fd6348d7d27104db09d2e0df779c3e"
+      },
+      "team_seasons": {
+        "bytes": 8520,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "9a0fb21c5c0eb7f1d1dc0774133906213065cbd67a571c09b3e544a7f794628d"
+      }
+    }
+  },
+  "Ligue_1_25_26": {
+    "directory": "_tables/competition=34/season=77356/versions/bd1d9ae96ead4c6eb918bf5e8f3cdfcb",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3791870,
+        "file": "heatmap_points.parquet",
+        "rows": 463207,
+        "sha256": "17c6659dfb940b8e626235a9a68fa1f73163e8d0349e950083fceea612ba2bcc"
+      },
+      "matches": {
+        "bytes": 29036,
+        "file": "matches.parquet",
+        "rows": 305,
+        "sha256": "122cd511692c125773e05e7b67a5094d333cd0a9b7667c2f0573263c42d5dfb5"
+      },
+      "statistics": {
+        "bytes": 955653,
+        "file": "statistics.parquet",
+        "rows": 81364,
+        "sha256": "50679e64a923bf195ea2e42a6d2fa09e5473473d565eb49eed651e10d18a7b1e"
+      },
+      "team_seasons": {
+        "bytes": 8505,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "1e6dccf1f20bc06e0526f25e081df90afd12479367ed977704e6179c1b23d236"
+      }
+    }
+  },
+  "Ligue_2_20_21": {
+    "directory": "_tables/competition=182/season=28223/versions/4444a9900a7b47949f0bb08d19fd414d",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4622675,
+        "file": "heatmap_points.parquet",
+        "rows": 577059,
+        "sha256": "024271f7790caf62548eee3f364a48be68bf3b2b5bccc015fd1b92d2f2d82ffc"
+      },
+      "matches": {
+        "bytes": 31269,
+        "file": "matches.parquet",
+        "rows": 379,
+        "sha256": "603876964c3f18fc51bb16e0b40694949f0fca9d56519a6efd4882a6f3373e13"
+      },
+      "statistics": {
+        "bytes": 918119,
+        "file": "statistics.parquet",
+        "rows": 87222,
+        "sha256": "0d42d329652c03b03ae277b3032bfedb0e82d0bf1774b278303ef2d5f5390cd1"
+      },
+      "team_seasons": {
+        "bytes": 8728,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "38762740bb4b6cc0fb481e52b9ff73112f8fb7174d4aa8a372c5cd5111b8ab99"
+      }
+    }
+  },
+  "Ligue_2_21_22": {
+    "directory": "_tables/competition=182/season=37169/versions/ff3d2fc9f1e24eda9416184f39730ec5",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4675179,
+        "file": "heatmap_points.parquet",
+        "rows": 588551,
+        "sha256": "35970bb2d42cd3aa4c9753b96ea8dfff2d5c8737b4ff88a6c49ac54f7d356848"
+      },
+      "matches": {
+        "bytes": 31670,
+        "file": "matches.parquet",
+        "rows": 379,
+        "sha256": "02065eef58c472d4e298144fbd40a16fa65bbebd554bc8cbe2545d502cfc8268"
+      },
+      "statistics": {
+        "bytes": 926161,
+        "file": "statistics.parquet",
+        "rows": 87330,
+        "sha256": "7de89e545a66e373f88e269dde6f652fd97f3ba362141555a882d3d4ed9c56cc"
+      },
+      "team_seasons": {
+        "bytes": 8751,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "6101888a627227d9474163154c265f48cdf5807a1c1c029287d9e2370cb1b23e"
+      }
+    }
+  },
+  "Ligue_2_22_23": {
+    "directory": "_tables/competition=182/season=42272/versions/a965310ff1ff4445b83b151f228088eb",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4741823,
+        "file": "heatmap_points.parquet",
+        "rows": 594719,
+        "sha256": "d6d71bfc67ea4d08e5ab063348728568cc196d2a84cdf16e48110ba407503888"
+      },
+      "matches": {
+        "bytes": 31911,
+        "file": "matches.parquet",
+        "rows": 379,
+        "sha256": "fff347caad54cf500be2d2ef286440f5303b233a0d12091f9c06e95a2050ef9d"
+      },
+      "statistics": {
+        "bytes": 932048,
+        "file": "statistics.parquet",
+        "rows": 87658,
+        "sha256": "8008ceba86d424575b918c700354f54dc5e38edf99cc49fe4ffe7ec929fc1303"
+      },
+      "team_seasons": {
+        "bytes": 8751,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "1f428156c2b2628c5e3cd1408a6eda6c104617857390cb00c13642fcd0ee66c0"
+      }
+    }
+  },
+  "Ligue_2_23_24": {
+    "directory": "_tables/competition=182/season=52572/versions/140b05254e7646c3aa3dc1a8259f266f",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4740449,
+        "file": "heatmap_points.parquet",
+        "rows": 586163,
+        "sha256": "8fbecd8b163bb88cdce5eee7a421ccaddf77353974dc1a73e338a1139db881dd"
+      },
+      "matches": {
+        "bytes": 31839,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "b45e84f4ac0258fa776f6e1e5d6bdd4eae6110c609109b141861d4c44989cca0"
+      },
+      "statistics": {
+        "bytes": 956118,
+        "file": "statistics.parquet",
+        "rows": 89310,
+        "sha256": "5bcf351e74c4bc6b38216982f44cfdce98bb7876a0c25e5c75a9597959de3490"
+      },
+      "team_seasons": {
+        "bytes": 8740,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "c372059e9bc23001a53b699783a29d8fde4216d31fde0d9b83abbef973e37a22"
+      }
+    }
+  },
+  "Ligue_2_24_25": {
+    "directory": "_tables/competition=182/season=61737/versions/17bbc9e8b76249ceba7ae8bab080c766",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3646239,
+        "file": "heatmap_points.parquet",
+        "rows": 458085,
+        "sha256": "84ef69f806b60ae0e2e0bc05bb4b28985c50abea542c6fa57377b7f8e3e6df85"
+      },
+      "matches": {
+        "bytes": 28929,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "914caa87146f00384f3a986d6fd8f0d38f5b1868f0c280233d07cca64066b84c"
+      },
+      "statistics": {
+        "bytes": 853632,
+        "file": "statistics.parquet",
+        "rows": 75894,
+        "sha256": "7112f4bf5c1b19db17e8d0d89fcd92c985d77581674fcb1baf2dbd815f7f768a"
+      },
+      "team_seasons": {
+        "bytes": 8690,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "6730e98765dd0646d8c4c773c20e922f673467c751ede4409d2179d13c7769fd"
+      }
+    }
+  },
+  "Ligue_2_25_26": {
+    "directory": "_tables/competition=182/season=77357/versions/e49f72a239d34edcb588ff451943c67a",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3639820,
+        "file": "heatmap_points.parquet",
+        "rows": 446741,
+        "sha256": "098edd5f489e98132daf2b28b571632b2e75039ff87bf31d45232a6aa94f266c"
+      },
+      "matches": {
+        "bytes": 28796,
+        "file": "matches.parquet",
+        "rows": 306,
+        "sha256": "a90476de3416e83a230c368eb8f48caa0db68eac158a202eb0c1e9e977f02de6"
+      },
+      "statistics": {
+        "bytes": 851789,
+        "file": "statistics.parquet",
+        "rows": 75972,
+        "sha256": "5952e77873ae1cb739fc1436fbc630298a28f550329a5bfe7035372dd1c57d46"
+      },
+      "team_seasons": {
+        "bytes": 8707,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "712026ed9407430c409c334bc25a117ada68d1598c237f62f91de6e4eaee6ba2"
+      }
+    }
+  },
+  "Premier_League_20_21": {
+    "directory": "_tables/competition=17/season=29415/versions/9cb80c79d05a46d39462f2bb62df840a",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 5074761,
+        "file": "heatmap_points.parquet",
+        "rows": 621411,
+        "sha256": "593a999b43435737e45d95344198107fc913bda1fd1a45950cfd9f049361bfb8"
+      },
+      "matches": {
+        "bytes": 33286,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "570ec98a9ed8089751e7db0ae04ef6ffbe887ce6c0348f6e67b40e83b3d6bd7b"
+      },
+      "statistics": {
+        "bytes": 937318,
+        "file": "statistics.parquet",
+        "rows": 87758,
+        "sha256": "712513933d8e56d744529e02e96457426fec055228d713ae00f37826e085f1b1"
+      },
+      "team_seasons": {
+        "bytes": 8639,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "137b9350236e6b0dcdd9d6664de1e1099d0554f06b21504bb5f4f4ae54de7720"
+      }
+    }
+  },
+  "Premier_League_21_22": {
+    "directory": "_tables/competition=17/season=37036/versions/5a6d8e2304874947939c0935abfcf536",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4950514,
+        "file": "heatmap_points.parquet",
+        "rows": 605360,
+        "sha256": "52ead14af34ddf7220fbcfa402ac81147d194e5a60927103d57f3d657f2e6739"
+      },
+      "matches": {
+        "bytes": 32705,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "fd86f7461f553ca597eb6e044e2f619f70ef07cd7fe0cf4d7247dd4649aec94b"
+      },
+      "statistics": {
+        "bytes": 942144,
+        "file": "statistics.parquet",
+        "rows": 88192,
+        "sha256": "02a9bf834d966e257d381d75d7260ec4d12431833a0b35c89ab9878e16c68238"
+      },
+      "team_seasons": {
+        "bytes": 8635,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "d541eee1085733344efb62f1de75e319ebe7f0bb6af0dd43b504151032f43036"
+      }
+    }
+  },
+  "Premier_League_22_23": {
+    "directory": "_tables/competition=17/season=41886/versions/61212e624d8b4e88a40772dd15d043b4",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4877296,
+        "file": "heatmap_points.parquet",
+        "rows": 596957,
+        "sha256": "58a2e3c9e397e0fe8ca3c6cedd15bddfbc8c232d79d45bbe9eccb88108dc542b"
+      },
+      "matches": {
+        "bytes": 32769,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "c3dee6b09e499369597221566fa11f123a5a5b96f4a504bd1df91427b5c468c1"
+      },
+      "statistics": {
+        "bytes": 1078077,
+        "file": "statistics.parquet",
+        "rows": 94118,
+        "sha256": "76c1e782433425157b8328687491992d2e3d38dd90edb2a0564edc302e4e4c82"
+      },
+      "team_seasons": {
+        "bytes": 8655,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "7a548324f26e088a421a18f5a8a786973e4e7ba29d43e492192388764c04b641"
+      }
+    }
+  },
+  "Premier_League_23_24": {
+    "directory": "_tables/competition=17/season=52186/versions/a13ab544b9ea4f0e82bfbc8969a3ed83",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4894029,
+        "file": "heatmap_points.parquet",
+        "rows": 598825,
+        "sha256": "63c0a920dca45147c214ab7aa783baa5d9efcee197ad44ab1e22341851940c79"
+      },
+      "matches": {
+        "bytes": 32913,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "aaaec5a2be343644df8383a1bc756ec8e19754e36e85eedbc417cf4494032ff5"
+      },
+      "statistics": {
+        "bytes": 1116682,
+        "file": "statistics.parquet",
+        "rows": 96610,
+        "sha256": "0aa5cf85f3a86e8a172a02c7cc8d62f4f6b71f567bf9ef56f4be6a174590fced"
+      },
+      "team_seasons": {
+        "bytes": 8655,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "ee8afdc992143e482d4fa0eba672413ec647d65e5f0586ff4885e3ce64d9890f"
+      }
+    }
+  },
+  "Premier_League_24_25": {
+    "directory": "_tables/competition=17/season=61627/versions/461ec8bb89194f52a0f5eefc0fca1a73",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4561161,
+        "file": "heatmap_points.parquet",
+        "rows": 573983,
+        "sha256": "58462013c7cbe81195fee89cd89ab2570fe07dcc374a49c4ffc4a20808816194"
+      },
+      "matches": {
+        "bytes": 32685,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "a87d7abd01db20706c8631890acdf6b6a3516e9b264437d3b6112038307e8890"
+      },
+      "statistics": {
+        "bytes": 1208597,
+        "file": "statistics.parquet",
+        "rows": 101856,
+        "sha256": "8f38813bea16d0313807f66c063d290b3d3e1eef30d421570f2eaf36460ae854"
+      },
+      "team_seasons": {
+        "bytes": 8661,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "f33b589498327efbd3f37e690a1ea50178d37e9ac7f653277d5e323669973bb6"
+      }
+    }
+  },
+  "Premier_League_25_26": {
+    "directory": "_tables/competition=17/season=76986/versions/0e9a24f4fd1e41109027497cc420b954",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4646433,
+        "file": "heatmap_points.parquet",
+        "rows": 573203,
+        "sha256": "3b3b810b086c88c395fd4eac8af0d3766a42fd8685d8ac131f6da7e8aca9c680"
+      },
+      "matches": {
+        "bytes": 32198,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "244f6088ad885b29fe16be3850609f7a151e17f31ef8978d61f140bab8e41c25"
+      },
+      "statistics": {
+        "bytes": 1202550,
+        "file": "statistics.parquet",
+        "rows": 101750,
+        "sha256": "19d80b134ef537b700b3c7ee50a02cc945caa97c882bfb790fc77d6230cf64cf"
+      },
+      "team_seasons": {
+        "bytes": 8640,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "87148c38be7e2ba573e567f0e61f0fc512a79f5b2f398a5a13c5676d3f0fa48a"
+      }
+    }
+  },
+  "Premiership_20_21": {
+    "directory": "_tables/competition=36/season=28212/versions/18b4eb8e76ca47af8ba6e76db383784e",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2873824,
+        "file": "heatmap_points.parquet",
+        "rows": 348790,
+        "sha256": "48472fad2d8d3fca40f8b0869dcc85699c4c11bb5ff43d68356c627974525077"
+      },
+      "matches": {
+        "bytes": 24406,
+        "file": "matches.parquet",
+        "rows": 228,
+        "sha256": "ca560dc380196be0afd20f765290c6f3cb9b1e88189e33027ab1e5db1bca79dc"
+      },
+      "statistics": {
+        "bytes": 533921,
+        "file": "statistics.parquet",
+        "rows": 52116,
+        "sha256": "7a77234fa6a3800c7fd2513aba80547df2db648df37b2903709a4ea28c82ce5a"
+      },
+      "team_seasons": {
+        "bytes": 8424,
+        "file": "team_seasons.parquet",
+        "rows": 12,
+        "sha256": "2b9da44a1737783ea8250688d739f4fdf325801fcbc727f6ef57745dfde4d490"
+      }
+    }
+  },
+  "Premiership_21_22": {
+    "directory": "_tables/competition=36/season=37029/versions/c1ebce32643b409ea5dca8be9596a866",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2849456,
+        "file": "heatmap_points.parquet",
+        "rows": 344906,
+        "sha256": "790de1951b8643b53530f49af949eb1ff52964f28cfeef50bede57158ceda805"
+      },
+      "matches": {
+        "bytes": 23899,
+        "file": "matches.parquet",
+        "rows": 228,
+        "sha256": "0e00220b3a7076f60b4d4aabf50e6565d83da196651d601d9c6e4c3c57153a3e"
+      },
+      "statistics": {
+        "bytes": 536342,
+        "file": "statistics.parquet",
+        "rows": 52296,
+        "sha256": "e42528aeade21c455349fff787e7e7521c2e184577b3db29162792cf205de04b"
+      },
+      "team_seasons": {
+        "bytes": 8497,
+        "file": "team_seasons.parquet",
+        "rows": 12,
+        "sha256": "4a348443e8af9e8d8554e512e1ebed2501f8088ea8c3ca4e31e2c172ad1abeb6"
+      }
+    }
+  },
+  "Premiership_22_23": {
+    "directory": "_tables/competition=36/season=41957/versions/eb8721a8ca004544b4c73cce9d635e46",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2777639,
+        "file": "heatmap_points.parquet",
+        "rows": 336997,
+        "sha256": "64e3e378e746575b10888075d3484f6b3ecfb118b4ef7ff1040c89df01a3095a"
+      },
+      "matches": {
+        "bytes": 24360,
+        "file": "matches.parquet",
+        "rows": 228,
+        "sha256": "9229e86f74e7ae868329b74f680dba0c279240d809944fcadcd303b9d544427a"
+      },
+      "statistics": {
+        "bytes": 538952,
+        "file": "statistics.parquet",
+        "rows": 52446,
+        "sha256": "5e1554aeb0a311d419d78c13b1cec785287bc0dc1b8dab7c10f915de3b032297"
+      },
+      "team_seasons": {
+        "bytes": 8503,
+        "file": "team_seasons.parquet",
+        "rows": 12,
+        "sha256": "16d2508ad67f7a799003cbfd88e9fb44e4ca3901d1ba36f520bf9b67e36a65bb"
+      }
+    }
+  },
+  "Premiership_23_24": {
+    "directory": "_tables/competition=36/season=52588/versions/df61b5105cad45e1aa4aac3e09cbb1fb",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2780319,
+        "file": "heatmap_points.parquet",
+        "rows": 337260,
+        "sha256": "c4589c614e769eb612539320430ab13e134ae2edd706e8a5ca9a1e02e8fe57ae"
+      },
+      "matches": {
+        "bytes": 24489,
+        "file": "matches.parquet",
+        "rows": 228,
+        "sha256": "b6ef61af85fbe917180e682d60dacbf030e4e9a810c7137942420c3296b9fb71"
+      },
+      "statistics": {
+        "bytes": 566794,
+        "file": "statistics.parquet",
+        "rows": 54254,
+        "sha256": "e2f3c7cf77affe26d4400566b92494830280476b8e33ea2f4b38a8591d8c4efc"
+      },
+      "team_seasons": {
+        "bytes": 8503,
+        "file": "team_seasons.parquet",
+        "rows": 12,
+        "sha256": "c6a6dcfd677233d74aec95c5a73801f621bdbd107e557312728b5e12f438684a"
+      }
+    }
+  },
+  "Premiership_24_25": {
+    "directory": "_tables/competition=36/season=62408/versions/61789eb0b8254edda1703c6aa5ee42e8",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2780483,
+        "file": "heatmap_points.parquet",
+        "rows": 335804,
+        "sha256": "06985a22a876c62bff1d0ac6cab547e5062291788952ddd4641b8b046f2f2138"
+      },
+      "matches": {
+        "bytes": 24739,
+        "file": "matches.parquet",
+        "rows": 228,
+        "sha256": "21c9b498cfa3384f37233945edcfa9d7eb180214344a94e0e3d2c8e306998e70"
+      },
+      "statistics": {
+        "bytes": 633375,
+        "file": "statistics.parquet",
+        "rows": 57020,
+        "sha256": "95358403562bc390dfc8d188daf18c2084f42c6e2bd761de97df3ff40372d3fb"
+      },
+      "team_seasons": {
+        "bytes": 8500,
+        "file": "team_seasons.parquet",
+        "rows": 12,
+        "sha256": "a0f7b21609749e33ebd7f8446d74c182c92f5d740e0c865c373b4dc4165f9f93"
+      }
+    }
+  },
+  "Premiership_25_26": {
+    "directory": "_tables/competition=36/season=77128/versions/258acb8318e547ca8610d10a841d6406",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2451230,
+        "file": "heatmap_points.parquet",
+        "rows": 297283,
+        "sha256": "df8742123c068d84116e236ee03aee939faac4011e8cf99ce672acf3caa387f8"
+      },
+      "matches": {
+        "bytes": 23361,
+        "file": "matches.parquet",
+        "rows": 198,
+        "sha256": "84d2a6528dcc25cdbf543969a82783986e7d8615f104cbe15fd1a37d367ecefe"
+      },
+      "statistics": {
+        "bytes": 608619,
+        "file": "statistics.parquet",
+        "rows": 52490,
+        "sha256": "7b831c646e45ba6affaf99515f79a25e752196d9bb4a1d910ce83a6e1a71a0fd"
+      },
+      "team_seasons": {
+        "bytes": 8501,
+        "file": "team_seasons.parquet",
+        "rows": 12,
+        "sha256": "0199d4b25376904533c25d3afbebf51331bb3d32d86b3c29e0afb97f4554aac0"
+      }
+    }
+  },
+  "Pro_League_20_21": {
+    "directory": "_tables/competition=38/season=28216/versions/8e8aef593a564865870bfaa7bd232c81",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4129150,
+        "file": "heatmap_points.parquet",
+        "rows": 519652,
+        "sha256": "d952dee7a3829c04342d4402cfe669fc566bf2995ad950c319dcf574110af827"
+      },
+      "matches": {
+        "bytes": 30908,
+        "file": "matches.parquet",
+        "rows": 330,
+        "sha256": "edb31f0bdbc3dd4018c2847d194df59e5169152a221e8614818ec0434f5e674a"
+      },
+      "statistics": {
+        "bytes": 817877,
+        "file": "statistics.parquet",
+        "rows": 76392,
+        "sha256": "e3d5cf2de995381eb36c95e45bcc56ec81a6c5b22d5963caad30b9bdacc6bdc4"
+      },
+      "team_seasons": {
+        "bytes": 8272,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "ef47c6c2081f9c7971fb38c95face4ab2facf4935b7bef97ae7a41ce6c375206"
+      }
+    }
+  },
+  "Pro_League_21_22": {
+    "directory": "_tables/competition=38/season=36894/versions/8f01b59a7cc04c5dacd6091e2366955c",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4001045,
+        "file": "heatmap_points.parquet",
+        "rows": 489052,
+        "sha256": "18bca795a4a858b76cf3cc5403aad703b5ea1f6c076743cfd96291faddba3c07"
+      },
+      "matches": {
+        "bytes": 30425,
+        "file": "matches.parquet",
+        "rows": 312,
+        "sha256": "f4fd7b9fdc59766f4a1caddb04f9a9705bb14c607b2fcf8a3a087ac94a2ff845"
+      },
+      "statistics": {
+        "bytes": 770610,
+        "file": "statistics.parquet",
+        "rows": 72184,
+        "sha256": "19956ba719a25d2942254ede1dc283fb4483fe027af9af551299e601c6c89bf6"
+      },
+      "team_seasons": {
+        "bytes": 8707,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "f7a153f40bb1409ed0661a6858c3f7fabad8c098f96ad5f975e51b583877f909"
+      }
+    }
+  },
+  "Pro_League_22_23": {
+    "directory": "_tables/competition=38/season=42404/versions/555f07a67fd24f95810b57c92ee9e868",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4146198,
+        "file": "heatmap_points.parquet",
+        "rows": 508407,
+        "sha256": "02295ebfc8b2aef98add08c95f49cba9105f74870eb93ca638af871fa8c31460"
+      },
+      "matches": {
+        "bytes": 31135,
+        "file": "matches.parquet",
+        "rows": 328,
+        "sha256": "655a3726db6cf5f61011d5943f56e78b83a363cbe45f14ff80924ef10868a6cb"
+      },
+      "statistics": {
+        "bytes": 811358,
+        "file": "statistics.parquet",
+        "rows": 75958,
+        "sha256": "f725bd5f3b5c737b42f37550d30690d9fc78549ce2ccf609508b9467815197e5"
+      },
+      "team_seasons": {
+        "bytes": 8700,
+        "file": "team_seasons.parquet",
+        "rows": 18,
+        "sha256": "6aa3970ae8abe1b1a27cc50459d1fb1ef7d2107b6597d83cafae8143da256356"
+      }
+    }
+  },
+  "Pro_League_23_24": {
+    "directory": "_tables/competition=38/season=52383/versions/2299d19266e442e6a83f6f0111c5f9c5",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3070390,
+        "file": "heatmap_points.parquet",
+        "rows": 378064,
+        "sha256": "54418010d995002c95a9de73e7445827ad65af673540a41b1db1937e30ffd2b0"
+      },
+      "matches": {
+        "bytes": 26552,
+        "file": "matches.parquet",
+        "rows": 240,
+        "sha256": "2085d54216bbca9fb0e9e04d64b67ce268ee77df4f81f0cd4827072ee6e5d2e0"
+      },
+      "statistics": {
+        "bytes": 689519,
+        "file": "statistics.parquet",
+        "rows": 60706,
+        "sha256": "4fe305ff9e92db0262d3259f3845558f6b1243439f3f4800ba8607113ada5b88"
+      },
+      "team_seasons": {
+        "bytes": 8645,
+        "file": "team_seasons.parquet",
+        "rows": 16,
+        "sha256": "2b7cb163e5b5cde6ef4d141d6c5792babd746257201c48fb6e58a2dd1a731cbc"
+      }
+    }
+  },
+  "Pro_League_24_25": {
+    "directory": "_tables/competition=38/season=61459/versions/6059c40204b045b692cab1484d3479e7",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 3875029,
+        "file": "heatmap_points.parquet",
+        "rows": 474213,
+        "sha256": "efbc5306de4e48cc54e8383c2bbdb73f8e21d272e2ce87ca4dcd16a9ade39431"
+      },
+      "matches": {
+        "bytes": 29909,
+        "file": "matches.parquet",
+        "rows": 311,
+        "sha256": "9631fcfc53e8e70ad0803f4884b2c34d32138a211ce4c5ff6c9f12c63269de2f"
+      },
+      "statistics": {
+        "bytes": 985034,
+        "file": "statistics.parquet",
+        "rows": 82702,
+        "sha256": "0a5855f62ef8e24b475977a14255273d03a3e75e455e2119b4ae7f989a8273e2"
+      },
+      "team_seasons": {
+        "bytes": 8654,
+        "file": "team_seasons.parquet",
+        "rows": 16,
+        "sha256": "f58d185d2b2560c4e4d07bdb070b6aafd6d25de82d377a873f22e39d8d114ef3"
+      }
+    }
+  },
+  "Pro_League_25_26": {
+    "directory": "_tables/competition=38/season=77040/versions/d43a433ef265452f9aca9e89b1f9e9bb",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 2878348,
+        "file": "heatmap_points.parquet",
+        "rows": 356481,
+        "sha256": "645420558f7017f67429ab1a164a99aec2ec743d190cb553c8f2f23180e4fb65"
+      },
+      "matches": {
+        "bytes": 26460,
+        "file": "matches.parquet",
+        "rows": 240,
+        "sha256": "4f3561028ee0335cd95462fe2d8a830511a9a87a374c2de23e4f95d5c22ee8ab"
+      },
+      "statistics": {
+        "bytes": 748001,
+        "file": "statistics.parquet",
+        "rows": 63642,
+        "sha256": "8b68cdc05afcb8e612a6b776a37488606ce3ec4ae0a23de99c4f29d6f23d77cf"
+      },
+      "team_seasons": {
+        "bytes": 8662,
+        "file": "team_seasons.parquet",
+        "rows": 16,
+        "sha256": "9bf85eeff1b2b29a22644ffe164862132670fa4d9fd55603a7d90d82c32c0e71"
+      }
+    }
+  },
+  "Serie_A_20_21": {
+    "directory": "_tables/competition=23/season=32523/versions/bd7a3b828d9d4f9399c99bdbed206d99",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4954375,
+        "file": "heatmap_points.parquet",
+        "rows": 608836,
+        "sha256": "aec192ad0d387dd753a44a2d16bac7be0c420d3cc68128d7f53e9217274509af"
+      },
+      "matches": {
+        "bytes": 32233,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "4ea3161c5828cc7035dbb52a7552e49a826ca27003f1ace900ad2e0aebf476c4"
+      },
+      "statistics": {
+        "bytes": 943583,
+        "file": "statistics.parquet",
+        "rows": 88132,
+        "sha256": "9c5d5c1b2ee4620aae67eace713c0b445af0f8951f221c74cf8e180705841082"
+      },
+      "team_seasons": {
+        "bytes": 8501,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "c71e387dc236719395096981bd1010885d7c583e22bc661f957ec64bb7860967"
+      }
+    }
+  },
+  "Serie_A_21_22": {
+    "directory": "_tables/competition=23/season=37475/versions/d4ba4c5cc1be445a96e043c5147dc965",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4840794,
+        "file": "heatmap_points.parquet",
+        "rows": 594666,
+        "sha256": "7a1f9080113f117b4165390a4e92b1aaa173d518bdc74e73998ef898225cf06f"
+      },
+      "matches": {
+        "bytes": 32852,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "81365692e906a0f0f9ae5fa9dbdcf41810143940ee4631fc6fbe62de3f524d9d"
+      },
+      "statistics": {
+        "bytes": 946303,
+        "file": "statistics.parquet",
+        "rows": 88230,
+        "sha256": "2628ba759fd59b9119b829dbf88eeea77fd060b06b3f2007ed4352a3c418ae87"
+      },
+      "team_seasons": {
+        "bytes": 8510,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "2522e0aee1d168b175648f5528c574c5a2f49a0f86bbf5470b8f8301164ad8b2"
+      }
+    }
+  },
+  "Serie_A_22_23": {
+    "directory": "_tables/competition=23/season=42415/versions/afd1bf66db5f4a24a56f3b10dd5b41af",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4766601,
+        "file": "heatmap_points.parquet",
+        "rows": 586415,
+        "sha256": "310a1d062e0afc47e0a45283267d7bd0d5a7edf64e44ab0e52cbe0e09f688d7f"
+      },
+      "matches": {
+        "bytes": 32877,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "07c628182c0f70a275cef3309b4b0260270ac89f5daec98da198949b48532338"
+      },
+      "statistics": {
+        "bytes": 1088467,
+        "file": "statistics.parquet",
+        "rows": 93852,
+        "sha256": "f1f98b9c7336eff534d9eb32abd46d69db9249c032cbc9cbffab4f80b43e9a7c"
+      },
+      "team_seasons": {
+        "bytes": 8515,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "a796e1a4354755a3bca38ec93a4472bfcf724573224ab45586d84cf60665cc01"
+      }
+    }
+  },
+  "Serie_A_23_24": {
+    "directory": "_tables/competition=23/season=52760/versions/e59600fb97894b02b173de310747739f",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4505004,
+        "file": "heatmap_points.parquet",
+        "rows": 559080,
+        "sha256": "7a7c9e4e4b04665e81760b310ce793ff8d0f61c85dcaad6e0158eb51aa708252"
+      },
+      "matches": {
+        "bytes": 32545,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "14c60104bd7efa14292a062e2fcffb0ea4249ffdc79bff1cd32c7c7364475ac3"
+      },
+      "statistics": {
+        "bytes": 1110934,
+        "file": "statistics.parquet",
+        "rows": 96176,
+        "sha256": "7a5154f3e621ba6d24200dff11a339d7cad5a922919af39d22b03cd019d619e3"
+      },
+      "team_seasons": {
+        "bytes": 8504,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "5615253ba52bf2aa4e32fc08fc6b11317810b89494ef9cd436b56ff0e4b9262f"
+      }
+    }
+  },
+  "Serie_A_24_25": {
+    "directory": "_tables/competition=23/season=63515/versions/3d479a59eebf4ee3b99ff80ef9fa2264",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4370106,
+        "file": "heatmap_points.parquet",
+        "rows": 549327,
+        "sha256": "8844a4edc3e9f930c637b25113162e88db07cf29ef9cc35dd3df99e2baf588c7"
+      },
+      "matches": {
+        "bytes": 32570,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "6b14012fc79916315fe9c9a0c6cad62cba22d57a79447cb0815f027c93fb614b"
+      },
+      "statistics": {
+        "bytes": 1193314,
+        "file": "statistics.parquet",
+        "rows": 100886,
+        "sha256": "0d95b8ad3b27e693de606c6a46fd7ba61bac51fc7c61a03ab5bc076c28b8bf6b"
+      },
+      "team_seasons": {
+        "bytes": 8485,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "a0e422a6463dedebd88a7f5faae16d4876020a8b3dede261c4d5f554bb018a8a"
+      }
+    }
+  },
+  "Serie_A_25_26": {
+    "directory": "_tables/competition=23/season=76457/versions/e7b1314ad7cb43f495d952de5dd26ad0",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4507226,
+        "file": "heatmap_points.parquet",
+        "rows": 556996,
+        "sha256": "389630b56f5af68a3a5103e233864c891aba78619d834b14a4b5811663c23ac3"
+      },
+      "matches": {
+        "bytes": 32140,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "9a40115dc29d31ca0f25ae6c50ecaf669ff7e52f740e18338ba1a5f1ab026c81"
+      },
+      "statistics": {
+        "bytes": 1198112,
+        "file": "statistics.parquet",
+        "rows": 100950,
+        "sha256": "0edaf980d72c00f2443a22409d212b7584f9f09ef569e3bcfd80eac2a67bd5f8"
+      },
+      "team_seasons": {
+        "bytes": 8486,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "b6a095f8ba2f8318b4feadf5968fe9b1efc5889028ea8759233cfea7bf962ba7"
+      }
+    }
+  },
+  "Serie_B_20_21": {
+    "directory": "_tables/competition=53/season=32622/versions/f0839c99185b4528a433565731689df9",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4591435,
+        "file": "heatmap_points.parquet",
+        "rows": 578393,
+        "sha256": "60dc0c9f5b6a8d64211d62f0f53c0c20ec68f4cf097ae9b1f04213fc881d04a9"
+      },
+      "matches": {
+        "bytes": 31955,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "0cb3c18f4513d40b937d4723d9269feb4c15903d40e6bf9313df4d5ab679baae"
+      },
+      "statistics": {
+        "bytes": 937561,
+        "file": "statistics.parquet",
+        "rows": 86850,
+        "sha256": "0e82b4fb60865ae611aa9f5ae40fabf50ad8a763b9a4fd4fbde4426a7bad5619"
+      },
+      "team_seasons": {
+        "bytes": 8713,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "5b6a827d2e4c50180d96b718b3ac5f6619e61a280257f7604beb345c3e17e3bf"
+      }
+    }
+  },
+  "Serie_B_21_22": {
+    "directory": "_tables/competition=53/season=37642/versions/51c2c9d3cc804638af084ee85c772ad9",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4526603,
+        "file": "heatmap_points.parquet",
+        "rows": 569744,
+        "sha256": "caeda52ff608afee89bcf65bdbfe1837398e8b2ea7f4d3713ba165729d02f740"
+      },
+      "matches": {
+        "bytes": 31672,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "13aca3175d5e97d6f8933232799f4416f2d55a536fe0015312044c7cbf402660"
+      },
+      "statistics": {
+        "bytes": 941526,
+        "file": "statistics.parquet",
+        "rows": 87700,
+        "sha256": "b56bf7c1a63faa78428c64605da62ae232a89b454182700c154caebe6a9b123b"
+      },
+      "team_seasons": {
+        "bytes": 8675,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "6848e9a407c2d47343d350fb57f040019a11e2aa2e17c3c0e4cf1780107e2dd0"
+      }
+    }
+  },
+  "Serie_B_22_23": {
+    "directory": "_tables/competition=53/season=44226/versions/e369ceb0fc704fa8973108db96961cfe",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4559422,
+        "file": "heatmap_points.parquet",
+        "rows": 564506,
+        "sha256": "f6b78b1367d559c88acfd440b5a06235a6a8b950d11f6a5b0b8222facf91ec6f"
+      },
+      "matches": {
+        "bytes": 31332,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "cf9b3c614e22dce23d14f650ad55d1ddbc2be24397d180b3b9ea27c608695cfd"
+      },
+      "statistics": {
+        "bytes": 941020,
+        "file": "statistics.parquet",
+        "rows": 87636,
+        "sha256": "e9ef0153f542d665297f54e75e1d0088d47d0db9891b297cc92dcceaadfad070"
+      },
+      "team_seasons": {
+        "bytes": 8641,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "50ec0a918862e63e38cdb7c92f9dee24efbbf462a5549a46f427d911273432bc"
+      }
+    }
+  },
+  "Serie_B_23_24": {
+    "directory": "_tables/competition=53/season=52947/versions/2b890ae62ea3464591fec5c90161b991",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4402717,
+        "file": "heatmap_points.parquet",
+        "rows": 554618,
+        "sha256": "64fe96d247be6318c7d53a0816ab0da7750ca01fada110573d9169af6d49362f"
+      },
+      "matches": {
+        "bytes": 31321,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "60fbb5945d8f5a68ee970ddcc4c14d4942c8b52e230cb0f3e32cd8213324ed40"
+      },
+      "statistics": {
+        "bytes": 962809,
+        "file": "statistics.parquet",
+        "rows": 89678,
+        "sha256": "7d37e18bd43071908b8d3de089282f7012190cb967091b874dd2ba107ecdc5b1"
+      },
+      "team_seasons": {
+        "bytes": 8649,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "3eaf45489b799e1af83b767c028ccbfd5a17f24f0b4c426e974c1cdfa2c38c53"
+      }
+    }
+  },
+  "Serie_B_24_25": {
+    "directory": "_tables/competition=53/season=63812/versions/64d46fed6c4946e5907212569a810411",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4265092,
+        "file": "heatmap_points.parquet",
+        "rows": 537026,
+        "sha256": "4de0de948d693567e54e78f7c728d8e7403b2fa6c189ecb0b4c520b55d2048ac"
+      },
+      "matches": {
+        "bytes": 31454,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "bf16d3c94e0bf7f4ffc64ac05a0513eab27eb22fd61c689e37e691942cbf674c"
+      },
+      "statistics": {
+        "bytes": 1087069,
+        "file": "statistics.parquet",
+        "rows": 94506,
+        "sha256": "4da4a2f24e270ea43cd13e056119486471d17148260f9b64378b11d6b3149edf"
+      },
+      "team_seasons": {
+        "bytes": 8695,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "104beed323370a6fd97efc7b9d06f5c38ba587ca4cf35040218b9e9929a0adb3"
+      }
+    }
+  },
+  "Serie_B_25_26": {
+    "directory": "_tables/competition=53/season=79502/versions/ffd6263f1f444c1caf56321ecf70774b",
+    "tables": {
+      "heatmap_points": {
+        "bytes": 4268681,
+        "file": "heatmap_points.parquet",
+        "rows": 539111,
+        "sha256": "04def948c2d5ba565c66825fa497005d2aa11840ff4043e54a76bf929eec1734"
+      },
+      "matches": {
+        "bytes": 31568,
+        "file": "matches.parquet",
+        "rows": 380,
+        "sha256": "d7371698472c7a530baf1c9ed1938ed507a5928a70fde487b60a81b7bfd2bab5"
+      },
+      "statistics": {
+        "bytes": 1194724,
+        "file": "statistics.parquet",
+        "rows": 100668,
+        "sha256": "58ead9610e7a95673d010bd57fea72d5366f561d85ad440f2ed160004969a7f0"
+      },
+      "team_seasons": {
+        "bytes": 8678,
+        "file": "team_seasons.parquet",
+        "rows": 20,
+        "sha256": "8c88554d4375d0c47beadb7af59b28738a7afdceaa5e68c60ed64d4ae6cf5090"
+      }
+    }
+  }
+}

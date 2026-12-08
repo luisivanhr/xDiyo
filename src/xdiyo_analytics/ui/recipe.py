@@ -66,6 +66,8 @@ def validate_recipe(recipe):
         raise ValueError(f'Saved and generated rating names must be distinct: {sorted(duplicate_ratings)}')
     from .countdown_migration import reject_obsolete_countdown
     reject_obsolete_countdown(recipe)
+    from ..zoo.contract import validate as validate_zoo
+    validate_zoo(recipe)
     recipe = deepcopy(recipe)
     if recipe.get('league_timezones') is not None:
         from ..data.league_day import league_zones
@@ -100,6 +102,9 @@ def _context_file(path, column=None, index=None):
 
 def catalog_for_ui():
     catalog = default_catalog()
+    from ..zoo.contract import FirstXGBZoo
+    catalog.register('features.FirstXGBZoo', FirstXGBZoo, category='recipe_marker',
+                     description='Complete frozen Euro13 recipe loaded from the First XGB Zoo catalogue.')
     from ..reporting import TeamCatalog
     from ..features import TransitionContext, build_team_seasons
     from ..ratings import (
@@ -230,6 +235,11 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
     from ..reporting import TeamCatalog
     recipe = validate_recipe(recipe)
     catalog = catalog or catalog_for_ui()
+    if 'first_xgb_zoo' in (recipe.get('config') or {}):
+        if prediction:
+            raise ValueError('FirstXGBZoo v1 is scoped to its four development folds.')
+        from ..zoo.preparation import prepare
+        return prepare(recipe)
     if prediction and preparation_state is not None:
         _verify_overlay_selection(recipe, preparation_state)
     zones = recipe.get('league_timezones')
@@ -607,6 +617,8 @@ class ModelFactory:
 
     def cache_key(self):
         """Only configuration consumed when constructing a fitted model."""
+        if 'first_xgb_zoo' in (self.recipe.get('config') or {}):
+            return self.recipe['config']
         return {"catalog": self.catalog, "model": self.recipe["model"],
                 "graph_store": getattr(self.graph_store, "version", None),
                 "preprocessors": self.recipe.get("preprocessors", []),
@@ -616,6 +628,9 @@ class ModelFactory:
                 "prediction_methods": self.recipe.get("prediction_methods", ["predict"])}
 
     def __call__(self):
+        if 'first_xgb_zoo' in (self.recipe.get('config') or {}):
+            from ..zoo.booster import ZooBooster
+            return ZooBooster(self.recipe['config']['first_xgb_zoo'], self.recipe['config'].get('zoo_retune', False))
         from sklearn.pipeline import Pipeline
         from ..ratings import BayesianScoreAdapter
         from ..training import EstimatorAdapter, TargetTransformAdapter

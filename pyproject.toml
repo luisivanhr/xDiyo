@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["pandas>=2.2,<4", "pyarrow>=17,<26"]
 
 [project.optional-dependencies]
+euro13 = ["xgboost==3.1.2", "scikit-learn>=1.6,<2", "scipy>=1.14,<2"]
 collector = ["selenium>=4,<5"]
 catboost = ["catboost>=1.2.10,<2"]
 graphs = ["torch>=2.2,<3"]
@@ -25,10 +26,11 @@ xdiyo-ui = "xdiyo_analytics.ui.server:main"
 xdiyo-report = "xdiyo_analytics.reporting.templates.__main__:main"
 
 [tool.setuptools]
-packages = ["utils", "xdiyo_analytics", "xdiyo_analytics.graphs", "xdiyo_analytics.neural", "xdiyo_analytics.composition", "xdiyo_analytics.data", "xdiyo_analytics.data.catalogue", "xdiyo_analytics.histories", "xdiyo_analytics.features", "xdiyo_analytics.ratings", "xdiyo_analytics.labels", "xdiyo_analytics.datasets", "xdiyo_analytics.splits", "xdiyo_analytics.analysis", "xdiyo_analytics.reporting", "xdiyo_analytics.reporting.templates", "xdiyo_analytics.reporting.team_assets", "xdiyo_analytics.training", "xdiyo_analytics.evaluation", "xdiyo_analytics.experiments", "xdiyo_analytics.selection", "xdiyo_analytics.ui", "xdiyo_analytics.odds"]
+packages = ["utils", "xdiyo_analytics", "xdiyo_analytics.zoo", "xdiyo_analytics.graphs", "xdiyo_analytics.neural", "xdiyo_analytics.composition", "xdiyo_analytics.data", "xdiyo_analytics.data.catalogue", "xdiyo_analytics.histories", "xdiyo_analytics.features", "xdiyo_analytics.ratings", "xdiyo_analytics.labels", "xdiyo_analytics.datasets", "xdiyo_analytics.splits", "xdiyo_analytics.analysis", "xdiyo_analytics.reporting", "xdiyo_analytics.reporting.templates", "xdiyo_analytics.reporting.team_assets", "xdiyo_analytics.training", "xdiyo_analytics.evaluation", "xdiyo_analytics.experiments", "xdiyo_analytics.selection", "xdiyo_analytics.ui", "xdiyo_analytics.odds"]
 package-dir = {"xdiyo_analytics" = "src/xdiyo_analytics", "xdiyo_analytics.reporting.team_assets" = "docs/analytics/team_assets"}
 
 [tool.setuptools.package-data]
+"xdiyo_analytics.zoo" = ["assets/*.json", "assets/*.parquet", "assets/*.zip"]
 "xdiyo_analytics.data.catalogue" = ["data/*.json"]
 "xdiyo_analytics.features" = ["data/*.csv"]
 "xdiyo_analytics.reporting.team_assets" = ["catalog.json", "badges/*", "SOURCE_LICENSE.txt", "README.md"]

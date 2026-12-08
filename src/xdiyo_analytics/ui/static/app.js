@@ -54,6 +54,7 @@ function syncNames(){
  discovered({bet_source:recipe.labels?.[recipe.target],fold_ids:postChoices,outer_fold_ids:outerChoices,heatmaps:preparedColumns?.spatial_features||[],features:preparedColumns?.features||[],targets:preparedColumns?.targets||Object.keys(recipe.labels||{}),selectors:Object.entries(recipe.fitted_reporters||{}).filter(([,v])=>v?.component==='reporting.TopKCorrelationSelector').map(([k])=>k),weight_reporters:Object.entries(recipe.fitted_reporters||{}).filter(([,v])=>v?.component==='reporting.ClassWeightReporter').map(([k])=>k),weight_classes:(preparedColumns?.classes||[]).map(String),correlations:Object.entries({...recipe.pre_reporters,...recipe.fitted_reporters}).filter(([,v])=>v?.component==='reporting.CorrelationAnalysis').map(([k])=>k),ratings:Object.keys(sources),bayesian_ratings:Object.keys(sources).filter(name=>sources[name]==='input.BayesianRatingRun')});
 }
 async function discoverData(force=false){
+ if(recipe.config?.first_xgb_zoo)return;
  const source=clone(recipe.data_selection||recipe.data),key=JSON.stringify(source);
  if(!force&&key===discoveryKey)return;discoveryBusy=true;
  try{
@@ -125,6 +126,26 @@ function render(){
  syncNames();
  content.replaceChildren();const definition=stages.find(s=>s[0]===stage);document.querySelector('#stage-title').textContent=definition[1];document.querySelector('#stage-help').textContent=definition[2];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.stage===stage));
+ const zoo=recipe.config?.first_xgb_zoo;
+ if(zoo && stage!=='results'){
+  if(stage==='data'){
+   content.append(section('Euro13 development seasons',recipe.data.seasons.join(', '),
+    el('p',{text:recipe.data.leagues.join(', ')}),
+    fieldsEditor([manual('data_root','SofaScore data root','text','data/xDiyo_data')],recipe.data,changed)));
+  }else if(stage==='features'){
+   content.append(section(zoo.family,zoo.variant,
+    table({columns:['Input in fitting order','Missing-value treatment'],rows:zoo.columns.map(c=>[c,zoo.median_impute_columns.includes(c)?'Training median':'XGBoost missing'])})));
+  }else if(stage==='target'){
+   content.append(section('Fixture outcome',zoo.forecast_class_order.join(' / ')));
+  }else{
+   content.append(section('Saved fold winners',zoo.catalogue_id+' · XGBoost '+zoo.xgboost,
+    el('p',{text:'Development replay. The reconstructed inputs produce different forecasts from the archived run. Per-team contrast references are unavailable.'}),
+    table({columns:['Test season','Fit origin','Grid index','Rounds','Test fixtures'],rows:zoo.folds.map(f=>[f.test_season,f.fit_origin_utc,f.selected_grid_index,f.num_boost_round,f.test_rows])})));
+   if(stage==='model')content.append(el('label',{},el('input',{type:'checkbox',checked:recipe.config.zoo_retune===true,
+    onchange:e=>{if(e.target.checked)recipe.config.zoo_retune=true;else delete recipe.config.zoo_retune;changed();}}),' Retune on the preceding season'));
+  }
+  return;
+ }
  if(stage==='data'){
   content.append(namedDataPanel(recipe,api,changed,()=>discoverData(true)));
   if(!recipe.data_selection){
