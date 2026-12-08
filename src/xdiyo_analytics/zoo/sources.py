@@ -27,15 +27,12 @@ CONTRASTS = {
         ("finalThirdEntries", "against"),
     ),
     "CPI": (
-        ("blockedScoringAttempt", "for"),
+        ("blockedScoringAttempt", "against"),
         ("totalClearance", "for"),
         ("interceptionWon", "for"),
         ("fouledFinalThird", "against"),
     ),
 }
-STATS = sorted(
-    {"ballPossession"} | {key for pairs in CONTRASTS.values() for key, _ in pairs}
-)
 
 
 def grids(points, identities):
@@ -116,6 +113,36 @@ def read_table(root, publication, name, cols=None):
         return pq.ParquetFile(stream).read(columns=cols).to_pandas()
 
 
+def statistic_columns(stats, ids):
+    """Keep native-only contrast inputs separate from the archived mixed Compact bank."""
+    team_slots = ids.set_index(["event_id", "team_id"], verify_integrity=True).index
+    frames = []
+    for prefix, selected, keys in (
+        (
+            "contrast_",
+            stats.source_key.str.startswith("sofascore|", na=False),
+            sorted({key for terms in CONTRASTS.values() for key, _ in terms}),
+        ),
+        (
+            "",
+            np.ones(len(stats), dtype=bool),
+            ["shotsOnGoal", "totalShotsOnGoal", "ballPossession"],
+        ),
+    ):
+        cells = (
+            stats.loc[
+                selected & stats.period.eq("ALL") & stats.key.isin(keys),
+                ["event_id", "team_id", "key", "value"],
+            ]
+            .dropna(subset=["value"])
+            .drop_duplicates()
+        )
+        wide = cells.pivot(index=["event_id", "team_id"], columns="key", values="value")
+        aligned = wide.reindex(index=team_slots, columns=keys)
+        frames.append(aligned.reset_index(drop=True).add_prefix(prefix))
+    return pd.concat(frames, axis=1)
+
+
 def load(root, calendar):
     pins = json.loads((ASSETS / "native-pins.json").read_text())
     observations, maps = [], np.zeros((len(calendar), 2, 1536), np.float32)
@@ -176,26 +203,10 @@ def load(root, calendar):
             "statistics",
             ["period", "key", "source_key", "event_id", "team_id", "value"],
         )
-        stats = stats.loc[stats.period.eq("ALL") & stats.key.isin(STATS)]
-        stats = (
-            stats[["event_id", "team_id", "key", "value"]]
-            .dropna(subset=["value"])
-            .drop_duplicates()
-        )
-        if stats.duplicated(["event_id", "team_id", "key"]).any():
-            raise ValueError(f"Conflicting full-time statistic in {league} {season}")
-        wide = ids.merge(
-            stats.pivot(index=["event_id", "team_id"], columns="key", values="value"),
-            left_on=["event_id", "team_id"],
-            right_index=True,
-            how="left",
-            validate="one_to_one",
-        )
+        wide = statistic_columns(stats, ids)
         for i, side in enumerate(SIDES):
-            for key in STATS:
-                matches[f"{side}_{key}"] = wide.reindex(columns=STATS)[key].to_numpy()[
-                    i::2
-                ]
+            for key in wide:
+                matches[f"{side}_{key}"] = wide[key].to_numpy()[i::2]
             for j, key in enumerate(
                 (
                     "activity_cov_xy",

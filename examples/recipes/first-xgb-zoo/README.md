@@ -10,14 +10,27 @@ The package pins the 78 development publications at native source revision `0cb1
 
 The shared opening asset contains the original five native checkpoint members, the warm-up schedule, the post-frontier results and the movement table. The model's processed frontier is 2020-08-01 00:00 UTC and its activation is 10:30 UTC. Late releases from 2019/20 enter once. Earlier shared-season fixtures provide schedule and roster context with null scores and null release. The posterior updates use the supplied calibration without parameter fitting. Archived feature matrices and probability vectors are used only for verification.
 
-## Reproduction status
+## Contrast histories
 
-The 382 opening team/competition posteriors and 13 league posteriors matched exactly. All 11 archived core columns matched at float32 on 27,990 development queries. The largest local float64 difference was 2.67e-15. The native implementation reproduces the archived fold populations. Its XGBoost forecasts differ from the originals. The original per-team contrast table, `fixture-v3.parquet`, is unavailable, so the two reconstructed contrasts cannot yet be checked directly. The expanded Bayesian bank is also unavailable for per-column checks. M423 has four archived test losses and no original per-fixture probability vector in the handoff.
+The two contrasts use full-match observations with a `sofascore|` source key. For CPI, the opponent's blocked scoring attempts count as the focal team's defensive blocks. A finished fixture enters the raw-stat history once its known release is at or before the query and its archived kickoff is strictly earlier. Eligible fixtures are ordered by archived kickoff and event ID, including late completions.
 
-Run the development comparison with:
+The team reference uses its last 20 matches in the competition, taking match slots before skipping missing values. At season entry, the legacy EMA starts from the preceding season's available team mean or, if absent, the previous destination-league mean. With neither prior, the ordinary rolling mean applies. The EMA uses `alpha=2/21` and its weight fades from one to zero over 20 completed league rounds. The league reference takes both sides of the last 20 eligible league fixtures at the query and uses sample standard deviation. Each index requires every component.
+
+## Reproducing the development checks
+
+With the v3 bundle extracted, run the following from the repository root. Replace `<bundle>` and `<native data root>` with local paths.
 
 ```shell
-python examples/verify_first_xgb_zoo.py "<extracted Euro13 development reference>" "<SofaScore data root>" "<output CSV>" --feature-receipt "<feature checks CSV>"
+python examples/verify_first_xgb_zoo.py "<bundle>/development-reference" "<native data root>" folds.csv --feature-receipt features.csv --native-contrasts native-contrasts.parquet --native-predictions native-probabilities.parquet
+python "<bundle>/verify_native_parity.py" --native-contrasts native-contrasts.parquet --native-predictions native-probabilities.parquet
 ```
 
-The command constructs the features from the native library and writes all 80 fold comparisons. Its exit status is nonzero when a forecast or reference loss differs. The default run and this comparison leave the holdout sealed.
+The first command exports raw contrasts before imputation, native probabilities and a comparison for each of the 80 development folds. The independent bundle checker compares both contrasts at float32, including missingness, and checks the 19 archived sets of forecast vectors exactly. M423 has four archived fold log losses, with a tolerance of `1e-12`. Its original per-fixture probabilities are unavailable.
+
+### Windows verification
+
+Both contrasts matched on 27,996 development keys, including missingness. All 106 distinct model inputs matched their references at float32 across the 20 recipes. In the Windows XGBoost 3.1.2 replay, 344,978 of 351,006 archived H/D/A vectors matched exactly. The largest absolute probability difference was 1.1920928955078125e-7. M423's pooled log loss was 1.0087201370199799 versus 1.0087201369564915 archived. All four M423 fold losses exceeded the specified tolerance.
+
+For all 80 folds, native and archived inputs produced identical post-imputation float32 training and test matrices. Direct calls to XGBoost using the archived inputs, fold winners and an independent reconstruction of the fold membership reproduced the native predictions exactly. An M399 run through the installed wheel matched 18,390 of 18,474 archived vectors. The exact forecast acceptance check remains open. The v3 bundle includes neither a fitted original booster nor a binary fingerprint of the originating XGBoost build. A booster and raw margins for M399's 2022/23 fold from the reference environment would distinguish differences introduced during fitting from differences introduced during prediction.
+
+See the [per-recipe and per-fold Windows receipt](windows-development-folds.csv).

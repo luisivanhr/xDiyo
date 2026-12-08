@@ -139,7 +139,7 @@ function render(){
    content.append(section('Fixture outcome',zoo.forecast_class_order.join(' / ')));
   }else{
    content.append(section('Saved fold winners',zoo.catalogue_id+' · XGBoost '+zoo.xgboost,
-    el('p',{text:'Development replay. The reconstructed inputs produce different forecasts from the archived run. Per-team contrast references are unavailable.'}),
+    el('p',{text:'Development replay uses four archived folds. Original forecast vectors are available for 19 recipes. M423 has archived fold log losses.'}),
     table({columns:['Test season','Fit origin','Grid index','Rounds','Test fixtures'],rows:zoo.folds.map(f=>[f.test_season,f.fit_origin_utc,f.selected_grid_index,f.num_boost_round,f.test_rows])})));
    if(stage==='model')content.append(el('label',{},el('input',{type:'checkbox',checked:recipe.config.zoo_retune===true,
     onchange:e=>{if(e.target.checked)recipe.config.zoo_retune=true;else delete recipe.config.zoo_retune;changed();}}),' Retune on the preceding season'));

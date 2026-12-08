@@ -9,10 +9,11 @@ import pandas as pd
 from .contract import ASSETS, KEYS, SIDES, plan
 from .history import histories
 from .scoring import scoring
-from .sources import CONTRASTS, STATS, load, load_calendar
+from .sources import CONTRASTS, load, load_calendar
 
 
 def perspectives(matches):
+    keys = sorted({key for terms in CONTRASTS.values() for key, _ in terms})
     frames = []
     for side, other in zip(SIDES, reversed(SIDES)):
         frame = matches[
@@ -30,12 +31,10 @@ def perspectives(matches):
         frame["opponent_id"] = matches[f"{other}_id"]
         frame["goals_for"] = matches[f"{side}_goals"]
         frame["goals_against"] = matches[f"{other}_goals"]
-        frame["status"] = np.where(
-            matches.sporting_outcome_valid, "finished", "ineligible"
-        )
+        frame["status"] = matches.status
         for role, perspective in [("team", side), ("opponent", other)]:
-            for key in STATS:
-                frame[f"{role}_{key}"] = matches[f"{perspective}_{key}"]
+            for key in keys:
+                frame[f"{role}_{key}"] = matches[f"{perspective}_contrast_{key}"]
         frames.append(frame)
     h = pd.concat(frames, ignore_index=True)
     h.attrs["stat_columns"] = {
@@ -46,7 +45,7 @@ def perspectives(matches):
             "field": "value",
             "period": "ALL",
         }
-        for k in STATS
+        for k in keys
         for role in ("team", "opponent")
     }
     return h
@@ -63,13 +62,19 @@ def contrasts(h, matches):
         source = ForAgainst(Stat("ALL", "study", key), side=side)
         warm = WarmStart(
             RollingMean(source, window=20, min_periods=1),
-            SeededEMA(handoff=LinearFade(start=0, rounds=5), mode="legacy"),
+            SeededEMA(
+                alpha=2 / 21, handoff=LinearFade(start=0, rounds=20), mode="legacy"
+            ),
         )
         expressions[key + ":" + side] = RollingZScore(
-            League(source, schedule="kickoff"), window=20, reference=warm
+            League(source, unit="team", schedule="kickoff", window_unit="matches"),
+            window=20,
+            ddof=1,
+            reference=warm,
         )
     parts = []
     for _, league in h.groupby("competition_id", sort=False):
+        league = league.sort_values(["kickoff_at", "event_id", "side"], kind="stable")
         scores = evaluate_features(
             league, expressions, cutoffs="query_at", available_at="result_available_at"
         )

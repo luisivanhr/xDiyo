@@ -58,6 +58,29 @@ def compare_inputs(reference, matches, features, recipes):
         for column in layer.columns.intersection(features.columns):
             observed[column] = layer[column]
     rows = []
+    recovery = reference.parent / "contrast-recovery"
+    if recovery.is_dir():
+        expanded = pd.read_parquet(recovery / "bayesian-expanded-reconstructed.parquet")
+        indices = pd.read_parquet(recovery / "fixture-v3-reconstructed.parquet")
+        eligible_idx = pd.MultiIndex.from_frame(
+            matches.loc[matches.feature_eligible, KEYS]
+        )
+        for layer, required in ((expanded, eligible_idx), (indices, idx)):
+            keys = pd.MultiIndex.from_frame(layer[KEYS])
+            if (
+                not keys.is_unique
+                or len(keys) != len(required)
+                or not required.isin(keys).all()
+            ):
+                raise ValueError("Invalid recovered reference identities")
+        for a, b in (("AVI", "DVI"), ("CCI", "CPI")):
+            indices[f"{a}−{b} (home minus away)"] = (
+                indices["home_" + a] - indices["home_" + b]
+            ) - (indices["away_" + a] - indices["away_" + b])
+        for layer in (indices, expanded):
+            aligned = layer.set_index(KEYS).reindex(idx).reset_index(drop=True)
+            for column in aligned.columns.intersection(features.columns):
+                observed[column] = aligned[column]
     for contract in recipes:
         for column in contract["columns"]:
             row = {
@@ -75,7 +98,13 @@ def compare_inputs(reference, matches, features, recipes):
     return pd.DataFrame(rows)
 
 
-def compare(reference, data_root, feature_receipt=None):
+def compare(
+    reference,
+    data_root,
+    feature_receipt=None,
+    native_contrasts=None,
+    native_predictions=None,
+):
     matches, maps = load(data_root, load_calendar())
     recipes = [
         read_recipe(path)["config"]["first_xgb_zoo"]
@@ -85,10 +114,21 @@ def compare(reference, data_root, feature_receipt=None):
         raise ValueError("Expected all 20 distinct Euro13 recipe files")
     columns = sorted({column for recipe in recipes for column in recipe["columns"]})
     features = build_features(matches, maps, columns)
-    if feature_receipt:
-        compare_inputs(reference, matches, features, recipes).to_csv(
-            feature_receipt, index=False
+    if native_contrasts:
+        contrast_names = ["AVI−DVI (home minus away)", "CCI−CPI (home minus away)"]
+        pd.concat([matches[KEYS], features[contrast_names]], axis=1).to_parquet(
+            native_contrasts, index=False
         )
+    if feature_receipt:
+        checks = compare_inputs(reference, matches, features, recipes)
+        checks.to_csv(feature_receipt, index=False)
+        failures = checks.unequal_float32.gt(0)
+        if (reference.parent / "contrast-recovery").is_dir():
+            failures |= ~checks.has_reference
+        if failures.any():
+            raise ValueError(
+                f"Native input mismatch: {checks.loc[failures].iloc[0].to_dict()}"
+            )
     labels = matches[["label_hda"]].rename(columns={"label_hda": "hda"})
     forecasts = pd.read_parquet(
         reference / "forecasts/archived-development-probabilities.parquet"
@@ -97,6 +137,7 @@ def compare(reference, data_root, feature_receipt=None):
         reference / "forecasts/M423-selected-fold-receipts.csv"
     ).set_index("fold")
     rows = []
+    predictions = []
     for contract in recipes:
         identity = contract["catalogue_id"]
         inputs = features[contract["columns"]]
@@ -116,6 +157,11 @@ def compare(reference, data_root, feature_receipt=None):
                 "predict_proba"
             ].to_numpy(float)
             truth = labels.iloc[fold.test].hda.map({"H": 0, "D": 1, "A": 2}).to_numpy()
+            if native_predictions:
+                frame = matches.iloc[fold.test][KEYS].copy()
+                frame.insert(0, "model_id", identity)
+                frame[["pH", "pD", "pA"]] = predicted
+                predictions.append(frame)
             loss = -np.log(predicted[np.arange(len(truth)), truth]).mean()
             expected_loss = (
                 other.loc[season, "test_loss"]
@@ -143,6 +189,10 @@ def compare(reference, data_root, feature_receipt=None):
                     max_abs=float(np.abs(predicted - expected).max()),
                 )
             rows.append(row)
+    if native_predictions:
+        pd.concat(predictions, ignore_index=True).to_parquet(
+            native_predictions, index=False
+        )
     return pd.DataFrame(rows)
 
 
@@ -152,8 +202,16 @@ if __name__ == "__main__":
     parser.add_argument("data_root", type=Path)
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--feature-receipt", type=Path)
+    parser.add_argument("--native-contrasts", type=Path)
+    parser.add_argument("--native-predictions", type=Path)
     args = parser.parse_args()
-    result = compare(args.reference, args.data_root, args.feature_receipt)
+    result = compare(
+        args.reference,
+        args.data_root,
+        args.feature_receipt,
+        args.native_contrasts,
+        args.native_predictions,
+    )
     result.to_csv(args.receipt, index=False)
     vectors = result.dropna(subset=["exact_rows"])
     print(
