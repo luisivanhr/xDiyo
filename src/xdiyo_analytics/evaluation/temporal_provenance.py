@@ -110,6 +110,10 @@ def _json(value):
         # Model ballot order is not a decision dependency for native AND/OR.
         if type(value).__name__ == 'DecisionLayer' and type(value).__module__ == 'xdiyo_analytics.evaluation.decision_layer':
             parameters['models'] = sorted(parameters['models'])
+        # Preserve manual review IDs (including reviews nested in initial calibration).
+        if (type(value).__name__ == 'ScaleReview' and type(value).__module__ == 'xdiyo_analytics.evaluation.staking_review'
+                and parameters['stress_grid'] is None):
+            del parameters['stress_grid']
         return {'type': type(value).__qualname__, 'parameters': _json(parameters)}
     if isinstance(value, dict):
         return {str(k): _json(v) for k, v in value.items()}

@@ -1,0 +1,45 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Monthly stress grid",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Monthly stress grid": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "review": {
+              "component": "evaluation.ScaleReview",
+              "params": {
+                "first_review": "2024-07-01",
+                "interval_months": 1,
+                "stress_grid": {
+                  "component": "evaluation.ScaleStressGrid",
+                  "params": {
+                    "min_stake_fraction": 0.002,
+                    "min_remaining_fraction": 0.9
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

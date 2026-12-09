@@ -5,7 +5,7 @@ from inspect import signature
 
 from ..evaluation.staking import UnitImpact, DiscreteLadder, CubicLadder
 from ..evaluation.staking_stream import SideSelection
-from ..evaluation.staking_review import ScaleReview
+from ..evaluation.staking_review import ScaleReview, ScaleStressGrid
 from ..evaluation.staking_recipe import InitialScale, StakingReplay, StakingVariant
 from ..evaluation.stake_policy import (
     FixedStake,
@@ -21,6 +21,7 @@ COMPONENTS = (
     CubicLadder,
     SideSelection,
     ScaleReview,
+    ScaleStressGrid,
     InitialScale,
     StakingReplay,
     StakingVariant,
@@ -65,6 +66,7 @@ def validate_staking_recipe(recipe):
             "review": (ScaleReview,),
             "initial_scale": (InitialScale,),
             "calibration": (ScaleReview,),
+            "stress_grid": (ScaleStressGrid,),
             "risk_limits": (RiskLimits,),
             "probability_source": (ModelProbabilitySource,),
         }
@@ -92,6 +94,7 @@ def decorate(components):
         "policy": child(*POLICIES),
         "review": child(ScaleReview),
         "calibration": child(ScaleReview),
+        "stress_grid": child(ScaleStressGrid),
         "selection": child(SideSelection),
         "initial_scale": child(InitialScale),
         "risk_limits": child(RiskLimits),
@@ -135,6 +138,32 @@ def decorate(components):
             if name in numeric:
                 f.update(kind="number")
             f.update(primary=True)
+    review = {f["name"]: f for f in components[key(ScaleReview)]["fields"]}
+    review["stress_grid"].update(
+        title="Loss stress grid",
+        help="Optional for compounded unit impact. Replaces the manual grid while enabled; "
+             "the monthly review still scores candidates the same way.",
+    )
+    review["candidates"].update(visible_when={"stress_grid": [None]})
+    stress = components[key(ScaleStressGrid)]
+    stress.update(title="Loss stress grid", description=(
+        "Build candidate stakes from a minimum useful stake and a sequential losing streak. "
+        "This is a sizing scenario, not a drawdown or open-exposure cap."
+    ))
+    grid = {f["name"]: f for f in stress["fields"]}
+    grid["min_stake_fraction"].update(kind="number", min=0, max=1, initial=0.002,
+        title="Minimum stake fraction of bankroll",
+        help="At the reference odds. Enter 0.002 for 0.2%.")
+    grid["min_remaining_fraction"].update(kind="number", min=0, max=1, initial=0.90,
+        title="Minimum bankroll fraction remaining",
+        help="After the reference loss streak. Enter 0.90 to tolerate a 10% loss in this scenario.")
+    grid["reference_odds"].update(kind="number", primary=False, title="Reference decimal odds",
+        help="Decimal odds above one, used for both the floor and the loss stress test.")
+    grid["loss_streak"].update(kind="number", step=1, min=1, primary=False,
+        title="Consecutive losses", help="Each loss settles before the next stake is sized.")
+    grid["points"].update(kind="number", step=1, min=2, max=51, primary=False,
+        title="Grid points", help="Evenly spaced across the range, including both bounds. "
+        "The starting b is also a candidate if not already on the grid.")
     context = components["evaluation.StakeContext"]["fields"]
     for f in context:
         if f["name"] in numeric:

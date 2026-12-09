@@ -41,6 +41,15 @@ def examples():
         ),
         "Annual review": variant(fixed, review=annual),
         "Monthly review": variant(fixed, review=periodic),
+        "Monthly stress grid": variant(
+            fixed,
+            review=component(
+                "ScaleReview", first_review="2024-07-01", interval_months=1,
+                stress_grid=component(
+                    "ScaleStressGrid", min_stake_fraction=0.002, min_remaining_fraction=0.90
+                ),
+            ),
+        ),
         "Capped cubic stepback": variant(component("CubicLadder", cap=64, stepback=True, width=0.1)),
         "Cubic archive clock": variant(
             component("CubicLadder", cap=64, stepback=True, width=0.1),

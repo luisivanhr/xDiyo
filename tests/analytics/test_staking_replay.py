@@ -8,7 +8,7 @@ import pytest
 
 from xdiyo_analytics.evaluation import FrozenTable, FixedStake, RiskLimits, replay_bankroll
 from xdiyo_analytics.evaluation.staking import UnitImpact, DiscreteLadder, CubicLadder
-from xdiyo_analytics.evaluation.staking_review import ScaleReview
+from xdiyo_analytics.evaluation.staking_review import ScaleReview, ScaleStressGrid
 from xdiyo_analytics.evaluation.staking_stream import (
     SideSelection,
     odds_matched_scale,
@@ -194,6 +194,82 @@ def test_shadows_match_prefix_and_preserve_active_stakes():
         review=ScaleReview((0.001, 0.002), boundaries=(day(2),)),
     )
     assert tie.reviews.new_b.eq(0.002).all()
+
+
+def test_stress_grid_bounds_and_advanced_settings():
+    grid = ScaleStressGrid(.002, .90)
+    lower, upper = grid.bounds()
+    assert lower == .004
+    assert upper == pytest.approx(.0209614835875704)
+    assert (1 - upper / 2) ** 10 == pytest.approx(.90)
+    values = grid.values()
+    assert len(values) == 5 and values[0] == lower and values[-1] == upper
+    np.testing.assert_allclose(np.diff(values), (upper - lower) / 4)
+
+    grid = ScaleStressGrid(.003, .80, reference_odds=3, loss_streak=7, points=3)
+    lower, upper = grid.bounds()
+    assert lower / 3 == pytest.approx(.003)
+    assert (1 - upper / 3) ** 7 == pytest.approx(.80)
+    assert grid.values() == (lower, lower + (upper - lower) / 2, upper)
+    assert ScaleStressGrid(0, 1).values() == (0,)
+    assert ScaleStressGrid(0, 0).bounds() == (0, 1)
+
+
+@pytest.mark.parametrize('args', [
+    {'min_stake_fraction': -.01}, {'min_stake_fraction': .02},
+    {'min_stake_fraction': True}, {'min_remaining_fraction': 1.01},
+    {'min_remaining_fraction': np.nan}, {'min_remaining_fraction': '0.9'},
+    {'reference_odds': 1}, {'reference_odds': np.inf},
+    {'loss_streak': True}, {'loss_streak': 0}, {'loss_streak': 10.5},
+    {'points': 1}, {'points': 52}, {'points': 3.5},
+])
+def test_stress_grid_rejects_invalid_or_conflicting_bounds(args):
+    with pytest.raises(ValueError):
+        ScaleStressGrid(**{'min_stake_fraction': .002, 'min_remaining_fraction': .90, **args})
+
+
+def test_monthly_stress_grid_only_changes_candidates():
+    rows = [
+        ('prior_win', 0, 1, 2, 2),
+        ('open', 2, 40, 2, 2),
+        ('tied_loss', 2, 31, 2, 0),
+        ('new', 31, 32, 2, 2),
+    ]
+    stress = ScaleStressGrid(.002, .90)
+    review = ScaleReview((.05, .1), first_review='2024-02-01', interval_months=1, stress_grid=stress)
+    start = UnitImpact(.008)
+    generated = run(rows, start, 250, review=review)
+    manual = run(rows, start, 250, review=replace(review, candidates=stress.values(), stress_grid=None))
+    pd.testing.assert_series_equal(generated.allocations.actual_stake, manual.allocations.actual_stake)
+    pd.testing.assert_series_equal(generated.allocations.b, manual.allocations.b)
+    assert generated.summary == manual.summary
+    assert generated.reviews.available.eq(1).all()   # The tied loss was not used to choose b.
+    assert set(generated.reviews.candidate) == {*stress.values(), start.b}
+    assert generated.reviews.new_b.eq(stress.bounds()[1]).all()
+    assert generated.reviews.candidate_grid.eq('sequential_loss_stress').all()
+    assert generated.reviews.stress_b_min.eq(.004).all()
+    assert generated.reviews.stress_b_max.eq(stress.bounds()[1]).all()
+    assert generated.allocations.at['open', 'b'] == start.b
+    assert generated.allocations.at['new', 'review_id'] == generated.reviews.review_id.iloc[0]
+    assert pd.isna(generated.allocations.at['open', 'review_id'])
+    with pytest.raises(ValueError, match='outside the stress grid'):
+        run(rows, UnitImpact(.024), review=review)
+    with pytest.raises(ValueError, match='requires compounded'):
+        run(rows, UnitImpact(.008, amount_basis='initial_capital'), review=review)
+
+
+def test_manual_review_dependency_hash_preserves_original_recipe_identity():
+    from dataclasses import fields
+    from xdiyo_analytics.evaluation.temporal_provenance import dependency_hash
+
+    review = ScaleReview((.004, .008, .016), first_review='2024-02-01', interval_months=1)
+    old = {'type': 'ScaleReview', 'parameters': {
+        f.name: getattr(review, f.name) for f in fields(review) if f.name != 'stress_grid'
+    }}
+    assert dependency_hash(review) == dependency_hash(old)
+    assert 'candidate_grid' not in run(
+        [('a', 0, 1, 2, 2), ('b', 31, 33, 2, 2)], UnitImpact(.008), review=review
+    ).reviews
 
 
 def test_last_window_restarts_shadows_only_and_review_timezone():

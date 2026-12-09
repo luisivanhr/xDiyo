@@ -88,3 +88,45 @@ def test_staking_builder(tmp_path):
             browser.close()
     finally:
         ui.close()
+
+
+def test_monthly_loss_stress_grid_is_opt_in(tmp_path):
+    (tmp_path / 'data/xDiyo_data').mkdir(parents=True)
+    ui = launch_ui(tmp_path, open_browser=False)
+    try:
+        with pw.sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            page.goto(ui.url)
+            page.get_by_role('link', name='Staking replay').click()
+            page.locator('#examples').select_option('Monthly review')
+            enable = page.get_by_role('checkbox', name='Enable Loss stress grid')
+            floor = page.get_by_role('spinbutton', name='Minimum stake fraction of bankroll')
+            remaining = page.get_by_role('spinbutton', name='Minimum bankroll fraction remaining')
+            assert not enable.is_checked() and not floor.count()
+            enable.check()
+            pw.expect(floor).to_have_value('0.002')
+            pw.expect(remaining).to_have_value('0.9')
+            remaining.fill('0.85')
+            remaining.press('Tab')
+            with page.expect_download() as downloading:
+                page.get_by_role('button', name='Download JSON').click()
+            recipe = json.loads(Path(downloading.value.path()).read_text())
+            params = recipe['replay']['params']['variants']['Monthly review']['params']['review']['params']
+            assert params['candidates'] == [0.004, 0.008, 0.016]  # Retained, not scored in stress mode.
+            assert params['stress_grid']['params']['min_remaining_fraction'] == 0.85
+
+            page.get_by_role('button', name='Run replay').click()
+            pw.expect(page.locator('#status')).to_have_text('Replay complete.', timeout=45000)
+            results = page.frame_locator('iframe').locator('details.artifact').filter(has_text='Scale Reviews')
+            results.get_by_text('Scale Reviews', exact=True).click()
+            pw.expect(results.get_by_text('sequential_loss_stress', exact=True).first).to_be_visible()
+
+            enable.uncheck()
+            pw.expect(floor).to_have_count(0)
+            with page.expect_download() as downloading:
+                page.get_by_role('button', name='Download JSON').click()
+            assert json.loads(Path(downloading.value.path()).read_text()) == examples()['Monthly review']
+            browser.close()
+    finally:
+        ui.close()

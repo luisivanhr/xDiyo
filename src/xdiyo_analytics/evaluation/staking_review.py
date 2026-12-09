@@ -3,6 +3,7 @@
 from dataclasses import dataclass, replace
 from zoneinfo import ZoneInfo
 import math
+from numbers import Real
 
 import pandas as pd
 
@@ -11,8 +12,56 @@ from .staking import UnitImpact, fraction
 
 
 @dataclass(frozen=True)
+class ScaleStressGrid:
+    """Bound compounded unit-impact candidates using a sequential loss scenario."""
+
+    min_stake_fraction: float
+    min_remaining_fraction: float
+    reference_odds: float = 2.0
+    loss_streak: int = 10
+    points: int = 5
+
+    def __post_init__(self):
+        for value, name in (
+            (self.min_stake_fraction, "minimum stake fraction"),
+            (self.min_remaining_fraction, "minimum remaining fraction"),
+        ):
+            if not isinstance(value, Real):
+                raise ValueError(f"{name} must be a number in [0, 1].")
+            fraction(value, name)
+        if (not isinstance(self.reference_odds, Real) or isinstance(self.reference_odds, bool)
+                or not math.isfinite(self.reference_odds) or self.reference_odds <= 1):
+            raise ValueError("Stress-grid reference odds must be finite and above one.")
+        if type(self.loss_streak) is not int or self.loss_streak < 1:
+            raise ValueError("Stress-grid loss streak must be a positive integer.")
+        if type(self.points) is not int or not 2 <= self.points <= 51:
+            raise ValueError("Stress-grid points must be an integer from 2 to 51.")
+        lower, upper = self.bounds()
+        if lower > upper:
+            raise ValueError("Minimum useful stake exceeds the maximum allowed by the loss stress test.")
+
+    def bounds(self):
+        odds = self.reference_odds
+        lower = odds * self.min_stake_fraction
+        remaining = self.min_remaining_fraction
+        # With sequential settlement, remaining equity is (1 - b / odds)**loss_streak.
+        upper = 1.0 if remaining == 0 else min(
+            1.0, odds * -math.expm1(math.log(remaining) / self.loss_streak)
+        )
+        return lower, upper
+
+    def values(self):
+        lower, upper = self.bounds()
+        span = upper - lower
+        # Keep the exact endpoints; narrow or collapsed intervals can round to duplicates.
+        return tuple(dict.fromkeys((lower, *(
+            lower + span * (i / (self.points - 1)) for i in range(1, self.points - 1)
+        ), upper)))
+
+
+@dataclass(frozen=True)
 class ScaleReview:
-    candidates: tuple
+    candidates: tuple = ()
     boundaries: tuple = ()
     timezone: str = "UTC"
     interval_months: int | None = None
@@ -22,10 +71,15 @@ class ScaleReview:
     minimum_improvement: float = 0.0
     max_drawdown: float | None = None
     max_exposure_fraction: float | None = None
+    stress_grid: ScaleStressGrid | None = None
 
     def __post_init__(self):
         ZoneInfo(self.timezone)
-        if not self.candidates or len(set(self.candidates)) != len(self.candidates):
+        if self.stress_grid is not None and not isinstance(self.stress_grid, ScaleStressGrid):
+            raise ValueError("Stress grid must be a ScaleStressGrid component.")
+        if self.stress_grid is None and not self.candidates:
+            raise ValueError("Declare a nonempty distinct candidate grid.")
+        if len(set(self.candidates)) != len(self.candidates):
             raise ValueError("Declare a nonempty distinct candidate grid.")
         for b in self.candidates:
             fraction(b, "candidate")
@@ -43,6 +97,19 @@ class ScaleReview:
             raise ValueError("Declare dated reviews or a first review and monthly interval.")
         if periodic and (not isinstance(self.interval_months, int) or self.interval_months < 1):
             raise ValueError("Monthly interval must be a positive integer.")
+
+    def candidate_values(self, policy):
+        if self.stress_grid is None:
+            return tuple(dict.fromkeys((*self.candidates, policy.b)))
+        if policy.amount_basis != "realized_wealth":
+            raise ValueError("The loss stress grid requires compounded unit impact.")
+        lower, upper = self.stress_grid.bounds()
+        if not lower <= policy.b <= upper:
+            raise ValueError(
+                f"Initial unit-impact b={policy.b:g} is outside the stress grid "
+                f"[{lower:.10g}, {upper:.10g}]. Adjust the starting scale or stress inputs."
+            )
+        return tuple(sorted(set((*self.stress_grid.values(), policy.b))))
 
     def schedule(self, start, end):
         def local(v):
@@ -101,7 +168,7 @@ class ReviewController:
         self.config = config
         self.boundaries = config.schedule(start, end)
         self.capital, self.currency = ledger.initial_capital, ledger.currency
-        self.policies = {b: replace(policy, b=b) for b in (*config.candidates, policy.b)}
+        self.policies = {b: replace(policy, b=b) for b in config.candidate_values(policy)}
         self.active_review_id = None
         self.records = []
         self.reset(start)
@@ -127,6 +194,13 @@ class ReviewController:
             objective="net_log_growth",
             review_timezone=self.config.timezone,
         )
+        if (stress := self.config.stress_grid) is not None:
+            lower, upper = stress.bounds()
+            coverage.update(candidate_grid="sequential_loss_stress", stress_b_min=lower,
+                            stress_b_max=upper, stress_reference_odds=stress.reference_odds,
+                            stress_loss_streak=stress.loss_streak,
+                            stress_min_stake_fraction=stress.min_stake_fraction,
+                            stress_min_remaining_fraction=stress.min_remaining_fraction)
         scores = {b: score_book(book, self.config) for b, book in self.books.items()}
         feasible = [b for b, record in scores.items() if record["status"] == "feasible"]
         chosen = policy.b

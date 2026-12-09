@@ -24453,19 +24453,25 @@
       "id": "evaluation.ScaleReview",
       "title": "ScaleReview",
       "category": "staking_replay",
-      "description": "ScaleReview(candidates: tuple, boundaries: tuple = (), timezone: str = 'UTC', interval_months: int | None = None, first_review: str | None = None, window: str = 'expanding', minimum_settled: int = 1, minimum_improvement: float = 0.0, max_drawdown: float | None = None, max_exposure_fraction: float | None = None)",
+      "description": "ScaleReview(candidates: tuple = (), boundaries: tuple = (), timezone: str = 'UTC', interval_months: int | None = None, first_review: str | None = None, window: str = 'expanding', minimum_settled: int = 1, minimum_improvement: float = 0.0, max_drawdown: float | None = None, max_exposure_fraction: float | None = None, stress_grid: xdiyo_analytics.evaluation.staking_review.ScaleStressGrid | None = None)",
       "fields": [
         {
           "name": "candidates",
           "title": "Candidates",
-          "required": true,
+          "required": false,
           "kind": "list",
-          "help": "Candidates for ScaleReview. Optional; leave disabled to use the standard behavior.",
+          "default": [],
+          "help": "Candidates for ScaleReview. Default: [].",
           "primary": true,
           "item": {
             "kind": "number",
             "min": 0,
             "max": 1
+          },
+          "visible_when": {
+            "stress_grid": [
+              null
+            ]
           }
         },
         {
@@ -24557,6 +24563,85 @@
           "default": null,
           "help": "Max exposure fraction for ScaleReview. Optional; leave disabled to use the standard behavior.",
           "primary": true
+        },
+        {
+          "name": "stress_grid",
+          "title": "Loss stress grid",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Optional for compounded unit impact. Replaces the manual grid while enabled; the monthly review still scores candidates the same way.",
+          "primary": true,
+          "components": [
+            "evaluation.ScaleStressGrid"
+          ],
+          "initial_component": "evaluation.ScaleStressGrid"
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.ScaleStressGrid": {
+      "id": "evaluation.ScaleStressGrid",
+      "title": "Loss stress grid",
+      "category": "staking_replay",
+      "description": "Build candidate stakes from a minimum useful stake and a sequential losing streak. This is a sizing scenario, not a drawdown or open-exposure cap.",
+      "fields": [
+        {
+          "name": "min_stake_fraction",
+          "title": "Minimum stake fraction of bankroll",
+          "required": true,
+          "kind": "number",
+          "help": "At the reference odds. Enter 0.002 for 0.2%.",
+          "step": "any",
+          "primary": true,
+          "min": 0,
+          "max": 1,
+          "initial": 0.002
+        },
+        {
+          "name": "min_remaining_fraction",
+          "title": "Minimum bankroll fraction remaining",
+          "required": true,
+          "kind": "number",
+          "help": "After the reference loss streak. Enter 0.90 to tolerate a 10% loss in this scenario.",
+          "step": "any",
+          "primary": true,
+          "min": 0,
+          "max": 1,
+          "initial": 0.9
+        },
+        {
+          "name": "reference_odds",
+          "title": "Reference decimal odds",
+          "required": false,
+          "kind": "number",
+          "default": 2.0,
+          "help": "Decimal odds above one, used for both the floor and the loss stress test.",
+          "step": "any",
+          "primary": false
+        },
+        {
+          "name": "loss_streak",
+          "title": "Consecutive losses",
+          "required": false,
+          "kind": "number",
+          "default": 10,
+          "help": "Each loss settles before the next stake is sized.",
+          "step": 1,
+          "primary": false,
+          "min": 1
+        },
+        {
+          "name": "points",
+          "title": "Grid points",
+          "required": false,
+          "kind": "number",
+          "default": 5,
+          "help": "Evenly spaced across the range, including both bounds. The starting b is also a candidate if not already on the grid.",
+          "step": 1,
+          "primary": false,
+          "min": 2,
+          "max": 51
         }
       ],
       "accepts_extra": false
