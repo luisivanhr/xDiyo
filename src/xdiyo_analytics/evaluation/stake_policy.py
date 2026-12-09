@@ -2,7 +2,6 @@
 from .temporal_provenance import _validation_session
 from dataclasses import dataclass, field
 from typing import Protocol
-from math import fsum
 from fractions import Fraction
 import numpy as np
 import pandas as pd
@@ -214,23 +213,31 @@ class RiskLimits:
         amounts = pd.to_numeric(amounts.reindex(frame.index), errors='raise').astype(float)
         if not np.isfinite(amounts).all() or (amounts < 0).any() or not np.isfinite(self.rounding) or self.rounding <= 0:
             raise ValueError('Invalid allocations or rounding quantum.')
-        caps = [(np.ones(len(frame), dtype=bool), context.available_cash, 'available_cash')]
+        # Use the decimal monetary inputs through both cap scaling and flooring.
+        # A tolerance at the floor would also round genuinely insufficient cash up.
+        requested = [Fraction(str(value)) for value in amounts]
+        quantum = Fraction(str(self.rounding))
+        cash = Fraction(str(context.available_cash))
+        equity = Fraction(str(context.bankroll))
+        all_rows = range(len(requested))
+        caps = [(all_rows, cash, 'available_cash')]
         clipped = False
         for fraction in (self.per_ticket_fraction, self.reserve_fraction):
             if fraction is not None and (not np.isfinite(fraction) or not 0 <= fraction <= 1):
                 raise ValueError('Equity risk fractions must be finite and in [0, 1].')
         if self.per_ticket_fraction is not None:
-            cap = context.bankroll * self.per_ticket_fraction
-            clipped = bool((amounts > cap).any())
-            amounts = amounts.clip(upper=cap)
+            cap = equity * Fraction(str(self.per_ticket_fraction))
+            clipped = any(amount > cap for amount in requested)
+            requested = [min(amount, cap) for amount in requested]
         if self.reserve_fraction is not None:
-            reserved = context.bankroll - context.available_cash
-            remaining = max(0., context.bankroll * self.reserve_fraction - reserved)
-            caps.append((np.ones(len(frame), dtype=bool), remaining, 'reserve_fraction'))
+            reserved = equity - cash
+            remaining = max(0, equity * Fraction(str(self.reserve_fraction)) - reserved)
+            caps.append((all_rows, remaining, 'reserve_fraction'))
         if self.per_ticket is not None:
             if not np.isfinite(self.per_ticket) or self.per_ticket < 0:
                 raise ValueError('Invalid per-ticket cap.')
-            caps += [(np.arange(len(frame)) == i, self.per_ticket, 'per_ticket') for i in range(len(frame))]
+            limit = Fraction(str(self.per_ticket))
+            caps.extend(((i,), limit, 'per_ticket') for i in all_rows)
         for column, limit in self.exposure_caps:
             if column not in frame or not np.isfinite(limit) or limit < 0:
                 raise ValueError('Invalid exposure cap.')
@@ -246,22 +253,31 @@ class RiskLimits:
                 raise ValueError(f'Open exposure cap requires complete nonempty {column} identities.')
             keys = set(v for values in frame[column] for v in (values if isinstance(values, tuple) else (values,)))
             for key in keys:
-                opened = sum(v for col, k, v in context.open_exposure if col == column and k == key)
+                opened = sum(Fraction(str(v)) for col, k, v in context.open_exposure if col == column and k == key)
                 mask = frame[column].map(lambda values: key in values if isinstance(values, tuple) else values == key).to_numpy()
-                caps.append((mask, max(0., limit-opened), f'{column}:{key}'))
-        scale, reasons = 1., ['per_ticket_fraction'] if clipped else []
-        for mask, limit, reason in caps:
-            total = fsum(amounts.iloc[np.flatnonzero(mask)])
-            if not np.isfinite(total):
-                raise ValueError('Allocation total overflow.')
+                caps.append((np.flatnonzero(mask), max(0, Fraction(str(limit)) - opened), f'{column}:{key}'))
+        scale, reasons = Fraction(1), ['per_ticket_fraction'] if clipped else []
+        for rows, limit, reason in caps:
+            total = sum(requested[i] for i in rows)
             if total > limit:
                 scale = min(scale, limit/total)
                 reasons.append(reason)
-        actual = np.floor((amounts*scale)/self.rounding)*self.rounding
-        for mask, limit, _ in caps:
-            if fsum(actual.iloc[np.flatnonzero(mask)]) > limit + 1e-10:
+        funded = []
+        for amount in requested:
+            projected = amount * scale
+            value = float((projected // quantum) * quantum)
+            # A very fine quantum can produce a decimal finer than the public
+            # float can represent. Keep the returned amount inside its projection.
+            if Fraction(str(value)) > projected:
+                lower = Fraction(str(np.nextafter(value, 0.0)))
+                value = float((lower // quantum) * quantum)
+            funded.append(value)
+        booked = [Fraction(str(value)) for value in funded]
+        for rows, limit, _ in caps:
+            if sum(booked[i] for i in rows) > limit:
                 raise ValueError('Projected allocation violates risk limits.')
-        return actual, scale, tuple(sorted(set(reasons)))
+        actual = pd.Series(funded, index=amounts.index, name=amounts.name, dtype=float)
+        return actual, float(scale), tuple(sorted(set(reasons)))
 
 
 @_validation_session

@@ -34,6 +34,8 @@ For outcome calibration, the earlier archive must include `prediction_origin` (`
 
 ## Verification and limitations
 
+Native funding applies cash and exposure limits proportionally, then rounds each ticket down to the configured stake increment. The calculation uses the decimal values of the requests, limits and increment. With a 0.01u increment, two 0.29u requests each receive 0.29u when 0.58u is available. With cash even slightly below 0.58u, each receives 0.28u and the remainder stays in cash.
+
 The native ledger accumulates settled stakes, returns and fees using decimal monetary inputs. An exact threshold advances the ladder immediately. For example, four 1u wins at 4.02, 4.02, 4.02 and 1.94 settle at +10u and the next stake is 2u. Drawdown in units and percent uses opening capital and the closing wealth at each timestamp, matching the plotted path and scale review. Individual settlement events remain available in the ledger.
 
 Adaptive review automatically includes the initialized scale alongside the configured candidates, including an odds-matched scale calculated from earlier tickets. Each candidate row of a decision shares a stable `review_id`. The allocation audit and exported ticket stakes carry the ID of the decision that set or confirmed their scale. An explicit initializer links to `initial_calibration`. When a recipe starts from a fixed scale without calibration, its link is empty until a review chooses a scale. A skipped review preserves the previous link.
@@ -43,6 +45,8 @@ The December report has no quote publication timestamps. Its recorded result-rel
 The matched development comparison used the archived Compact46 plain forecasts with Bayesian goal difference, 24% draw veto, no draw replacement and the same 2,279 offers for each variant. No additional forecasts were fitted. The strict binary diagnostic uses actual odds without rounding or cash projection. Its interval resamples entire decision timestamps with the same draws for both estimators and recalculates each turnover denominator. Funded replay ROI uses realized net PnL divided by funded, settled turnover. The report separates sides, bought draws, refunds and pending tickets. The scale and PnL traces support legend toggling within each policy block.
 
 The replay repair checks cover 240 Python tests across staking, bankroll conservation, temporal provenance, ticket composition, odds, UI inventory and browser workflows. In Chromium, all 23 bundled recipe presets survived save, reopen and JSON download. An imported odds-matched adaptive recipe displayed the same decision IDs in the review and ticket tables. The four JavaScript composition form tests passed.
+
+The [native comparison after the funding fix](development-comparison-decimal-funding-receipt.json) uses the same pinned inputs as the [previous receipt](development-comparison-receipt.json). All five policies funded the same number of tickets and reported identical turnover and ROI. Compounded profit changed from 130.45420000000001u to 130.4542u. Annual and monthly reviews each switched once, on July 1, 2023, from 0.008 to 0.016.
 
 Run the archive checks from the repository root with the December development bundle.
 

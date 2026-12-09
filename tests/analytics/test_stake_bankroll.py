@@ -14,6 +14,55 @@ def batch():
         probability_provenance=['heldout']*2,probability_issued_at=['2024-12-31']*2,decision_at=['2025-01-01']*2,selection_id=['chosen']*2),index=pd.Index(['a','b'],name='ticket_id'))
 
 
+@pytest.mark.parametrize("cash, expected", [
+    (100.0, 0.29),
+    (0.58, 0.29),
+    (np.nextafter(0.58, 0), 0.28),
+])
+def test_cent_boundary_and_strict_batch_cash_limit(cash, expected):
+    context = StakeContext(100, cash, 'u', '2025-01-01')
+    result = allocate_batch(FrozenTable(batch()), FixedStake(0.29, 'u'), context)
+    assert result.audit.desired_stake.tolist() == [0.29, 0.29]
+    assert result.amounts.tolist() == [expected, expected]
+    assert sum(result.amounts) <= cash
+
+
+@pytest.mark.parametrize("requested_amount,quantum,expected", [
+    (0.29, 0.01, 0.29),
+    (np.nextafter(0.29, 0), 0.01, 0.28),
+    (np.nextafter(0.29, 1), 0.01, 0.29),
+    (0.58, 0.02, 0.58),
+    (0.30, 0.05, 0.30),
+])
+def test_floor_to_configured_quantum(requested_amount, quantum, expected):
+    context = StakeContext(100, 100, 'u', '2025-01-01')
+    one = FrozenTable(batch().iloc[:1])
+    result = allocate_batch(one, FixedStake(requested_amount, 'u'), context, RiskLimits(rounding=quantum))
+    assert result.amounts.tolist() == [expected]
+
+
+def test_decimal_global_scale_respects_existing_exposure_and_ticket_order():
+    offers = batch().assign(league='L')
+    requested = pd.Series([0.29, 0.58], index=offers.index)
+    context = StakeContext(10, 9.7, 'u', '2025-01-01', open_exposure=(('league', 'L', 0.30),))
+    for limit, expected in [(0.90, [0.20, 0.40]), (np.nextafter(0.90, 0), [0.19, 0.39])]:
+        caps = RiskLimits(exposure_caps=(('league', limit),))
+        actual, _, reasons = caps.project(requested, FrozenTable(offers.iloc[::-1]), context)
+        assert actual.reindex(requested.index).tolist() == expected
+        assert reasons == ('league:L',)
+
+
+def test_sub_float_quantum_cannot_overbook_fractional_cash_shares():
+    from fractions import Fraction
+
+    offers = pd.concat([batch().iloc[:1]] * 11, ignore_index=True)
+    context = StakeContext(1, 1, 'u', '2025-01-01')
+    funded, _, _ = RiskLimits(rounding=1e-24).project(pd.Series(1, index=offers.index), FrozenTable(offers), context)
+    assert funded.nunique() == 1
+    assert funded.iloc[0] == pytest.approx(1 / 11)
+    assert sum(Fraction(str(value)) for value in funded) <= 1
+
+
 def test_kelly_known_values_and_final_cash_cap():
     context = StakeContext(100,100,'u','2025-01-01')
     result = allocate_batch(FrozenTable(batch()),FractionalKelly('u',alpha=.5,max_fraction=1),context)
