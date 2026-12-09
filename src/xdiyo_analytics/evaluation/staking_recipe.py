@@ -162,6 +162,7 @@ class StakingReplay:
         return self.run_tables(name, read_table(self.forecasts_path), read_table(self.outcomes_path))
 
     def run_tables(self, name, forecasts, outcomes):
+        from .temporal_provenance import dependency_hash
         from ..reporting.contracts import AnalysisReport, Artifact, StudyRun
 
         if not self.pool_streams:
@@ -188,6 +189,13 @@ class StakingReplay:
                     policy, self, rule, activation, variant.risk_limits
                 )
                 policy = replace(policy, b=b)
+                if calibration.empty:
+                    calibration = pd.DataFrame([dict(reason=variant.initial_scale.method, new_b=b)])
+                if "review_id" not in calibration:
+                    calibration["review_id"] = dependency_hash({
+                        "initializer": variant.initial_scale, "policy": policy,
+                        "activation": activation, "evidence": calibration.to_dict("records"),
+                    })
             result = replay_bankroll(
                 offers,
                 settlements,
@@ -198,12 +206,18 @@ class StakingReplay:
                 review=variant.review,
                 replay_setting=variant.replay_setting,
             )
+            if not calibration.empty:
+                initial_id = calibration.review_id.iloc[-1]
+                if "review_id" in result.allocations:
+                    result.allocations["review_id"] = result.allocations.review_id.fillna(initial_id)
+                else:
+                    result.allocations["review_id"] = initial_id
             study = result.report()
             sizes = result.allocations.reindex(offers.frame.index)
             if sizes.empty:
                 sizes = sizes.reindex(columns=["decision_at", "desired_stake", "actual_stake"])
             detail = offers.frame[["event_id", "query_id", "side", "odds", "decision_at"]].join(settlements)
-            for k in ("desired_stake", "actual_stake", "b"):
+            for k in ("desired_stake", "actual_stake", "b", "review_id"):
                 if k in sizes:
                     detail[k] = sizes[k]
             detail["net_pnl"] = detail.actual_stake * (detail.return_multiplier - 1)

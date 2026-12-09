@@ -1,6 +1,7 @@
 """Closed research accounting. No external execution or automatic policy updates."""
 from .temporal_provenance import _validation_session
 from dataclasses import dataclass, field
+from fractions import Fraction
 import math
 import numpy as np
 import pandas as pd
@@ -34,16 +35,24 @@ class BankrollLedger:
     currency: str
     open_tickets: dict = field(default_factory=dict, init=False)
     events: list = field(default_factory=list, init=False)
-    realized_net_pnl: float = field(default=0.,init=False)
-    peak_settled_profit: float = field(default=0., init=False)
+    _profit: Fraction = field(default=Fraction(0), init=False)
+    _peak: Fraction = field(default=Fraction(0), init=False)
     _settlement_time: object = field(default=None, init=False)
-    _previous_peak: float = field(default=0., init=False)
+    _previous_peak: Fraction = field(default=Fraction(0), init=False)
     _seen: set = field(default_factory=set,init=False)
     _temporal: dict = field(default_factory=dict,init=False)
 
     def __post_init__(self):
         if not self.currency or not np.isfinite(self.initial_capital) or self.initial_capital <= 0:
             raise ValueError('Closed bankroll requires finite positive initial capital and currency.')
+
+    @property
+    def realized_net_pnl(self):
+        return float(self._profit)
+
+    @property
+    def peak_settled_profit(self):
+        return float(self._peak)
 
     @property
     def wealth(self):
@@ -77,7 +86,7 @@ class BankrollLedger:
             for column,values in record['exposures'].items():
                 exposure.extend((column,key,record['stake']) for key in values)
         return StakeContext(self.wealth, max(0., self.cash), self.currency, time, basis,
-                            tuple(exposure), self.initial_capital, self.realized_net_pnl, self.peak_settled_profit)
+                            tuple(exposure), self.initial_capital, self._profit, self._peak)
 
     @_validation_session
     def place(self,tickets,amounts,time,*,exposure_columns=()):
@@ -119,7 +128,7 @@ class BankrollLedger:
             self._record(stamp,'place' if amount else 'unfunded',key,amount)
 
     @_validation_session
-    def settle(self,ticket_id,*,gross_return,time,available_at,fee=0.,evidence=None):
+    def settle(self,ticket_id,*,gross_return,time,available_at,fee=0.,evidence=None,return_multiplier=None):
         if ticket_id not in self.open_tickets:
             raise ValueError('Only outstanding funded tickets can settle.')
         stamp,available = pd.to_datetime(time,utc=True),pd.to_datetime(available_at,utc=True)
@@ -139,34 +148,53 @@ class BankrollLedger:
             original=json.loads(self._temporal[ticket_id]['temporal_offer'])
             original.update({k:v for k,v in self._temporal[ticket_id].items() if k in ('temporal_certificate','temporal_pool')})
             supported=_settlement_support(proof,original)
-        net = float(gross_return)-record['stake']-float(fee)
-        proposed_pnl = self.realized_net_pnl + net
-        proposed_wealth = self.initial_capital + proposed_pnl
+        # Retain decimal amounts through accumulation and threshold comparisons.
+        # Replay has the quoted multiplier before its float product rounds.
+        stake = Fraction(str(record['stake']))
+        if return_multiplier is None:
+            gross = Fraction(str(gross_return))
+        else:
+            if (not np.isfinite(return_multiplier) or return_multiplier < 0
+                    or gross_return != record['stake'] * return_multiplier):
+                raise ValueError('Gross return differs from the settlement multiplier.')
+            gross = stake * Fraction(str(return_multiplier))
+        net = gross - stake - Fraction(str(fee))
+        proposed_pnl = self._profit + net
+        try:
+            net_amount = float(net)
+            proposed_wealth = self.initial_capital + float(proposed_pnl)
+        except OverflowError as exc:
+            raise ValueError('Settlement exceeds finite bankroll range.') from exc
         proposed_reserve = math.fsum(r['stake'] for k,r in self.open_tickets.items() if k != ticket_id)
         proposed_cash = proposed_wealth-proposed_reserve
-        if not np.isfinite([net,proposed_pnl,proposed_wealth,proposed_reserve,proposed_cash]).all() or min(proposed_reserve,proposed_cash) < -1e-9:
+        if not np.isfinite([net_amount,proposed_wealth,proposed_reserve,proposed_cash]).all() or min(proposed_reserve,proposed_cash) < -1e-9:
             raise ValueError('Settlement would violate finite bankroll conservation or solvency.')
         del self.open_tickets[ticket_id]
-        self.realized_net_pnl = proposed_pnl
+        self._profit = proposed_pnl
         if stamp != self._settlement_time:
-            self._previous_peak = self.peak_settled_profit
+            self._previous_peak = self._peak
             self._settlement_time = stamp
-        self.peak_settled_profit = max(self._previous_peak, proposed_pnl)
+        self._peak = max(self._previous_peak, proposed_pnl)
         if evidence is None or not supported:
             self._temporal[ticket_id].update(temporal_status='unverified',comparison_eligible=False)
         if evidence is not None:
             self._temporal[ticket_id]['settlement_evidence'] = evidence
             from .temporal_provenance import dependency_hash
             self._temporal[ticket_id]['settlement_evidence_hash'] = dependency_hash(json.loads(evidence))
-        self._record(stamp,'settle',ticket_id,net)
+        self._record(stamp,'settle',ticket_id,net_amount)
+
+    def drawdowns(self):
+        closes = {event['time']: event['wealth'] for event in self.events}
+        wealth = np.array([self.initial_capital, *closes.values()])
+        peaks = np.maximum.accumulate(wealth)
+        losses = peaks - wealth
+        return dict(max_drawdown=float((losses / peaks).max()), max_drawdown_units=float(losses.max()))
 
     def summary(self):
-        wealth = np.array([self.initial_capital,*[e['wealth'] for e in self.events]])
-        peak = np.maximum.accumulate(wealth)
         return dict(ending_wealth=self.wealth,available_cash=self.cash,outstanding_reserve=self.reserve,
                     return_fraction=self.wealth/self.initial_capital-1,realized_profit=self.realized_net_pnl,
                     log_growth=math.log(self.wealth/self.initial_capital) if self.wealth>0 else float('-inf'),
-                    max_drawdown=float(np.max((peak-wealth)/peak)),
+                    **self.drawdowns(),
                     unfunded=sum(e['kind']=='unfunded' for e in self.events),
                     observed_insolvency_events=sum(e['wealth']<=0 for e in self.events),currency=self.currency,
                     temporal_status=max([r.get('temporal_status','unverified') for r in self._temporal.values()] or ['unverified'],
@@ -306,6 +334,7 @@ def replay_bankroll(selected_tickets, settlements, policy, *, initial_capital, c
                 for key in keys:
                     stake = book.open_tickets[key]['stake']
                     book.settle(key, gross_return=stake*multiplier.at[key], time=time, available_at=time,
+                                return_multiplier=multiplier.at[key],
                                 fee=settlements.at[key,'fee'] if 'fee' in settlements else 0.,
                                 evidence=settlements.at[key,'settlement_evidence'] if 'settlement_evidence' in settlements else None)
             release(key for key in due if key in book.open_tickets)
@@ -318,6 +347,8 @@ def replay_bankroll(selected_tickets, settlements, policy, *, initial_capital, c
             return audit
         audit = advance(ledger, policy)
         if audit is not None:
+            if controller is not None:
+                audit['review_id'] = controller.active_review_id
             allocations.append(audit)
         if controller is not None:
             controller.offered.update(batches.get(time, ()))
@@ -329,21 +360,18 @@ def replay_bankroll(selected_tickets, settlements, policy, *, initial_capital, c
                        temporal_limitation='Settlement table lacks complete leg-availability evidence.')
     result = BankrollResult(pd.DataFrame(ledger.events), pd.concat(allocations) if allocations else pd.DataFrame(),
                             summary, pd.DataFrame(controller.records if controller else []))
-    return _replay_metrics(result, initial_capital)
+    return _replay_metrics(result)
 
 
-def _replay_metrics(result, initial):
+def _replay_metrics(result):
     audit, events = result.allocations, result.ledger
     actual = audit.get('actual_stake', pd.Series(dtype=float))
     settled = events.loc[events.kind.eq('settle'), 'ticket_id'] if len(events) else []
     turnover = math.fsum(actual.reindex(settled))
     pnl = result.summary['realized_profit']
-    wealth = np.r_[initial, events.get('wealth', [])]
-    peaks = np.maximum.accumulate(wealth)
     result.summary.update(eligible=len(actual), funded=int(actual.gt(0).sum()),
                           requested_turnover=math.fsum(audit.get('desired_stake', [])),
                           funded_turnover=math.fsum(actual), settled_turnover=turnover,
                           roi=pnl/turnover if turnover else None,
-                          max_drawdown_units=float((peaks-wealth).max()),
                           max_open_exposure=max(events.get('reserve', []), default=0.))
     return result

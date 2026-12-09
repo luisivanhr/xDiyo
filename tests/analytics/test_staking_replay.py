@@ -124,6 +124,38 @@ def test_equity_caps_and_pending_cash():
     assert r.summary["roi"] is None
 
 
+@pytest.mark.parametrize("stepback", [True, False])
+@pytest.mark.parametrize("last_odds,stake", [(1.94, 2), (np.nextafter(1.94, 0), 1)])
+def test_native_ladder_decimal_settlements(stepback, last_odds, stake):
+    odds = [4.02, 4.02, 4.02, last_odds]
+    rows = [(str(i), 0, i + 1, price, price) for i, price in enumerate(odds)]
+    rows.append(("next", 4, None, 2, np.nan))
+    result = run(rows, DiscreteLadder(stepback=stepback))
+    assert result.allocations.at["next", "desired_stake"] == stake
+    if last_odds == 1.94:
+        assert result.summary["realized_profit"] == 10
+
+
+@pytest.mark.parametrize("win,loss", [("a", "b"), ("b", "a")])
+def test_drawdown_uses_timestamp_closes(win, loss):
+    rows = [(win, 0, 1, 2, 2), (loss, 0, 1, 2, 0), ("later", 2, 3, 2, 0)]
+    for n, units in [(2, 0), (3, 50)]:
+        result = run(rows[:n], FixedStake(50, "u"))
+        assert result.summary["max_drawdown"] == units / 100
+        assert result.summary["max_drawdown_units"] == units
+        assert result.ledger.groupby("time").wealth.last().min() == 100 - units
+
+
+def test_ladder_uses_decimal_stake_multiplier_and_fee_at_fractional_threshold():
+    offers, settlements = stream([("win", 0, 1, 3.2, 3.2), ("next", 2, None, 2, np.nan)])
+    settlements["fee"] = [0.01, 0]
+    # 0.1 * (3.2 - 1) - 0.01 = 0.21 exactly.
+    policy = DiscreteLadder(base_stake=0.1, first_threshold=0.21)
+    result = replay_bankroll(offers, settlements, policy, initial_capital=10, currency="u")
+    assert result.summary["realized_profit"] == 0.21
+    assert result.allocations.at["next", "desired_stake"] == 0.2
+
+
 def test_shadows_match_prefix_and_preserve_active_stakes():
     rows = [
         ("win", 0, 1, 2, 2),
@@ -147,6 +179,9 @@ def test_shadows_match_prefix_and_preserve_active_stakes():
         assert score.reserve == pytest.approx(prefix.summary["outstanding_reserve"])
         assert score.score == pytest.approx(prefix.summary["log_growth"])
     assert r.allocations.loc["late", "b"] == 0.1 and r.allocations.loc["next", "b"] == 0.4
+    assert pd.isna(r.allocations.loc["late", "review_id"])
+    assert scores.review_id.unique().tolist() == [r.allocations.loc["next", "review_id"]]
+    assert early.review_id.iloc[0] != scores.review_id.iloc[0]
     changed = run([*rows, ("future", 10, 11, 2, 2)], UnitImpact(0.1), review=review)
     pd.testing.assert_frame_equal(r.reviews, changed.reviews)
     limits = replace(review, max_exposure_fraction=0.0)
@@ -172,6 +207,17 @@ def test_last_window_restarts_shadows_only_and_review_timezone():
         (0.1,), first_review="2024-01-31 12:00", interval_months=1, timezone="America/New_York"
     )
     assert pd.Timestamp("2024-03-31 16:00Z") in monthly.schedule(day(0), day(130))
+
+
+def test_skipped_last_window_review_keeps_previous_scale_link():
+    cfg = ScaleReview((0.1, 0.2), boundaries=(day(2), day(3)), window="last_window")
+    rows = [("win", 0, 1, 2, 2), ("pending", 2, None, 2, np.nan), ("next", 3, None, 2, np.nan)]
+    replay = run(rows, UnitImpact(0.1), review=cfg)
+    reviews = replay.reviews.groupby("review_at").first()
+    assert reviews.at[day(2), "reason"] == "switched"
+    assert reviews.at[day(3), "reason"] == "insufficient settled sample"
+    assert reviews.review_id.is_unique
+    assert replay.allocations.loc[["pending", "next"], "review_id"].eq(reviews.at[day(2), "review_id"]).all()
 
 
 def test_unfunded_offer_can_pay_a_shadow_while_previous_bets_reserve_cash():
@@ -214,6 +260,39 @@ def test_empty_selection_and_missing_outcomes():
     frame.loc[0, "probability_issued_at"] = "2033-01-01T00:00:00Z"
     with pytest.raises(ValueError, match="after decision_at"):
         select_tickets(frame, SideSelection())
+
+
+def test_odds_matched_incumbent_and_saved_review_links(tmp_path):
+    from xdiyo_analytics.evaluation import InitialScale, StakingReplay, StakingVariant
+    from xdiyo_analytics.evaluation.staking_recipe import read_table
+
+    initializer = InitialScale("selected_odds", forecasts_path="example:earlier.csv")
+    review = ScaleReview((0.01, 0.02), boundaries=("2023-08-02", "2024-07-01"))
+    variant = StakingVariant(UnitImpact(0.008), initial_scale=initializer, review=review)
+    config = StakingReplay("", "", {"adaptive": variant})
+    forecasts, outcomes = map(read_table, ("example:forecasts.csv", "example:outcomes.csv"))
+    tables = config.run_tables("adaptive", forecasts, outcomes).studies[0].result.tables
+    initial = tables["initial_calibration"].iloc[0]
+    assert initial.new_b not in review.candidates
+    reviews = tables["scale_reviews"]
+    for _, candidates in reviews.groupby("review_at"):
+        assert set(candidates.candidate) == {*review.candidates, initial.new_b}
+        assert candidates.review_id.nunique() == 1
+    assert reviews.groupby("review_at").review_id.first().is_unique
+    destination = tmp_path / "stakes.csv"
+    tables["ticket_stakes"].to_csv(destination)
+    exported = pd.read_csv(destination, index_col="ticket_id")
+    choices = {initial.review_id: initial.new_b, **dict(zip(reviews.review_id, reviews.new_b))}
+    for row in exported.itertuples():
+        eligible = reviews.loc[reviews.review_at <= pd.Timestamp(row.decision_at)]
+        expected_id = initial.review_id if eligible.empty else eligible.iloc[-1].review_id
+        assert row.review_id == expected_id
+        assert row.b == pytest.approx(choices[expected_id])
+        assert row.review_id == tables["allocation_audit"].at[row.Index, "review_id"]
+    reordered = config.run_tables("adaptive", forecasts.iloc[::-1], outcomes.iloc[::-1]).studies[0].result
+    pd.testing.assert_series_equal(
+        tables["ticket_stakes"].review_id.sort_index(), reordered.tables["ticket_stakes"].review_id.sort_index()
+    )
 
 
 def test_forecast_stream_and_refunds():

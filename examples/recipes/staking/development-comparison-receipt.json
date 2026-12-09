@@ -8,13 +8,14 @@
   "calibration_once": "No earlier selected archive with observed historical quote times in this report.",
   "summary": {
     "flat": {
-      "ending_wealth": 345.47999999999985,
-      "available_cash": 345.47999999999985,
+      "ending_wealth": 345.48,
+      "available_cash": 345.48,
       "outstanding_reserve": 0.0,
-      "return_fraction": 0.381919999999999,
-      "realized_profit": 95.47999999999983,
+      "return_fraction": 0.38192,
+      "realized_profit": 95.48,
       "log_growth": 0.323473836549838,
       "max_drawdown": 0.073961723015829,
+      "max_drawdown_units": 26.819999999999993,
       "unfunded": 0,
       "observed_insolvency_events": 0,
       "currency": "u",
@@ -26,18 +27,18 @@
       "requested_turnover": 2279.0,
       "funded_turnover": 2279.0,
       "settled_turnover": 2279.0,
-      "roi": 0.04189556823168,
-      "max_drawdown_units": 26.82000000000005,
+      "roi": 0.041895568231681,
       "max_open_exposure": 23.0
     },
     "initial": {
-      "ending_wealth": 359.4558000000012,
-      "available_cash": 359.4558000000012,
+      "ending_wealth": 359.4558,
+      "available_cash": 359.4558,
       "outstanding_reserve": 0.0,
-      "return_fraction": 0.437823200000005,
-      "realized_profit": 109.45580000000119,
-      "log_growth": 0.363130303200429,
-      "max_drawdown": 0.077746807448231,
+      "return_fraction": 0.4378232,
+      "realized_profit": 109.4558,
+      "log_growth": 0.363130303200425,
+      "max_drawdown": 0.077746807448232,
+      "max_drawdown_units": 29.100700000000018,
       "unfunded": 0,
       "observed_insolvency_events": 0,
       "currency": "u",
@@ -50,17 +51,17 @@
       "funded_turnover": 2638.73,
       "settled_turnover": 2638.73,
       "roi": 0.041480484930251,
-      "max_drawdown_units": 29.100699999999733,
       "max_open_exposure": 27.080000000000002
     },
     "compounded": {
-      "ending_wealth": 380.4541999999999,
-      "available_cash": 380.4541999999999,
+      "ending_wealth": 380.4542,
+      "available_cash": 380.4542,
       "outstanding_reserve": 0.0,
       "return_fraction": 0.5218168,
-      "realized_profit": 130.45419999999993,
-      "log_growth": 0.419904884257767,
+      "realized_profit": 130.45420000000001,
+      "log_growth": 0.419904884257768,
       "max_drawdown": 0.112232834946965,
+      "max_drawdown_units": 45.46559999999994,
       "unfunded": 0,
       "observed_insolvency_events": 0,
       "currency": "u",
@@ -69,21 +70,21 @@
       "temporal_limitation": "Settlement table lacks complete leg-availability evidence.",
       "eligible": 2279,
       "funded": 2279,
-      "requested_turnover": 3495.693234094066,
+      "requested_turnover": 3495.6932340940666,
       "funded_turnover": 3484.39,
       "settled_turnover": 3484.39,
       "roi": 0.037439609228588,
-      "max_drawdown_units": 45.46560000000005,
       "max_open_exposure": 41.11
     },
     "annual": {
-      "ending_wealth": 488.7265000000002,
-      "available_cash": 488.7265000000002,
+      "ending_wealth": 488.7265,
+      "available_cash": 488.7265,
       "outstanding_reserve": 0.0,
-      "return_fraction": 0.954906000000001,
-      "realized_profit": 238.7265000000002,
+      "return_fraction": 0.954906,
+      "realized_profit": 238.7265,
       "log_growth": 0.670342110439928,
       "max_drawdown": 0.216100802843396,
+      "max_drawdown_units": 120.50710000000004,
       "unfunded": 0,
       "observed_insolvency_events": 0,
       "currency": "u",
@@ -92,21 +93,21 @@
       "temporal_limitation": "Settlement table lacks complete leg-availability evidence.",
       "eligible": 2279,
       "funded": 2279,
-      "requested_turnover": 7405.51938619633,
+      "requested_turnover": 7405.519386196329,
       "funded_turnover": 7394.39,
       "settled_turnover": 7394.39,
       "roi": 0.032284813216506,
-      "max_drawdown_units": 120.50709999999992,
       "max_open_exposure": 106.3
     },
     "monthly": {
-      "ending_wealth": 488.7265000000002,
-      "available_cash": 488.7265000000002,
+      "ending_wealth": 488.7265,
+      "available_cash": 488.7265,
       "outstanding_reserve": 0.0,
-      "return_fraction": 0.954906000000001,
-      "realized_profit": 238.7265000000002,
+      "return_fraction": 0.954906,
+      "realized_profit": 238.7265,
       "log_growth": 0.670342110439928,
       "max_drawdown": 0.216100802843396,
+      "max_drawdown_units": 120.50710000000004,
       "unfunded": 0,
       "observed_insolvency_events": 0,
       "currency": "u",
@@ -115,11 +116,10 @@
       "temporal_limitation": "Settlement table lacks complete leg-availability evidence.",
       "eligible": 2279,
       "funded": 2279,
-      "requested_turnover": 7405.51938619633,
+      "requested_turnover": 7405.519386196329,
       "funded_turnover": 7394.39,
       "settled_turnover": 7394.39,
       "roi": 0.032284813216506,
-      "max_drawdown_units": 120.50709999999992,
       "max_open_exposure": 106.3
     }
   },
@@ -147,7 +147,8 @@
         "exposure_fraction": 0.038137355411155,
         "cash": 268.8347,
         "reserve": 0.0,
-        "funded_settled": 505
+        "funded_settled": 505,
+        "review_id": "1d87428d187f6468a66c0fd6e06a2953f5af41938093089ccc8315955e536bb4"
       },
       {
         "review_at": "2023-07-01T00:00:00.000Z",
@@ -169,9 +170,10 @@
         "status": "feasible",
         "drawdown": 0.053535819446783,
         "exposure_fraction": 0.076620035077346,
-        "cash": 288.66249999999997,
+        "cash": 288.6625,
         "reserve": 0.0,
-        "funded_settled": 505
+        "funded_settled": 505,
+        "review_id": "1d87428d187f6468a66c0fd6e06a2953f5af41938093089ccc8315955e536bb4"
       },
       {
         "review_at": "2023-07-01T00:00:00.000Z",
@@ -189,13 +191,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.280121966733193,
+        "score": 0.280121966733192,
         "status": "feasible",
         "drawdown": 0.105555432335621,
         "exposure_fraction": 0.152948525116802,
-        "cash": 330.82280000000014,
+        "cash": 330.82280000000003,
         "reserve": 0.0,
-        "funded_settled": 505
+        "funded_settled": 505,
+        "review_id": "1d87428d187f6468a66c0fd6e06a2953f5af41938093089ccc8315955e536bb4"
       },
       {
         "review_at": "2024-07-01T00:00:00.000Z",
@@ -217,9 +220,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 290.33779999999996,
+        "cash": 290.3378,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "6e42c275974f3e14bfa4ac33eec2444b5b21ce8273e8f029499d74379a98f8be"
       },
       {
         "review_at": "2024-07-01T00:00:00.000Z",
@@ -241,9 +245,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 335.8628999999999,
+        "cash": 335.86289999999997,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "6e42c275974f3e14bfa4ac33eec2444b5b21ce8273e8f029499d74379a98f8be"
       },
       {
         "review_at": "2024-07-01T00:00:00.000Z",
@@ -261,13 +266,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.5770413625873,
+        "score": 0.577041362587301,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 445.1905,
+        "cash": 445.19050000000004,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "6e42c275974f3e14bfa4ac33eec2444b5b21ce8273e8f029499d74379a98f8be"
       },
       {
         "review_at": "2025-07-01T00:00:00.000Z",
@@ -289,9 +295,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 305.74159999999995,
+        "cash": 305.7416,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "89f2180217841a524e729a2f05116fcdebf266b476ea9776d719799187e77d23"
       },
       {
         "review_at": "2025-07-01T00:00:00.000Z",
@@ -313,9 +320,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 371.60389999999995,
+        "cash": 371.6039,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "89f2180217841a524e729a2f05116fcdebf266b476ea9776d719799187e77d23"
       },
       {
         "review_at": "2025-07-01T00:00:00.000Z",
@@ -337,9 +345,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 538.8194000000002,
+        "cash": 538.8194000000001,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "89f2180217841a524e729a2f05116fcdebf266b476ea9776d719799187e77d23"
       }
     ],
     "monthly": [
@@ -365,7 +374,8 @@
         "exposure_fraction": 0.038137355411155,
         "cash": 268.8347,
         "reserve": 0.0,
-        "funded_settled": 505
+        "funded_settled": 505,
+        "review_id": "a63197e2491d8499d75937e07ab84f3302a423e36d3123469429cd0cf1ca5670"
       },
       {
         "review_at": "2023-07-01T00:00:00.000Z",
@@ -387,9 +397,10 @@
         "status": "feasible",
         "drawdown": 0.053535819446783,
         "exposure_fraction": 0.076620035077346,
-        "cash": 288.66249999999997,
+        "cash": 288.6625,
         "reserve": 0.0,
-        "funded_settled": 505
+        "funded_settled": 505,
+        "review_id": "a63197e2491d8499d75937e07ab84f3302a423e36d3123469429cd0cf1ca5670"
       },
       {
         "review_at": "2023-07-01T00:00:00.000Z",
@@ -407,13 +418,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.280121966733193,
+        "score": 0.280121966733192,
         "status": "feasible",
         "drawdown": 0.105555432335621,
         "exposure_fraction": 0.152948525116802,
-        "cash": 330.82280000000014,
+        "cash": 330.82280000000003,
         "reserve": 0.0,
-        "funded_settled": 505
+        "funded_settled": 505,
+        "review_id": "a63197e2491d8499d75937e07ab84f3302a423e36d3123469429cd0cf1ca5670"
       },
       {
         "review_at": "2023-08-01T00:00:00.000Z",
@@ -437,7 +449,8 @@
         "exposure_fraction": 0.038137355411155,
         "cash": 270.3726,
         "reserve": 0.0,
-        "funded_settled": 508
+        "funded_settled": 508,
+        "review_id": "2b6ca727cb5b582d46a3a5c401a52c1f5958258dd08999b6bc60df1d73201745"
       },
       {
         "review_at": "2023-08-01T00:00:00.000Z",
@@ -455,13 +468,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.155232951103221,
+        "score": 0.155232951103222,
         "status": "feasible",
         "drawdown": 0.053535819446783,
         "exposure_fraction": 0.076620035077346,
-        "cash": 291.98249999999996,
+        "cash": 291.9825,
         "reserve": 0.0,
-        "funded_settled": 508
+        "funded_settled": 508,
+        "review_id": "2b6ca727cb5b582d46a3a5c401a52c1f5958258dd08999b6bc60df1d73201745"
       },
       {
         "review_at": "2023-08-01T00:00:00.000Z",
@@ -479,13 +493,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.302954158208291,
+        "score": 0.30295415820829,
         "status": "feasible",
         "drawdown": 0.105555432335621,
         "exposure_fraction": 0.152948525116802,
-        "cash": 338.4631000000001,
+        "cash": 338.4631,
         "reserve": 0.0,
-        "funded_settled": 508
+        "funded_settled": 508,
+        "review_id": "2b6ca727cb5b582d46a3a5c401a52c1f5958258dd08999b6bc60df1d73201745"
       },
       {
         "review_at": "2023-09-01T00:00:00.000Z",
@@ -507,9 +522,10 @@
         "status": "feasible",
         "drawdown": 0.026915116134207,
         "exposure_fraction": 0.038137355411155,
-        "cash": 271.55269999999996,
+        "cash": 271.5527,
         "reserve": 0.0,
-        "funded_settled": 557
+        "funded_settled": 557,
+        "review_id": "0b080b34ea65568546a4693fd15e564d1b979657ab229d4b81acf5c57cc18280"
       },
       {
         "review_at": "2023-09-01T00:00:00.000Z",
@@ -533,7 +549,8 @@
         "exposure_fraction": 0.076620035077346,
         "cash": 294.4459,
         "reserve": 0.0,
-        "funded_settled": 557
+        "funded_settled": 557,
+        "review_id": "0b080b34ea65568546a4693fd15e564d1b979657ab229d4b81acf5c57cc18280"
       },
       {
         "review_at": "2023-09-01T00:00:00.000Z",
@@ -555,9 +572,10 @@
         "status": "feasible",
         "drawdown": 0.105555432335621,
         "exposure_fraction": 0.152948525116802,
-        "cash": 343.98500000000007,
+        "cash": 343.985,
         "reserve": 0.0,
-        "funded_settled": 557
+        "funded_settled": 557,
+        "review_id": "0b080b34ea65568546a4693fd15e564d1b979657ab229d4b81acf5c57cc18280"
       },
       {
         "review_at": "2023-10-01T00:00:00.000Z",
@@ -579,9 +597,10 @@
         "status": "feasible",
         "drawdown": 0.026915116134207,
         "exposure_fraction": 0.050076539751816,
-        "cash": 268.4697,
+        "cash": 268.46970000000005,
         "reserve": 3.9,
-        "funded_settled": 634
+        "funded_settled": 634,
+        "review_id": "e01c48d87dd9f6c62e9278c12f3664ee7a00a063d1c134e018b7ad32b369267c"
       },
       {
         "review_at": "2023-10-01T00:00:00.000Z",
@@ -599,13 +618,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.169272453032785,
+        "score": 0.169272453032786,
         "status": "feasible",
         "drawdown": 0.053535819446783,
         "exposure_fraction": 0.100488129324928,
-        "cash": 287.66069999999996,
+        "cash": 287.6607,
         "reserve": 8.45,
-        "funded_settled": 634
+        "funded_settled": 634,
+        "review_id": "e01c48d87dd9f6c62e9278c12f3664ee7a00a063d1c134e018b7ad32b369267c"
       },
       {
         "review_at": "2023-10-01T00:00:00.000Z",
@@ -627,9 +647,10 @@
         "status": "feasible",
         "drawdown": 0.105555432335621,
         "exposure_fraction": 0.201213396649591,
-        "cash": 328.20760000000007,
+        "cash": 328.20759999999996,
         "reserve": 19.54,
-        "funded_settled": 634
+        "funded_settled": 634,
+        "review_id": "e01c48d87dd9f6c62e9278c12f3664ee7a00a063d1c134e018b7ad32b369267c"
       },
       {
         "review_at": "2023-11-01T00:00:00.000Z",
@@ -651,9 +672,10 @@
         "status": "feasible",
         "drawdown": 0.026915116134207,
         "exposure_fraction": 0.053831062495161,
-        "cash": 273.81299999999993,
+        "cash": 273.813,
         "reserve": 0.69,
-        "funded_settled": 691
+        "funded_settled": 691,
+        "review_id": "3375d7f6a5cf842932b8d6c9acd2344b0e2ae103e2555d3c82628732aabd73ab"
       },
       {
         "review_at": "2023-11-01T00:00:00.000Z",
@@ -675,9 +697,10 @@
         "status": "feasible",
         "drawdown": 0.053535819446783,
         "exposure_fraction": 0.107852122311256,
-        "cash": 299.2149999999999,
+        "cash": 299.215,
         "reserve": 1.49,
-        "funded_settled": 691
+        "funded_settled": 691,
+        "review_id": "3375d7f6a5cf842932b8d6c9acd2344b0e2ae103e2555d3c82628732aabd73ab"
       },
       {
         "review_at": "2023-11-01T00:00:00.000Z",
@@ -699,9 +722,10 @@
         "status": "feasible",
         "drawdown": 0.105555432335621,
         "exposure_fraction": 0.215205430144914,
-        "cash": 355.2526000000001,
+        "cash": 355.2526,
         "reserve": 3.43,
-        "funded_settled": 691
+        "funded_settled": 691,
+        "review_id": "3375d7f6a5cf842932b8d6c9acd2344b0e2ae103e2555d3c82628732aabd73ab"
       },
       {
         "review_at": "2023-12-01T00:00:00.000Z",
@@ -723,9 +747,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 265.3726,
+        "cash": 265.37260000000003,
         "reserve": 1.21,
-        "funded_settled": 740
+        "funded_settled": 740,
+        "review_id": "f8b511d7db71d36dfe82deaafd0b08015e10013596b40abd254e6a8188bb03f9"
       },
       {
         "review_at": "2023-12-01T00:00:00.000Z",
@@ -749,7 +774,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 280.75939999999997,
         "reserve": 2.61,
-        "funded_settled": 740
+        "funded_settled": 740,
+        "review_id": "f8b511d7db71d36dfe82deaafd0b08015e10013596b40abd254e6a8188bb03f9"
       },
       {
         "review_at": "2023-12-01T00:00:00.000Z",
@@ -771,9 +797,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 312.0780000000001,
+        "cash": 312.078,
         "reserve": 5.970000000000001,
-        "funded_settled": 740
+        "funded_settled": 740,
+        "review_id": "f8b511d7db71d36dfe82deaafd0b08015e10013596b40abd254e6a8188bb03f9"
       },
       {
         "review_at": "2024-01-01T00:00:00.000Z",
@@ -795,9 +822,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 268.27129999999994,
+        "cash": 268.2713,
         "reserve": 0.61,
-        "funded_settled": 804
+        "funded_settled": 804,
+        "review_id": "97d60a99112b9dcd4df4198e2d77c97aeb9e430e39daaf66cd6e9b9060f9bc32"
       },
       {
         "review_at": "2024-01-01T00:00:00.000Z",
@@ -819,9 +847,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 287.03439999999995,
+        "cash": 287.0344,
         "reserve": 1.31,
-        "funded_settled": 804
+        "funded_settled": 804,
+        "review_id": "97d60a99112b9dcd4df4198e2d77c97aeb9e430e39daaf66cd6e9b9060f9bc32"
       },
       {
         "review_at": "2024-01-01T00:00:00.000Z",
@@ -843,9 +872,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 326.1197000000001,
+        "cash": 326.11969999999997,
         "reserve": 3.0,
-        "funded_settled": 804
+        "funded_settled": 804,
+        "review_id": "97d60a99112b9dcd4df4198e2d77c97aeb9e430e39daaf66cd6e9b9060f9bc32"
       },
       {
         "review_at": "2024-02-01T00:00:00.000Z",
@@ -867,9 +897,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 272.34139999999996,
+        "cash": 272.3414,
         "reserve": 1.81,
-        "funded_settled": 852
+        "funded_settled": 852,
+        "review_id": "3c125c4aea83e5b6180d94590dcb378bda9b00da364ba03deb554d8601c38920"
       },
       {
         "review_at": "2024-02-01T00:00:00.000Z",
@@ -891,9 +922,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 295.7403999999999,
+        "cash": 295.74039999999997,
         "reserve": 3.98,
-        "funded_settled": 852
+        "funded_settled": 852,
+        "review_id": "3c125c4aea83e5b6180d94590dcb378bda9b00da364ba03deb554d8601c38920"
       },
       {
         "review_at": "2024-02-01T00:00:00.000Z",
@@ -915,9 +947,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 345.87430000000006,
+        "cash": 345.8743,
         "reserve": 9.44,
-        "funded_settled": 852
+        "funded_settled": 852,
+        "review_id": "3c125c4aea83e5b6180d94590dcb378bda9b00da364ba03deb554d8601c38920"
       },
       {
         "review_at": "2024-03-01T00:00:00.000Z",
@@ -935,13 +968,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.107571070579966,
+        "score": 0.107571070579967,
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 278.3924999999999,
+        "cash": 278.3925,
         "reserve": 0.0,
-        "funded_settled": 915
+        "funded_settled": 915,
+        "review_id": "0b2663cf55f1a84855fa917ef629708e902a2d72b20a01515e6715b3973cfe0f"
       },
       {
         "review_at": "2024-03-01T00:00:00.000Z",
@@ -965,7 +999,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 309.0268,
         "reserve": 0.0,
-        "funded_settled": 915
+        "funded_settled": 915,
+        "review_id": "0b2663cf55f1a84855fa917ef629708e902a2d72b20a01515e6715b3973cfe0f"
       },
       {
         "review_at": "2024-03-01T00:00:00.000Z",
@@ -989,7 +1024,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 377.587,
         "reserve": 0.0,
-        "funded_settled": 915
+        "funded_settled": 915,
+        "review_id": "0b2663cf55f1a84855fa917ef629708e902a2d72b20a01515e6715b3973cfe0f"
       },
       {
         "review_at": "2024-04-01T00:00:00.000Z",
@@ -1011,9 +1047,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 284.1685999999999,
+        "cash": 284.16859999999997,
         "reserve": 0.79,
-        "funded_settled": 968
+        "funded_settled": 968,
+        "review_id": "0f72ee1c579ea22048e9b1ef288c3b2f9f111d1a65af4971fee07dbaf316380a"
       },
       {
         "review_at": "2024-04-01T00:00:00.000Z",
@@ -1035,9 +1072,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 321.9658,
+        "cash": 321.96580000000006,
         "reserve": 1.78,
-        "funded_settled": 968
+        "funded_settled": 968,
+        "review_id": "0f72ee1c579ea22048e9b1ef288c3b2f9f111d1a65af4971fee07dbaf316380a"
       },
       {
         "review_at": "2024-04-01T00:00:00.000Z",
@@ -1055,13 +1093,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.504931487422019,
+        "score": 0.504931487422018,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 409.73800000000006,
+        "cash": 409.73799999999994,
         "reserve": 4.48,
-        "funded_settled": 968
+        "funded_settled": 968,
+        "review_id": "0f72ee1c579ea22048e9b1ef288c3b2f9f111d1a65af4971fee07dbaf316380a"
       },
       {
         "review_at": "2024-05-01T00:00:00.000Z",
@@ -1083,9 +1122,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 287.99929999999995,
+        "cash": 287.9993,
         "reserve": 0.0,
-        "funded_settled": 1040
+        "funded_settled": 1040,
+        "review_id": "803510cbe940c2b822f9318bd2115dec2f9a4823447a639105fc36280742d94a"
       },
       {
         "review_at": "2024-05-01T00:00:00.000Z",
@@ -1103,13 +1143,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.279597681649187,
+        "score": 0.279597681649188,
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 330.64939999999996,
+        "cash": 330.6494,
         "reserve": 0.0,
-        "funded_settled": 1040
+        "funded_settled": 1040,
+        "review_id": "803510cbe940c2b822f9318bd2115dec2f9a4823447a639105fc36280742d94a"
       },
       {
         "review_at": "2024-05-01T00:00:00.000Z",
@@ -1133,7 +1174,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 431.6865,
         "reserve": 0.0,
-        "funded_settled": 1040
+        "funded_settled": 1040,
+        "review_id": "803510cbe940c2b822f9318bd2115dec2f9a4823447a639105fc36280742d94a"
       },
       {
         "review_at": "2024-06-01T00:00:00.000Z",
@@ -1155,9 +1197,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 290.33779999999996,
+        "cash": 290.3378,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "4a1cc349ba4254b3599bc19cf3df527bf463ca8b23a4deedfa62d8e1deab59e7"
       },
       {
         "review_at": "2024-06-01T00:00:00.000Z",
@@ -1179,9 +1222,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 335.8628999999999,
+        "cash": 335.86289999999997,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "4a1cc349ba4254b3599bc19cf3df527bf463ca8b23a4deedfa62d8e1deab59e7"
       },
       {
         "review_at": "2024-06-01T00:00:00.000Z",
@@ -1199,13 +1243,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.5770413625873,
+        "score": 0.577041362587301,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 445.1905,
+        "cash": 445.19050000000004,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "4a1cc349ba4254b3599bc19cf3df527bf463ca8b23a4deedfa62d8e1deab59e7"
       },
       {
         "review_at": "2024-07-01T00:00:00.000Z",
@@ -1227,9 +1272,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 290.33779999999996,
+        "cash": 290.3378,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "5e465cdcee71dbfd276a22ffc4a97f95daf3585356ae5ec79c600657165a76be"
       },
       {
         "review_at": "2024-07-01T00:00:00.000Z",
@@ -1251,9 +1297,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 335.8628999999999,
+        "cash": 335.86289999999997,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "5e465cdcee71dbfd276a22ffc4a97f95daf3585356ae5ec79c600657165a76be"
       },
       {
         "review_at": "2024-07-01T00:00:00.000Z",
@@ -1271,13 +1318,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.5770413625873,
+        "score": 0.577041362587301,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 445.1905,
+        "cash": 445.19050000000004,
         "reserve": 0.0,
-        "funded_settled": 1086
+        "funded_settled": 1086,
+        "review_id": "5e465cdcee71dbfd276a22ffc4a97f95daf3585356ae5ec79c600657165a76be"
       },
       {
         "review_at": "2024-08-01T00:00:00.000Z",
@@ -1295,13 +1343,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.146075880493338,
+        "score": 0.146075880493339,
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 289.3209999999999,
+        "cash": 289.321,
         "reserve": 0.0,
-        "funded_settled": 1089
+        "funded_settled": 1089,
+        "review_id": "71d17d99c4dfeeba9a332ff289dc88f9664ea45257cecb807ff2ab1520cd1410"
       },
       {
         "review_at": "2024-08-01T00:00:00.000Z",
@@ -1323,9 +1372,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 333.5112999999999,
+        "cash": 333.5113,
         "reserve": 0.0,
-        "funded_settled": 1089
+        "funded_settled": 1089,
+        "review_id": "71d17d99c4dfeeba9a332ff289dc88f9664ea45257cecb807ff2ab1520cd1410"
       },
       {
         "review_at": "2024-08-01T00:00:00.000Z",
@@ -1349,7 +1399,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 438.9257,
         "reserve": 0.0,
-        "funded_settled": 1089
+        "funded_settled": 1089,
+        "review_id": "71d17d99c4dfeeba9a332ff289dc88f9664ea45257cecb807ff2ab1520cd1410"
       },
       {
         "review_at": "2024-09-01T00:00:00.000Z",
@@ -1371,9 +1422,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 285.23089999999996,
+        "cash": 285.2309,
         "reserve": 1.46,
-        "funded_settled": 1144
+        "funded_settled": 1144,
+        "review_id": "c97fcfca088ca855dbfa73fcb62d7d1ccc2110d81f2a6b9ad232311af0c39b40"
       },
       {
         "review_at": "2024-09-01T00:00:00.000Z",
@@ -1395,9 +1447,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 323.9939999999999,
+        "cash": 323.99399999999997,
         "reserve": 3.36,
-        "funded_settled": 1144
+        "funded_settled": 1144,
+        "review_id": "c97fcfca088ca855dbfa73fcb62d7d1ccc2110d81f2a6b9ad232311af0c39b40"
       },
       {
         "review_at": "2024-09-01T00:00:00.000Z",
@@ -1421,7 +1474,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 413.6287,
         "reserve": 8.780000000000001,
-        "funded_settled": 1144
+        "funded_settled": 1144,
+        "review_id": "c97fcfca088ca855dbfa73fcb62d7d1ccc2110d81f2a6b9ad232311af0c39b40"
       },
       {
         "review_at": "2024-10-01T00:00:00.000Z",
@@ -1443,9 +1497,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 287.11129999999997,
+        "cash": 287.1113,
         "reserve": 0.0,
-        "funded_settled": 1194
+        "funded_settled": 1194,
+        "review_id": "f5b319bdbf1d55dcc59c04a6974b3b8924299f52f6ea9a75ee10d903507cc0fa"
       },
       {
         "review_at": "2024-10-01T00:00:00.000Z",
@@ -1463,13 +1518,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.27252630177446,
+        "score": 0.272526301774461,
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 328.31949999999995,
+        "cash": 328.3195,
         "reserve": 0.0,
-        "funded_settled": 1194
+        "funded_settled": 1194,
+        "review_id": "f5b319bdbf1d55dcc59c04a6974b3b8924299f52f6ea9a75ee10d903507cc0fa"
       },
       {
         "review_at": "2024-10-01T00:00:00.000Z",
@@ -1493,7 +1549,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 424.8256,
         "reserve": 0.0,
-        "funded_settled": 1194
+        "funded_settled": 1194,
+        "review_id": "f5b319bdbf1d55dcc59c04a6974b3b8924299f52f6ea9a75ee10d903507cc0fa"
       },
       {
         "review_at": "2024-11-01T00:00:00.000Z",
@@ -1511,13 +1568,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.158833867991268,
+        "score": 0.158833867991269,
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 293.03579999999994,
+        "cash": 293.0358,
         "reserve": 0.0,
-        "funded_settled": 1258
+        "funded_settled": 1258,
+        "review_id": "c6ff99d59845c640f8f988d6819123f7bc778f61a588898cf330f8b60cb853b0"
       },
       {
         "review_at": "2024-11-01T00:00:00.000Z",
@@ -1535,13 +1593,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.312878363053132,
+        "score": 0.312878363053133,
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 341.83879999999994,
+        "cash": 341.8388,
         "reserve": 0.0,
-        "funded_settled": 1258
+        "funded_settled": 1258,
+        "review_id": "c6ff99d59845c640f8f988d6819123f7bc778f61a588898cf330f8b60cb853b0"
       },
       {
         "review_at": "2024-11-01T00:00:00.000Z",
@@ -1563,9 +1622,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 459.2438,
+        "cash": 459.24379999999996,
         "reserve": 0.0,
-        "funded_settled": 1258
+        "funded_settled": 1258,
+        "review_id": "c6ff99d59845c640f8f988d6819123f7bc778f61a588898cf330f8b60cb853b0"
       },
       {
         "review_at": "2024-12-01T00:00:00.000Z",
@@ -1587,9 +1647,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 286.9448999999999,
+        "cash": 286.9449,
         "reserve": 3.43,
-        "funded_settled": 1321
+        "funded_settled": 1321,
+        "review_id": "b15636f14d46b354b9f1d91dcb9479f569b1fb31ab797a6b4f4dd5b30c3deb06"
       },
       {
         "review_at": "2024-12-01T00:00:00.000Z",
@@ -1613,7 +1674,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 327.54269999999997,
         "reserve": 8.0,
-        "funded_settled": 1321
+        "funded_settled": 1321,
+        "review_id": "b15636f14d46b354b9f1d91dcb9479f569b1fb31ab797a6b4f4dd5b30c3deb06"
       },
       {
         "review_at": "2024-12-01T00:00:00.000Z",
@@ -1635,9 +1697,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 421.07220000000007,
+        "cash": 421.0722,
         "reserve": 21.240000000000002,
-        "funded_settled": 1321
+        "funded_settled": 1321,
+        "review_id": "b15636f14d46b354b9f1d91dcb9479f569b1fb31ab797a6b4f4dd5b30c3deb06"
       },
       {
         "review_at": "2025-01-01T00:00:00.000Z",
@@ -1655,13 +1718,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.158828407892645,
+        "score": 0.158828407892646,
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 293.03419999999994,
+        "cash": 293.0342,
         "reserve": 0.0,
-        "funded_settled": 1395
+        "funded_settled": 1395,
+        "review_id": "e5d855399a4f9a6926d11867c72537ba5c576325568d194f251f6c13ef56e7b0"
       },
       {
         "review_at": "2025-01-01T00:00:00.000Z",
@@ -1679,13 +1743,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.312218477720472,
+        "score": 0.312218477720473,
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 341.6132999999999,
+        "cash": 341.6133,
         "reserve": 0.0,
-        "funded_settled": 1395
+        "funded_settled": 1395,
+        "review_id": "e5d855399a4f9a6926d11867c72537ba5c576325568d194f251f6c13ef56e7b0"
       },
       {
         "review_at": "2025-01-01T00:00:00.000Z",
@@ -1707,9 +1772,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 458.13440000000014,
+        "cash": 458.1344,
         "reserve": 0.0,
-        "funded_settled": 1395
+        "funded_settled": 1395,
+        "review_id": "e5d855399a4f9a6926d11867c72537ba5c576325568d194f251f6c13ef56e7b0"
       },
       {
         "review_at": "2025-02-01T00:00:00.000Z",
@@ -1731,9 +1797,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 276.30619999999993,
+        "cash": 276.3062,
         "reserve": 11.49,
-        "funded_settled": 1462
+        "funded_settled": 1462,
+        "review_id": "8177f2df042c3e3985022ea0c1ebc63c7ba045d5eb95dc3b6ac869c45608cbb9"
       },
       {
         "review_at": "2025-02-01T00:00:00.000Z",
@@ -1757,7 +1824,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 302.952,
         "reserve": 26.400000000000002,
-        "funded_settled": 1462
+        "funded_settled": 1462,
+        "review_id": "8177f2df042c3e3985022ea0c1ebc63c7ba045d5eb95dc3b6ac869c45608cbb9"
       },
       {
         "review_at": "2025-02-01T00:00:00.000Z",
@@ -1781,7 +1849,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 357.27750000000003,
         "reserve": 67.99,
-        "funded_settled": 1462
+        "funded_settled": 1462,
+        "review_id": "8177f2df042c3e3985022ea0c1ebc63c7ba045d5eb95dc3b6ac869c45608cbb9"
       },
       {
         "review_at": "2025-03-01T00:00:00.000Z",
@@ -1803,9 +1872,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 290.7478,
+        "cash": 290.74780000000004,
         "reserve": 8.46,
-        "funded_settled": 1548
+        "funded_settled": 1548,
+        "review_id": "8518dc5c45f2e1cdce5956eb63b3cb39a85f03db788291ed8d9d5f43c5c57e47"
       },
       {
         "review_at": "2025-03-01T00:00:00.000Z",
@@ -1829,7 +1899,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 335.8586,
         "reserve": 20.09,
-        "funded_settled": 1548
+        "funded_settled": 1548,
+        "review_id": "8518dc5c45f2e1cdce5956eb63b3cb39a85f03db788291ed8d9d5f43c5c57e47"
       },
       {
         "review_at": "2025-03-01T00:00:00.000Z",
@@ -1853,7 +1924,8 @@
         "exposure_fraction": 0.215205430144914,
         "cash": 440.4479,
         "reserve": 55.45,
-        "funded_settled": 1548
+        "funded_settled": 1548,
+        "review_id": "8518dc5c45f2e1cdce5956eb63b3cb39a85f03db788291ed8d9d5f43c5c57e47"
       },
       {
         "review_at": "2025-04-01T00:00:00.000Z",
@@ -1871,13 +1943,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.192603515820737,
+        "score": 0.192603515820738,
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 303.10049999999995,
+        "cash": 303.1005,
         "reserve": 0.0,
-        "funded_settled": 1605
+        "funded_settled": 1605,
+        "review_id": "b7f4c21d8f6405d0fe07c726efe01b05387cee8eae63ec98a63ae1f659274267"
       },
       {
         "review_at": "2025-04-01T00:00:00.000Z",
@@ -1899,9 +1972,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 365.29879999999997,
+        "cash": 365.2988,
         "reserve": 0.0,
-        "funded_settled": 1605
+        "funded_settled": 1605,
+        "review_id": "b7f4c21d8f6405d0fe07c726efe01b05387cee8eae63ec98a63ae1f659274267"
       },
       {
         "review_at": "2025-04-01T00:00:00.000Z",
@@ -1923,9 +1997,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 521.4512000000002,
+        "cash": 521.4512,
         "reserve": 0.0,
-        "funded_settled": 1605
+        "funded_settled": 1605,
+        "review_id": "b7f4c21d8f6405d0fe07c726efe01b05387cee8eae63ec98a63ae1f659274267"
       },
       {
         "review_at": "2025-05-01T00:00:00.000Z",
@@ -1947,9 +2022,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 300.17979999999994,
+        "cash": 300.1798,
         "reserve": 0.0,
-        "funded_settled": 1675
+        "funded_settled": 1675,
+        "review_id": "4b2cca1b69d1302d2afa22303df90ee7fafcb149a88458fd767bb6e0ccb07d77"
       },
       {
         "review_at": "2025-05-01T00:00:00.000Z",
@@ -1971,9 +2047,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 358.1483999999999,
+        "cash": 358.1484,
         "reserve": 0.0,
-        "funded_settled": 1675
+        "funded_settled": 1675,
+        "review_id": "4b2cca1b69d1302d2afa22303df90ee7fafcb149a88458fd767bb6e0ccb07d77"
       },
       {
         "review_at": "2025-05-01T00:00:00.000Z",
@@ -1991,13 +2068,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.694827168589469,
+        "score": 0.694827168589468,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 500.8407000000002,
+        "cash": 500.84069999999997,
         "reserve": 0.0,
-        "funded_settled": 1675
+        "funded_settled": 1675,
+        "review_id": "4b2cca1b69d1302d2afa22303df90ee7fafcb149a88458fd767bb6e0ccb07d77"
       },
       {
         "review_at": "2025-06-01T00:00:00.000Z",
@@ -2019,9 +2097,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 305.74159999999995,
+        "cash": 305.7416,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "0bea3e6f919fb2b3a060dd380063af0c916abaa8527b9826ed74fdd6c28a066b"
       },
       {
         "review_at": "2025-06-01T00:00:00.000Z",
@@ -2043,9 +2122,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 371.60389999999995,
+        "cash": 371.6039,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "0bea3e6f919fb2b3a060dd380063af0c916abaa8527b9826ed74fdd6c28a066b"
       },
       {
         "review_at": "2025-06-01T00:00:00.000Z",
@@ -2067,9 +2147,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 538.8194000000002,
+        "cash": 538.8194000000001,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "0bea3e6f919fb2b3a060dd380063af0c916abaa8527b9826ed74fdd6c28a066b"
       },
       {
         "review_at": "2025-07-01T00:00:00.000Z",
@@ -2091,9 +2172,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 305.74159999999995,
+        "cash": 305.7416,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "0b21744c3b3c06aec4333714f7dec897ab3116ddde10127fd4d6834ec642bba2"
       },
       {
         "review_at": "2025-07-01T00:00:00.000Z",
@@ -2115,9 +2197,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 371.60389999999995,
+        "cash": 371.6039,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "0b21744c3b3c06aec4333714f7dec897ab3116ddde10127fd4d6834ec642bba2"
       },
       {
         "review_at": "2025-07-01T00:00:00.000Z",
@@ -2139,9 +2222,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 538.8194000000002,
+        "cash": 538.8194000000001,
         "reserve": 0.0,
-        "funded_settled": 1728
+        "funded_settled": 1728,
+        "review_id": "0b21744c3b3c06aec4333714f7dec897ab3116ddde10127fd4d6834ec642bba2"
       },
       {
         "review_at": "2025-08-01T00:00:00.000Z",
@@ -2165,7 +2249,8 @@
         "exposure_fraction": 0.053831062495161,
         "cash": 306.3112,
         "reserve": 0.0,
-        "funded_settled": 1729
+        "funded_settled": 1729,
+        "review_id": "e6e1a3960fceae993393800092571c07287417ed96b64f01c76dbd74853ce0b1"
       },
       {
         "review_at": "2025-08-01T00:00:00.000Z",
@@ -2189,7 +2274,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 373.0012,
         "reserve": 0.0,
-        "funded_settled": 1729
+        "funded_settled": 1729,
+        "review_id": "e6e1a3960fceae993393800092571c07287417ed96b64f01c76dbd74853ce0b1"
       },
       {
         "review_at": "2025-08-01T00:00:00.000Z",
@@ -2207,13 +2293,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.775423330704514,
+        "score": 0.775423330704513,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 542.8778000000002,
+        "cash": 542.8778,
         "reserve": 0.0,
-        "funded_settled": 1729
+        "funded_settled": 1729,
+        "review_id": "e6e1a3960fceae993393800092571c07287417ed96b64f01c76dbd74853ce0b1"
       },
       {
         "review_at": "2025-09-01T00:00:00.000Z",
@@ -2237,7 +2324,8 @@
         "exposure_fraction": 0.053831062495161,
         "cash": 309.919,
         "reserve": 0.0,
-        "funded_settled": 1776
+        "funded_settled": 1776,
+        "review_id": "78651eda5d50f8ea5e47f120ccbd1da4c27268276c7f5860f8c0422863851f7a"
       },
       {
         "review_at": "2025-09-01T00:00:00.000Z",
@@ -2255,13 +2343,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.423413468293574,
+        "score": 0.423413468293575,
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 381.79139999999995,
+        "cash": 381.7914,
         "reserve": 0.0,
-        "funded_settled": 1776
+        "funded_settled": 1776,
+        "review_id": "78651eda5d50f8ea5e47f120ccbd1da4c27268276c7f5860f8c0422863851f7a"
       },
       {
         "review_at": "2025-09-01T00:00:00.000Z",
@@ -2279,13 +2368,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.821790847691645,
+        "score": 0.821790847691644,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 568.6424000000002,
+        "cash": 568.6424,
         "reserve": 0.0,
-        "funded_settled": 1776
+        "funded_settled": 1776,
+        "review_id": "78651eda5d50f8ea5e47f120ccbd1da4c27268276c7f5860f8c0422863851f7a"
       },
       {
         "review_at": "2025-10-01T00:00:00.000Z",
@@ -2303,13 +2393,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.216696896214494,
+        "score": 0.216696896214495,
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 310.49189999999993,
+        "cash": 310.4919,
         "reserve": 0.0,
-        "funded_settled": 1823
+        "funded_settled": 1823,
+        "review_id": "ce70152392ac7d2008a92df446ffc8dc0cfe1b23cd153f64539c62f8f229299e"
       },
       {
         "review_at": "2025-10-01T00:00:00.000Z",
@@ -2331,9 +2422,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 383.1818999999999,
+        "cash": 383.18190000000004,
         "reserve": 0.0,
-        "funded_settled": 1823
+        "funded_settled": 1823,
+        "review_id": "ce70152392ac7d2008a92df446ffc8dc0cfe1b23cd153f64539c62f8f229299e"
       },
       {
         "review_at": "2025-10-01T00:00:00.000Z",
@@ -2351,13 +2443,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.828239803829423,
+        "score": 0.828239803829422,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 572.3214000000003,
+        "cash": 572.3214,
         "reserve": 0.0,
-        "funded_settled": 1823
+        "funded_settled": 1823,
+        "review_id": "ce70152392ac7d2008a92df446ffc8dc0cfe1b23cd153f64539c62f8f229299e"
       },
       {
         "review_at": "2025-11-01T00:00:00.000Z",
@@ -2381,7 +2474,8 @@
         "exposure_fraction": 0.053831062495161,
         "cash": 312.7469,
         "reserve": 3.51,
-        "funded_settled": 1871
+        "funded_settled": 1871,
+        "review_id": "c8f2bd0746c3178857f945d3add57b4e28aad8bd110d3604324421a30a410832"
       },
       {
         "review_at": "2025-11-01T00:00:00.000Z",
@@ -2403,9 +2497,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 388.6282999999999,
+        "cash": 388.6283,
         "reserve": 8.920000000000002,
-        "funded_settled": 1871
+        "funded_settled": 1871,
+        "review_id": "c8f2bd0746c3178857f945d3add57b4e28aad8bd110d3604324421a30a410832"
       },
       {
         "review_at": "2025-11-01T00:00:00.000Z",
@@ -2423,13 +2518,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.901384666428103,
+        "score": 0.901384666428102,
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 588.0228000000004,
+        "cash": 588.0228,
         "reserve": 27.73,
-        "funded_settled": 1871
+        "funded_settled": 1871,
+        "review_id": "c8f2bd0746c3178857f945d3add57b4e28aad8bd110d3604324421a30a410832"
       },
       {
         "review_at": "2025-12-01T00:00:00.000Z",
@@ -2453,7 +2549,8 @@
         "exposure_fraction": 0.053831062495161,
         "cash": 313.341,
         "reserve": 1.5,
-        "funded_settled": 1927
+        "funded_settled": 1927,
+        "review_id": "0115be4ad48c2ba7022fbd7b7fd6e483d1e72427d1d40ac298e3b140078186c0"
       },
       {
         "review_at": "2025-12-01T00:00:00.000Z",
@@ -2477,7 +2574,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 390.15119999999996,
         "reserve": 3.8,
-        "funded_settled": 1927
+        "funded_settled": 1927,
+        "review_id": "0115be4ad48c2ba7022fbd7b7fd6e483d1e72427d1d40ac298e3b140078186c0"
       },
       {
         "review_at": "2025-12-01T00:00:00.000Z",
@@ -2499,9 +2597,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 592.6006000000003,
+        "cash": 592.6006,
         "reserve": 11.760000000000002,
-        "funded_settled": 1927
+        "funded_settled": 1927,
+        "review_id": "0115be4ad48c2ba7022fbd7b7fd6e483d1e72427d1d40ac298e3b140078186c0"
       },
       {
         "review_at": "2026-01-01T00:00:00.000Z",
@@ -2525,7 +2624,8 @@
         "exposure_fraction": 0.053831062495161,
         "cash": 315.1263,
         "reserve": 0.0,
-        "funded_settled": 1978
+        "funded_settled": 1978,
+        "review_id": "f3df9652d090e2ec2c219bb0badc7281fb01ecb674b4ffb95080610220c777fd"
       },
       {
         "review_at": "2026-01-01T00:00:00.000Z",
@@ -2549,7 +2649,8 @@
         "exposure_fraction": 0.107852122311256,
         "cash": 394.6463,
         "reserve": 0.0,
-        "funded_settled": 1978
+        "funded_settled": 1978,
+        "review_id": "f3df9652d090e2ec2c219bb0badc7281fb01ecb674b4ffb95080610220c777fd"
       },
       {
         "review_at": "2026-01-01T00:00:00.000Z",
@@ -2571,9 +2672,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 606.0159000000002,
+        "cash": 606.0159,
         "reserve": 0.0,
-        "funded_settled": 1978
+        "funded_settled": 1978,
+        "review_id": "f3df9652d090e2ec2c219bb0badc7281fb01ecb674b4ffb95080610220c777fd"
       },
       {
         "review_at": "2026-02-01T00:00:00.000Z",
@@ -2595,9 +2697,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 305.37510000000003,
+        "cash": 305.3751,
         "reserve": 4.17,
-        "funded_settled": 2043
+        "funded_settled": 2043,
+        "review_id": "7361998261bf65cba70f7b83e679132936cbcf0566666368c2c70817ac361db8"
       },
       {
         "review_at": "2026-02-01T00:00:00.000Z",
@@ -2619,9 +2722,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 370.56259999999986,
+        "cash": 370.5626,
         "reserve": 10.22,
-        "funded_settled": 2043
+        "funded_settled": 2043,
+        "review_id": "7361998261bf65cba70f7b83e679132936cbcf0566666368c2c70817ac361db8"
       },
       {
         "review_at": "2026-02-01T00:00:00.000Z",
@@ -2643,9 +2747,10 @@
         "status": "feasible",
         "drawdown": 0.154901732884488,
         "exposure_fraction": 0.215205430144914,
-        "cash": 533.529,
+        "cash": 533.5290000000001,
         "reserve": 30.16,
-        "funded_settled": 2043
+        "funded_settled": 2043,
+        "review_id": "7361998261bf65cba70f7b83e679132936cbcf0566666368c2c70817ac361db8"
       },
       {
         "review_at": "2026-03-01T00:00:00.000Z",
@@ -2667,9 +2772,10 @@
         "status": "feasible",
         "drawdown": 0.040483149310818,
         "exposure_fraction": 0.053831062495161,
-        "cash": 301.8582,
+        "cash": 301.85819999999995,
         "reserve": 8.72,
-        "funded_settled": 2106
+        "funded_settled": 2106,
+        "review_id": "fc3887353ee18d49c75ce5469330dc952a7e80f7af46d53309452a256e1abcda"
       },
       {
         "review_at": "2026-03-01T00:00:00.000Z",
@@ -2691,9 +2797,10 @@
         "status": "feasible",
         "drawdown": 0.08023272124666,
         "exposure_fraction": 0.107852122311256,
-        "cash": 361.63589999999994,
+        "cash": 361.6359,
         "reserve": 21.55,
-        "funded_settled": 2106
+        "funded_settled": 2106,
+        "review_id": "fc3887353ee18d49c75ce5469330dc952a7e80f7af46d53309452a256e1abcda"
       },
       {
         "review_at": "2026-03-01T00:00:00.000Z",
@@ -2717,7 +2824,8 @@
         "exposure_fraction": 0.215924684619768,
         "cash": 505.8216000000001,
         "reserve": 63.900000000000006,
-        "funded_settled": 2106
+        "funded_settled": 2106,
+        "review_id": "fc3887353ee18d49c75ce5469330dc952a7e80f7af46d53309452a256e1abcda"
       },
       {
         "review_at": "2026-04-01T00:00:00.000Z",
@@ -2741,7 +2849,8 @@
         "exposure_fraction": 0.053831062495161,
         "cash": 301.9152,
         "reserve": 0.0,
-        "funded_settled": 2173
+        "funded_settled": 2173,
+        "review_id": "3365cec702638516d6015fc82c65721e673f6e70d991723c0ff0afadbdf72d5d"
       },
       {
         "review_at": "2026-04-01T00:00:00.000Z",
@@ -2759,13 +2868,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.369819691956723,
+        "score": 0.369819691956724,
         "status": "feasible",
-        "drawdown": 0.106719884710148,
+        "drawdown": 0.106719884710147,
         "exposure_fraction": 0.107852122311256,
-        "cash": 361.8683999999999,
+        "cash": 361.8684,
         "reserve": 0.0,
-        "funded_settled": 2173
+        "funded_settled": 2173,
+        "review_id": "3365cec702638516d6015fc82c65721e673f6e70d991723c0ff0afadbdf72d5d"
       },
       {
         "review_at": "2026-04-01T00:00:00.000Z",
@@ -2785,11 +2895,12 @@
         "review_timezone": "UTC",
         "score": 0.707749052440146,
         "status": "feasible",
-        "drawdown": 0.206295482925063,
+        "drawdown": 0.206295482925062,
         "exposure_fraction": 0.215924684619768,
-        "cash": 507.3544999999999,
+        "cash": 507.3545,
         "reserve": 0.0,
-        "funded_settled": 2173
+        "funded_settled": 2173,
+        "review_id": "3365cec702638516d6015fc82c65721e673f6e70d991723c0ff0afadbdf72d5d"
       },
       {
         "review_at": "2026-05-01T00:00:00.000Z",
@@ -2811,9 +2922,10 @@
         "status": "feasible",
         "drawdown": 0.057210873592994,
         "exposure_fraction": 0.053831062495161,
-        "cash": 304.58590000000004,
+        "cash": 304.5859,
         "reserve": 0.0,
-        "funded_settled": 2233
+        "funded_settled": 2233,
+        "review_id": "613dcaafabf6e10457f266c09443beadb6560d434676647076e35fbe72b8aa36"
       },
       {
         "review_at": "2026-05-01T00:00:00.000Z",
@@ -2831,13 +2943,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.387255515258552,
+        "score": 0.387255515258553,
         "status": "feasible",
         "drawdown": 0.112232834946965,
         "exposure_fraction": 0.107852122311256,
-        "cash": 368.23319999999984,
+        "cash": 368.2332,
         "reserve": 0.0,
-        "funded_settled": 2233
+        "funded_settled": 2233,
+        "review_id": "613dcaafabf6e10457f266c09443beadb6560d434676647076e35fbe72b8aa36"
       },
       {
         "review_at": "2026-05-01T00:00:00.000Z",
@@ -2855,13 +2968,14 @@
         "window": "expanding",
         "objective": "net_log_growth",
         "review_timezone": "UTC",
-        "score": 0.742522887551428,
+        "score": 0.742522887551429,
         "status": "feasible",
         "drawdown": 0.216120999325119,
         "exposure_fraction": 0.215924684619768,
-        "cash": 525.3074999999999,
+        "cash": 525.3075,
         "reserve": 0.0,
-        "funded_settled": 2233
+        "funded_settled": 2233,
+        "review_id": "613dcaafabf6e10457f266c09443beadb6560d434676647076e35fbe72b8aa36"
       }
     ]
   },

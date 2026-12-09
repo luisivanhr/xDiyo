@@ -34,11 +34,15 @@ For outcome calibration, the earlier archive must include `prediction_origin` (`
 
 ## Verification and limitations
 
+The native ledger accumulates settled stakes, returns and fees using decimal monetary inputs. An exact threshold advances the ladder immediately. For example, four 1u wins at 4.02, 4.02, 4.02 and 1.94 settle at +10u and the next stake is 2u. Drawdown in units and percent uses opening capital and the closing wealth at each timestamp, matching the plotted path and scale review. Individual settlement events remain available in the ledger.
+
+Adaptive review automatically includes the initialized scale alongside the configured candidates, including an odds-matched scale calculated from earlier tickets. Each candidate row of a decision shares a stable `review_id`. The allocation audit and exported ticket stakes carry the ID of the decision that set or confirmed their scale. An explicit initializer links to `initial_calibration`. When a recipe starts from a fixed scale without calibration, its link is empty until a review chooses a scale. A skipped review preserves the previous link.
+
 The December report has no quote publication timestamps. Its recorded result-release clock is used verbatim. For 18,465 of 18,474 fixtures it is exactly three hours after kickoff. The nine other release times are preserved. Parity establishes agreement with that archive clock, and the resulting historical accounting retains its unverified availability classification.
 
 The matched development comparison used the archived Compact46 plain forecasts with Bayesian goal difference, 24% draw veto, no draw replacement and the same 2,279 offers for each variant. No additional forecasts were fitted. The strict binary diagnostic uses actual odds without rounding or cash projection. Its interval resamples entire decision timestamps with the same draws for both estimators and recalculates each turnover denominator. Funded replay ROI uses realized net PnL divided by funded, settled turnover. The report separates sides, bought draws, refunds and pending tickets. The scale and PnL traces support legend toggling within each policy block.
 
-The release checks covered 231 Python tests across staking, bankroll conservation, temporal provenance, ticket composition, odds, UI inventory and browser workflows. In Chromium, all 23 bundled recipe presets survived save, reopen and JSON download. An edited recipe also ran from the main builder’s import control. The four JavaScript composition form tests passed, and a replay from an installed wheel found the bundled inputs in an empty workspace.
+The replay repair checks cover 240 Python tests across staking, bankroll conservation, temporal provenance, ticket composition, odds, UI inventory and browser workflows. In Chromium, all 23 bundled recipe presets survived save, reopen and JSON download. An imported odds-matched adaptive recipe displayed the same decision IDs in the review and ticket tables. The four JavaScript composition form tests passed.
 
 Run the archive checks from the repository root with the December development bundle.
 

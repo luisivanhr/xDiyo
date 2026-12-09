@@ -1,6 +1,7 @@
 """Exercise local UI import, native fields, persistence, execution and report."""
 
 from pathlib import Path
+import csv
 import json
 import pytest
 from xdiyo_analytics.ui.server import launch_ui
@@ -57,6 +58,32 @@ def test_staking_builder(tmp_path):
                 "document.querySelector('#status').textContent.includes('complete')", timeout=45000
             )
             assert page.frame_locator("iframe").get_by_text("Ticket Stakes", exact=True).first.is_visible()
+            # Replay an odds-matched scale outside the configured adaptive grid.
+            from xdiyo_analytics.ui.recipe import run_recipe
+
+            presets = examples()
+            adaptive = presets["Annual review"]
+            variant = adaptive["replay"]["params"]["variants"]["Annual review"]["params"]
+            calibrated = presets["Calibrated once"]["replay"]["params"]["variants"]["Calibrated once"]
+            variant["initial_scale"] = calibrated["params"]["initial_scale"]
+            variant["review"]["params"]["candidates"] = [0.01, 0.02]
+            tables = run_recipe(adaptive).studies[0].result.tables
+            page.goto(ui.url)
+            with page.expect_navigation():
+                page.locator("#import-file").set_input_files(
+                    dict(name="adaptive.json", mimeType="application/json", buffer=json.dumps(adaptive).encode())
+                )
+            page.get_by_role("button", name="Run replay").click()
+            frame = page.frame_locator("iframe")
+            ticket_table = frame.locator("details.artifact").filter(has_text="Ticket Stakes")
+            for decision in tables["ticket_stakes"].review_id.unique():
+                pw.expect(ticket_table.get_by_text(decision, exact=True).first).to_be_attached(timeout=45000)
+            ticket_table.locator("summary").click()
+            with page.expect_download() as downloading:
+                ticket_table.locator("a[download]").click()
+            with Path(downloading.value.path()).open(encoding="utf-8-sig", newline="") as saved:
+                links = {row["query_id"]: row["review_id"] for row in csv.DictReader(saved)}
+            assert links == tables["ticket_stakes"].set_index("query_id").review_id.to_dict()
             assert not errors
             browser.close()
     finally:

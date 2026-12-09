@@ -60,10 +60,13 @@ class DiscreteLadder:
         if self.cap is not None and (not math.isfinite(self.cap) or self.cap < self.base_stake):
             raise ValueError("Cap must be finite and at least the base stake.")
 
+    def _threshold_ratio(self, profit):
+        # Native ledger profits and configured thresholds use decimal monetary inputs.
+        threshold = Fraction(str(self.first_threshold)) if isinstance(profit, Fraction) else Fraction(self.first_threshold)
+        return Fraction(profit) / threshold
+
     def _rung(self, profit):
-        # Exact integer ratio avoids quotient overflow and log2 rounding at a threshold.
-        ratio = Fraction(max(0.0, profit)) / Fraction(self.first_threshold)
-        return int(ratio).bit_length()
+        return int(max(0, self._threshold_ratio(profit))).bit_length()
 
     def _plateau(self, rung):
         amount = Fraction(self.base_stake) * (1 << rung)
@@ -98,7 +101,7 @@ class CubicLadder(DiscreteLadder):
         lower = self._plateau(rung)
         if profit <= 0 or lower == self.cap:
             return lower
-        ratio = float(Fraction(profit) / (Fraction(self.first_threshold) * (1 << rung)))
+        ratio = float(self._threshold_ratio(profit) / (1 << rung))
         if ratio <= 1 - self.width:
             return lower
         x = (ratio - (1 - self.width)) / self.width

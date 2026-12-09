@@ -8,6 +8,7 @@ from datetime import date, datetime
 from numbers import Number
 from contextvars import ContextVar
 from functools import wraps
+from fractions import Fraction
 from pathlib import Path
 import hashlib
 import json
@@ -100,6 +101,8 @@ def _content(dependency, issues, identity):
 
 
 def _json(value):
+    if isinstance(value, Fraction):
+        return {'fraction': [value.numerator, value.denominator]}
     if callable(value):
         return {'unsupported_callable':getattr(value,'__qualname__',type(value).__qualname__)}
     if is_dataclass(value):

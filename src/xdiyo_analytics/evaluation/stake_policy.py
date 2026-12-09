@@ -3,6 +3,7 @@ from .temporal_provenance import _validation_session
 from dataclasses import dataclass, field
 from typing import Protocol
 from math import fsum
+from fractions import Fraction
 import numpy as np
 import pandas as pd
 from .decision_layer import FrozenTable
@@ -17,8 +18,8 @@ class StakeContext:
     basis: str = 'realized_wealth'
     open_exposure: tuple = ()
     initial_capital: float | None = None
-    settled_profit: float | None = None
-    peak_settled_profit: float | None = None
+    settled_profit: float | Fraction | None = None
+    peak_settled_profit: float | Fraction | None = None
 
     def __post_init__(self):
         if not self.currency or self.basis not in {'realized_wealth', 'available_cash'}:

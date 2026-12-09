@@ -4,7 +4,6 @@ from dataclasses import dataclass, replace
 from zoneinfo import ZoneInfo
 import math
 
-import numpy as np
 import pandas as pd
 
 from .bankroll import BankrollLedger
@@ -71,11 +70,7 @@ class ScaleReview:
 
 
 def score_book(book, config):
-    # Measure settled-group marks, avoiding fictitious intrabatch win/loss peaks.
-    marks = {e["time"]: e["wealth"] for e in book.events}
-    wealth = np.array([book.initial_capital, *marks.values()])
-    peak = np.maximum.accumulate(wealth)
-    dd = float(np.max((peak - wealth) / peak))
+    dd = book.drawdowns()["max_drawdown"]
     exposure = max(
         (e["reserve"] / e["wealth"] for e in book.events if e["kind"] == "place" and e["wealth"] > 0),
         default=0.0,
@@ -101,12 +96,13 @@ def score_book(book, config):
 
 class ReviewController:
     def __init__(self, config, policy, ledger, start, end):
-        if not isinstance(policy, UnitImpact) or policy.b not in config.candidates:
-            raise ValueError("Scale review requires unit impact and the initial b in the grid.")
+        if not isinstance(policy, UnitImpact):
+            raise ValueError("Scale review requires unit impact.")
         self.config = config
         self.boundaries = config.schedule(start, end)
         self.capital, self.currency = ledger.initial_capital, ledger.currency
-        self.policies = {b: replace(policy, b=b) for b in config.candidates}
+        self.policies = {b: replace(policy, b=b) for b in (*config.candidates, policy.b)}
+        self.active_review_id = None
         self.records = []
         self.reset(start)
 
@@ -148,22 +144,26 @@ class ReviewController:
             else:
                 chosen = min(winners)
                 reason = "switched"
-        for candidate, record in scores.items():
-            self.records.append(
-                dict(
-                    review_at=time,
-                    window_start=self.start,
-                    cutoff_exclusive=time,
-                    eligible=len(self.offered),
-                    available=len(self.settled),
-                    old_b=policy.b,
-                    new_b=chosen,
-                    candidate=candidate,
-                    reason=reason,
-                    **coverage,
-                    **record,
-                )
+        rows = [
+            dict(
+                review_at=time,
+                window_start=self.start,
+                cutoff_exclusive=time,
+                eligible=len(self.offered),
+                available=len(self.settled),
+                old_b=policy.b,
+                new_b=chosen,
+                candidate=candidate,
+                reason=reason,
+                **coverage,
+                **record,
             )
+            for candidate, record in scores.items()
+        ]
+        review_id = dependency_hash({"policy": policy, "review": self.config, "candidates": rows})
+        self.records.extend(dict(row, review_id=review_id) for row in rows)
+        if reason in ("switched", "incumbent within minimum improvement"):
+            self.active_review_id = review_id
         if self.config.window == "last_window":
             # Independent window replay from initial capital, no pre-window positions.
             self.reset(time)

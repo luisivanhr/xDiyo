@@ -102,7 +102,8 @@ def replay_ladder_archive(table, decision, settlements, available, policy, capit
             outstanding_reserve=fsum(live.values()),
             log_growth=log(wealth / capital) if wealth > 0 else None,
             max_drawdown=float(np.max((peaks - marks) / peaks)),
+            max_drawdown_units=float((peaks - marks).max()),
             currency=currency,
         ),
     )
-    return _replay_metrics(result, capital)
+    return _replay_metrics(result)
