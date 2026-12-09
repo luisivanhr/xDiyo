@@ -1,0 +1,34 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Cubic archive clock",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Cubic archive clock": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.CubicLadder",
+              "params": {
+                "cap": 64,
+                "stepback": true,
+                "width": 0.1
+              }
+            },
+            "replay_setting": "archive_cubic_funded"
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

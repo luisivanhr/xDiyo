@@ -35,6 +35,9 @@ class BankrollLedger:
     open_tickets: dict = field(default_factory=dict, init=False)
     events: list = field(default_factory=list, init=False)
     realized_net_pnl: float = field(default=0.,init=False)
+    peak_settled_profit: float = field(default=0., init=False)
+    _settlement_time: object = field(default=None, init=False)
+    _previous_peak: float = field(default=0., init=False)
     _seen: set = field(default_factory=set,init=False)
     _temporal: dict = field(default_factory=dict,init=False)
 
@@ -73,7 +76,8 @@ class BankrollLedger:
         for record in self.open_tickets.values():
             for column,values in record['exposures'].items():
                 exposure.extend((column,key,record['stake']) for key in values)
-        return StakeContext(self.wealth,max(0.,self.cash),self.currency,time,basis,tuple(exposure))
+        return StakeContext(self.wealth, max(0., self.cash), self.currency, time, basis,
+                            tuple(exposure), self.initial_capital, self.realized_net_pnl, self.peak_settled_profit)
 
     @_validation_session
     def place(self,tickets,amounts,time,*,exposure_columns=()):
@@ -144,6 +148,10 @@ class BankrollLedger:
             raise ValueError('Settlement would violate finite bankroll conservation or solvency.')
         del self.open_tickets[ticket_id]
         self.realized_net_pnl = proposed_pnl
+        if stamp != self._settlement_time:
+            self._previous_peak = self.peak_settled_profit
+            self._settlement_time = stamp
+        self.peak_settled_profit = max(self._previous_peak, proposed_pnl)
         if evidence is None or not supported:
             self._temporal[ticket_id].update(temporal_status='unverified',comparison_eligible=False)
         if evidence is not None:
@@ -171,14 +179,18 @@ class BankrollResult:
     ledger: pd.DataFrame
     allocations: pd.DataFrame
     summary: dict
+    reviews: pd.DataFrame = field(default_factory=pd.DataFrame)
 
     def report(self):
         """Native artifacts backed by this ledger, not a stock portfolio proxy."""
         from ..reporting.contracts import StudyResult, Artifact
         tables = {'bankroll_ledger': self.ledger.copy(), 'allocation_audit': self.allocations.copy(),
                   'bankroll_summary': pd.DataFrame([self.summary])}
-        return StudyResult('Closed research bankroll', tables=tables, artifacts=[Artifact('table', table, name.replace('_', ' ').title())
-                                                     for name, table in tables.items()])
+        if not self.reviews.empty:
+            tables['scale_reviews'] = self.reviews.copy()
+        return StudyResult(self.summary.get('accounting', 'Closed research bankroll'), tables=tables,
+                           artifacts=[Artifact('table', table, name.replace('_', ' ').title())
+                                      for name, table in tables.items()])
 
 
 @_validation_session
@@ -217,7 +229,8 @@ def settlements_from_legs(membership, leg_outcomes):
 
 
 @_validation_session
-def replay_bankroll(selected_tickets, settlements, policy, *, initial_capital, currency, risk_limits=None, basis='realized_wealth'):
+def replay_bankroll(selected_tickets, settlements, policy, *, initial_capital, currency, risk_limits=None,
+                    basis='realized_wealth', review=None, replay_setting='native', evaluation_end=None):
     """Settle available outcomes before same-time decisions; never reinvest unknown returns.
 
     settlements is a separate outcome table indexed by ticket_id with available_at,
@@ -252,43 +265,85 @@ def replay_bankroll(selected_tickets, settlements, policy, *, initial_capital, c
                 raise ValueError(f'Settlement for ticket {key} differs from complete leg availability/payoff evidence.')
         if pd.notna(available.loc[key]) and available.loc[key] < decision.loc[key]:
             raise ValueError('Settlement availability precedes decision time.')
-    ledger = BankrollLedger(initial_capital,currency)
+    from .staking import UnitImpact
+    multiplier = pd.to_numeric(settlements.return_multiplier, errors='raise')
+    known = available.notna()
+    if not np.isfinite(multiplier[known]).all() or (multiplier[known] < 0).any():
+        raise ValueError('Released settlement requires a finite nonnegative multiplier.')
+    if isinstance(policy, UnitImpact):
+        odds = table.odds.reindex(multiplier.index)
+        if (known & ~((multiplier == 0) | (multiplier == 1) | (multiplier == odds))).any():
+            raise ValueError('Unit impact settlement must be a win, loss or refund.')
+    if replay_setting != 'native':
+        from .staking_archive import replay_ladder_archive
+        if risk_limits is not None or review is not None or basis != 'realized_wealth':
+            raise ValueError('Archive compatibility has its own funding rules and fixed policy.')
+        return replay_ladder_archive(table, decision, settlements, available, policy,
+                                       initial_capital, currency, replay_setting)
+    ledger = BankrollLedger(initial_capital, currency)
+    columns = tuple(c for c, _ in (risk_limits.exposure_caps if risk_limits else ()))
+    batches = decision.groupby(decision).groups
+    releases = available.groupby(available).groups
+    times = set(batches) | set(releases)
+    if evaluation_end is not None:
+        end = pd.Timestamp(evaluation_end)
+        if pd.isna(end) or end.tzinfo is None or any(t > end for t in times):
+            raise ValueError('Declared evaluation end must cover the supplied replay horizon.')
+        times.add(end)
+    controller = None
+    if review is not None and times:
+        from .staking_review import ReviewController
+        controller = ReviewController(review, policy, ledger, min(times), max(times))
+        times.update(controller.boundaries)
     allocations = []
-    settled = set()
-    times = sorted(set(decision) | set(available.dropna()))
-    columns = tuple(c for c,_ in (risk_limits.exposure_caps if risk_limits else ()))
-    # Every availability timestamp is an event. A ticket cannot be placed later
-    # than its availability (validated above); unfunded tickets never reopen.
-    by_time = {}
-    for key, stamp in available.items():
-        if pd.notna(stamp):
-            by_time.setdefault(stamp, []).append(key)
-    for time in times:
-        due = by_time.get(time, ())
-        for key in sorted(due,key=repr):
-            if key in ledger.open_tickets:
-                stake = ledger.open_tickets[key]['stake']
-                multiplier = float(settlements.at[key,'return_multiplier'])
-                fee = float(settlements.at[key,'fee']) if 'fee' in settlements else 0.
-                ledger.settle(key,gross_return=stake*multiplier,time=time,available_at=available.loc[key],fee=fee,
-                              evidence=settlements.at[key,'settlement_evidence'] if 'settlement_evidence' in settlements else None)
-                settled.add(key)
-        batch = table.loc[decision.eq(time)]
-        if len(batch):
-            snapshot = FrozenTable(batch)
-            allocation = allocate_batch(snapshot,policy,ledger.context(time,basis=basis),risk_limits)
-            ledger.place(snapshot,allocation.amounts,time,exposure_columns=columns)
-            allocations.append(allocation.audit.assign(decision_at=time))
-            # A zero-duration ticket may settle after placement at the same instant.
-            for key in due:
-                if key in ledger.open_tickets and key not in settled:
-                    stake = ledger.open_tickets[key]['stake']
-                    ledger.settle(key,gross_return=stake*float(settlements.at[key,'return_multiplier']),time=time,
-                                  available_at=available.loc[key],fee=float(settlements.at[key,'fee']) if 'fee' in settlements else 0.,
-                                  evidence=settlements.at[key,'settlement_evidence'] if 'settlement_evidence' in settlements else None)
-                    settled.add(key)
+    for time in sorted(times):
+        if controller is not None and time in controller.boundaries:
+            policy = controller.choose(time, policy)
+        batch = FrozenTable(table.loc[batches[time]]) if time in batches else None
+        due = sorted(releases.get(time, ()), key=repr)
+        def advance(book, sizing):
+            def release(keys):
+                for key in keys:
+                    stake = book.open_tickets[key]['stake']
+                    book.settle(key, gross_return=stake*multiplier.at[key], time=time, available_at=time,
+                                fee=settlements.at[key,'fee'] if 'fee' in settlements else 0.,
+                                evidence=settlements.at[key,'settlement_evidence'] if 'settlement_evidence' in settlements else None)
+            release(key for key in due if key in book.open_tickets)
+            audit = None
+            if batch is not None:
+                allocation = allocate_batch(batch, sizing, book.context(time, basis=basis), risk_limits)
+                book.place(batch, allocation.amounts, time, exposure_columns=columns)
+                audit = allocation.audit.assign(decision_at=time)
+                release(key for key in due if key in book.open_tickets)
+            return audit
+        audit = advance(ledger, policy)
+        if audit is not None:
+            allocations.append(audit)
+        if controller is not None:
+            controller.offered.update(batches.get(time, ()))
+            controller.settled.update(key for key in due if key in controller.offered and multiplier.at[key] != 1.)
+            controller.advance(advance)
     summary = ledger.summary()
     if 'settlement_evidence' not in settlements:
         summary.update(temporal_status='unverified',comparison_eligible=False,
                        temporal_limitation='Settlement table lacks complete leg-availability evidence.')
-    return BankrollResult(pd.DataFrame(ledger.events),pd.concat(allocations) if allocations else pd.DataFrame(),summary)
+    result = BankrollResult(pd.DataFrame(ledger.events), pd.concat(allocations) if allocations else pd.DataFrame(),
+                            summary, pd.DataFrame(controller.records if controller else []))
+    return _replay_metrics(result, initial_capital)
+
+
+def _replay_metrics(result, initial):
+    audit, events = result.allocations, result.ledger
+    actual = audit.get('actual_stake', pd.Series(dtype=float))
+    settled = events.loc[events.kind.eq('settle'), 'ticket_id'] if len(events) else []
+    turnover = math.fsum(actual.reindex(settled))
+    pnl = result.summary['realized_profit']
+    wealth = np.r_[initial, events.get('wealth', [])]
+    peaks = np.maximum.accumulate(wealth)
+    result.summary.update(eligible=len(actual), funded=int(actual.gt(0).sum()),
+                          requested_turnover=math.fsum(audit.get('desired_stake', [])),
+                          funded_turnover=math.fsum(actual), settled_turnover=turnover,
+                          roi=pnl/turnover if turnover else None,
+                          max_drawdown_units=float((peaks-wealth).max()),
+                          max_open_exposure=max(events.get('reserve', []), default=0.))
+    return result

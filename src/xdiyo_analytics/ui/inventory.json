@@ -7418,6 +7418,9 @@
             "evaluation.FixedStake",
             "evaluation.FixedFraction",
             "evaluation.FractionalKelly",
+            "evaluation.UnitImpact",
+            "evaluation.DiscreteLadder",
+            "evaluation.CubicLadder",
             "evaluation.LearnedAllocation"
           ],
           "initial_component": "evaluation.FixedStake"
@@ -7628,6 +7631,9 @@
             "evaluation.FixedStake",
             "evaluation.FixedFraction",
             "evaluation.FractionalKelly",
+            "evaluation.UnitImpact",
+            "evaluation.DiscreteLadder",
+            "evaluation.CubicLadder",
             "evaluation.LearnedAllocation"
           ],
           "initial_component": "evaluation.FixedStake"
@@ -23517,7 +23523,7 @@
           "kind": "number",
           "default": null,
           "help": "Per ticket for RiskLimits. Optional; leave disabled to use the standard behavior.",
-          "primary": false,
+          "primary": true,
           "min": 0
         },
         {
@@ -23527,7 +23533,7 @@
           "kind": "list",
           "default": [],
           "help": "Exposure caps for RiskLimits. Default: [].",
-          "primary": false,
+          "primary": true,
           "item": {
             "kind": "record",
             "fields": [
@@ -23555,7 +23561,25 @@
           "default": 0.01,
           "help": "Rounding for RiskLimits. Default: 0.01.",
           "step": "any",
-          "primary": false
+          "primary": true
+        },
+        {
+          "name": "per_ticket_fraction",
+          "title": "Per ticket fraction",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Per ticket fraction for RiskLimits. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "reserve_fraction",
+          "title": "Reserve fraction",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Reserve fraction for RiskLimits. Optional; leave disabled to use the standard behavior.",
+          "primary": true
         }
       ],
       "accepts_extra": false
@@ -23564,7 +23588,7 @@
       "id": "evaluation.StakeContext",
       "title": "StakeContext",
       "category": "allocation",
-      "description": "StakeContext(bankroll: float, available_cash: float, currency: str, time: object, basis: str = 'realized_wealth', open_exposure: tuple = ())",
+      "description": "StakeContext(bankroll: float, available_cash: float, currency: str, time: object, basis: str = 'realized_wealth', open_exposure: tuple = (), initial_capital: float | None = None, settled_profit: float | None = None, peak_settled_profit: float | None = None)",
       "fields": [
         {
           "name": "bankroll",
@@ -23642,6 +23666,33 @@
               }
             ]
           }
+        },
+        {
+          "name": "initial_capital",
+          "title": "Initial capital",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Initial capital for StakeContext. Optional; leave disabled to use the standard behavior.",
+          "primary": false
+        },
+        {
+          "name": "settled_profit",
+          "title": "Settled profit",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Settled profit for StakeContext. Optional; leave disabled to use the standard behavior.",
+          "primary": false
+        },
+        {
+          "name": "peak_settled_profit",
+          "title": "Peak settled profit",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Peak settled profit for StakeContext. Optional; leave disabled to use the standard behavior.",
+          "primary": false
         }
       ],
       "accepts_extra": false
@@ -24179,6 +24230,602 @@
           "kind": "text",
           "help": "Identifier stored in the imported First XGB Zoo recipe.",
           "primary": false
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.UnitImpact": {
+      "id": "evaluation.UnitImpact",
+      "title": "UnitImpact",
+      "category": "allocation",
+      "description": "UnitImpact(b: float, currency: str = 'u', amount_basis: str = 'realized_wealth')",
+      "fields": [
+        {
+          "name": "b",
+          "title": "B",
+          "required": true,
+          "kind": "number",
+          "help": "B for UnitImpact. Optional; leave disabled to use the standard behavior.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "currency",
+          "title": "Currency",
+          "required": false,
+          "kind": "text",
+          "default": "u",
+          "help": "Declare stable research currency/units and either realized_wealth or available_cash as the sizing basis. Illustrative settings are not real-money instructions.",
+          "primary": true
+        },
+        {
+          "name": "amount_basis",
+          "title": "Amount basis",
+          "required": false,
+          "kind": "select",
+          "default": "realized_wealth",
+          "help": "Amount basis for UnitImpact. Default: realized_wealth.",
+          "primary": true,
+          "choices": [
+            "realized_wealth",
+            "initial_capital"
+          ]
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.DiscreteLadder": {
+      "id": "evaluation.DiscreteLadder",
+      "title": "DiscreteLadder",
+      "category": "allocation",
+      "description": "DiscreteLadder(currency: str = 'u', base_stake: float = 1.0, first_threshold: float = 10.0, cap: float | None = 64.0, stepback: bool = True)",
+      "fields": [
+        {
+          "name": "currency",
+          "title": "Currency",
+          "required": false,
+          "kind": "text",
+          "default": "u",
+          "help": "Declare stable research currency/units and either realized_wealth or available_cash as the sizing basis. Illustrative settings are not real-money instructions.",
+          "primary": true
+        },
+        {
+          "name": "base_stake",
+          "title": "Base stake",
+          "required": false,
+          "kind": "number",
+          "default": 1.0,
+          "help": "Base stake for DiscreteLadder. Default: 1.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "first_threshold",
+          "title": "First threshold",
+          "required": false,
+          "kind": "number",
+          "default": 10.0,
+          "help": "First threshold for DiscreteLadder. Default: 10.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "cap",
+          "title": "Cap",
+          "required": false,
+          "kind": "optional_number",
+          "default": 64.0,
+          "help": "Cap for DiscreteLadder. Default: 64.0.",
+          "step": "any",
+          "primary": true,
+          "null_label": "Uncapped"
+        },
+        {
+          "name": "stepback",
+          "title": "Stepback",
+          "required": false,
+          "kind": "boolean",
+          "default": true,
+          "help": "Stepback for DiscreteLadder. Default: True.",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.CubicLadder": {
+      "id": "evaluation.CubicLadder",
+      "title": "CubicLadder",
+      "category": "allocation",
+      "description": "CubicLadder(currency: str = 'u', base_stake: float = 1.0, first_threshold: float = 10.0, cap: float | None = 64.0, stepback: bool = True, width: float = 0.1)",
+      "fields": [
+        {
+          "name": "currency",
+          "title": "Currency",
+          "required": false,
+          "kind": "text",
+          "default": "u",
+          "help": "Declare stable research currency/units and either realized_wealth or available_cash as the sizing basis. Illustrative settings are not real-money instructions.",
+          "primary": true
+        },
+        {
+          "name": "base_stake",
+          "title": "Base stake",
+          "required": false,
+          "kind": "number",
+          "default": 1.0,
+          "help": "Base stake for CubicLadder. Default: 1.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "first_threshold",
+          "title": "First threshold",
+          "required": false,
+          "kind": "number",
+          "default": 10.0,
+          "help": "First threshold for CubicLadder. Default: 10.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "cap",
+          "title": "Cap",
+          "required": false,
+          "kind": "optional_number",
+          "default": 64.0,
+          "help": "Cap for CubicLadder. Default: 64.0.",
+          "step": "any",
+          "primary": true,
+          "null_label": "Uncapped"
+        },
+        {
+          "name": "stepback",
+          "title": "Stepback",
+          "required": false,
+          "kind": "boolean",
+          "default": true,
+          "help": "Stepback for CubicLadder. Default: True.",
+          "primary": true
+        },
+        {
+          "name": "width",
+          "title": "Width",
+          "required": false,
+          "kind": "number",
+          "default": 0.1,
+          "help": "Width for CubicLadder. Default: 0.1.",
+          "step": "any",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.SideSelection": {
+      "id": "evaluation.SideSelection",
+      "title": "SideSelection",
+      "category": "staking_replay",
+      "description": "SideSelection(draw_veto: float | None = 0.24, ev_floor: float = 0.0, replace_with_draw: bool = False, draw_minimum: float = 0.3)",
+      "fields": [
+        {
+          "name": "draw_veto",
+          "title": "Draw veto",
+          "required": false,
+          "kind": "optional_number",
+          "default": 0.24,
+          "help": "Draw veto for SideSelection. Default: 0.24.",
+          "step": "any",
+          "primary": true,
+          "null_label": "No draw veto"
+        },
+        {
+          "name": "ev_floor",
+          "title": "Ev floor",
+          "required": false,
+          "kind": "number",
+          "default": 0.0,
+          "help": "Ev floor for SideSelection. Default: 0.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "replace_with_draw",
+          "title": "Replace with draw",
+          "required": false,
+          "kind": "boolean",
+          "default": false,
+          "help": "Replace with draw for SideSelection. Default: False.",
+          "primary": true
+        },
+        {
+          "name": "draw_minimum",
+          "title": "Draw minimum",
+          "required": false,
+          "kind": "number",
+          "default": 0.3,
+          "help": "Draw minimum for SideSelection. Default: 0.3.",
+          "step": "any",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.ScaleReview": {
+      "id": "evaluation.ScaleReview",
+      "title": "ScaleReview",
+      "category": "staking_replay",
+      "description": "ScaleReview(candidates: tuple, boundaries: tuple = (), timezone: str = 'UTC', interval_months: int | None = None, first_review: str | None = None, window: str = 'expanding', minimum_settled: int = 1, minimum_improvement: float = 0.0, max_drawdown: float | None = None, max_exposure_fraction: float | None = None)",
+      "fields": [
+        {
+          "name": "candidates",
+          "title": "Candidates",
+          "required": true,
+          "kind": "list",
+          "help": "Candidates for ScaleReview. Optional; leave disabled to use the standard behavior.",
+          "primary": true,
+          "item": {
+            "kind": "number",
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "name": "boundaries",
+          "title": "Boundaries",
+          "required": false,
+          "kind": "list",
+          "default": [],
+          "help": "Boundaries for ScaleReview. Default: [].",
+          "primary": true,
+          "item": {
+            "kind": "text"
+          }
+        },
+        {
+          "name": "timezone",
+          "title": "Timezone",
+          "required": false,
+          "kind": "text",
+          "default": "UTC",
+          "help": "Timezone for ScaleReview. Default: UTC.",
+          "primary": true
+        },
+        {
+          "name": "interval_months",
+          "title": "Interval months",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Interval months for ScaleReview. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "first_review",
+          "title": "First review",
+          "required": false,
+          "kind": "text",
+          "default": null,
+          "help": "First review for ScaleReview. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "window",
+          "title": "Window",
+          "required": false,
+          "kind": "select",
+          "default": "expanding",
+          "help": "Number of eligible past observations in the rolling window. Example: 5 uses the last five matches; a League source can use rounds or days.",
+          "primary": true,
+          "choices": [
+            "expanding",
+            "last_window"
+          ]
+        },
+        {
+          "name": "minimum_settled",
+          "title": "Minimum settled",
+          "required": false,
+          "kind": "number",
+          "default": 1,
+          "help": "Minimum settled for ScaleReview. Default: 1.",
+          "step": 1,
+          "primary": true
+        },
+        {
+          "name": "minimum_improvement",
+          "title": "Minimum improvement",
+          "required": false,
+          "kind": "number",
+          "default": 0.0,
+          "help": "Minimum improvement for ScaleReview. Default: 0.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "max_drawdown",
+          "title": "Max drawdown",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Max drawdown for ScaleReview. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "max_exposure_fraction",
+          "title": "Max exposure fraction",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Max exposure fraction for ScaleReview. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.InitialScale": {
+      "id": "evaluation.InitialScale",
+      "title": "InitialScale",
+      "category": "staking_replay",
+      "description": "InitialScale(method: str = 'reference_price', target_units: float = 1.0, reference_odds: float = 2.0, forecasts_path: str | None = None, outcomes_path: str | None = None, proxy_population: str | None = None, calibration: xdiyo_analytics.evaluation.staking_review.ScaleReview | None = None)",
+      "fields": [
+        {
+          "name": "method",
+          "title": "Method",
+          "required": false,
+          "kind": "select",
+          "default": "reference_price",
+          "help": "Association measure used to rank features by absolute strength.",
+          "primary": true,
+          "choices": [
+            "reference_price",
+            "selected_odds",
+            "odds_only_proxy",
+            "selected_outcomes"
+          ]
+        },
+        {
+          "name": "target_units",
+          "title": "Target units",
+          "required": false,
+          "kind": "number",
+          "default": 1.0,
+          "help": "Target units for InitialScale. Default: 1.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "reference_odds",
+          "title": "Reference odds",
+          "required": false,
+          "kind": "number",
+          "default": 2.0,
+          "help": "Reference odds for InitialScale. Default: 2.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "forecasts_path",
+          "title": "Forecasts path",
+          "required": false,
+          "kind": "text",
+          "default": null,
+          "help": "Forecasts path for InitialScale. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "outcomes_path",
+          "title": "Outcomes path",
+          "required": false,
+          "kind": "text",
+          "default": null,
+          "help": "Outcomes path for InitialScale. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "proxy_population",
+          "title": "Proxy population",
+          "required": false,
+          "kind": "text",
+          "default": null,
+          "help": "Proxy population for InitialScale. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "calibration",
+          "title": "Calibration",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Optional calibration fitted on a separate chronological training tail, excluded from base model/scaler fitting and feature selection. Choose probability input for existing classifiers, or binary SVC decision margins with internal probabilities disabled and explicit label availability.",
+          "components": [
+            "evaluation.ScaleReview"
+          ],
+          "initial_component": "evaluation.ScaleReview",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.StakingReplay": {
+      "id": "evaluation.StakingReplay",
+      "title": "StakingReplay",
+      "category": "staking_replay",
+      "description": "StakingReplay(forecasts_path: str, outcomes_path: str, variants: dict, selection: xdiyo_analytics.evaluation.staking_stream.SideSelection | None = None, initial_capital: float = 250.0, currency: str = 'u', paired_samples: int = 0, seed: int = 0, pool_streams: bool = False)",
+      "fields": [
+        {
+          "name": "forecasts_path",
+          "title": "Forecasts path",
+          "required": true,
+          "kind": "text",
+          "help": "Forecasts path for StakingReplay. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "outcomes_path",
+          "title": "Outcomes path",
+          "required": true,
+          "kind": "text",
+          "help": "Outcomes path for StakingReplay. Optional; leave disabled to use the standard behavior.",
+          "primary": true
+        },
+        {
+          "name": "variants",
+          "title": "Variants",
+          "required": true,
+          "kind": "map",
+          "help": "Variants for StakingReplay. Optional; leave disabled to use the standard behavior.",
+          "primary": true,
+          "item": {
+            "kind": "component",
+            "components": [
+              "evaluation.StakingVariant"
+            ],
+            "initial_component": "evaluation.StakingVariant"
+          }
+        },
+        {
+          "name": "selection",
+          "title": "Selection",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Choose the desired bet outcome or optimizer selection strategy.",
+          "primary": true,
+          "components": [
+            "evaluation.SideSelection"
+          ],
+          "initial_component": "evaluation.SideSelection"
+        },
+        {
+          "name": "initial_capital",
+          "title": "Initial capital",
+          "required": false,
+          "kind": "number",
+          "default": 250.0,
+          "help": "Initial capital for StakingReplay. Default: 250.0.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "currency",
+          "title": "Currency",
+          "required": false,
+          "kind": "text",
+          "default": "u",
+          "help": "Declare stable research currency/units and either realized_wealth or available_cash as the sizing basis. Illustrative settings are not real-money instructions.",
+          "primary": true
+        },
+        {
+          "name": "paired_samples",
+          "title": "Paired samples",
+          "required": false,
+          "kind": "number",
+          "default": 0,
+          "help": "Paired samples for StakingReplay. Default: 0.",
+          "step": 1,
+          "primary": true
+        },
+        {
+          "name": "seed",
+          "title": "Seed",
+          "required": false,
+          "kind": "number",
+          "default": 0,
+          "help": "Seed used for reproducible optimization attempts.",
+          "step": 1,
+          "primary": true
+        },
+        {
+          "name": "pool_streams",
+          "title": "Pool streams",
+          "required": false,
+          "kind": "boolean",
+          "default": false,
+          "help": "Pool streams for StakingReplay. Default: False.",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "evaluation.StakingVariant": {
+      "id": "evaluation.StakingVariant",
+      "title": "StakingVariant",
+      "category": "staking_replay",
+      "description": "StakingVariant(policy: object, replay_setting: str = 'native', initial_scale: xdiyo_analytics.evaluation.staking_recipe.InitialScale | None = None, review: xdiyo_analytics.evaluation.staking_review.ScaleReview | None = None, risk_limits: object = None)",
+      "fields": [
+        {
+          "name": "policy",
+          "title": "Policy",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "warmup",
+            "rating"
+          ],
+          "help": "Optional prior-seeded EMA and handoff to ordinary rolling calculations.",
+          "components": [
+            "evaluation.FixedStake",
+            "evaluation.FixedFraction",
+            "evaluation.FractionalKelly",
+            "evaluation.UnitImpact",
+            "evaluation.DiscreteLadder",
+            "evaluation.CubicLadder"
+          ],
+          "initial_component": "evaluation.FixedStake",
+          "primary": true
+        },
+        {
+          "name": "replay_setting",
+          "title": "Replay setting",
+          "required": false,
+          "kind": "select",
+          "default": "native",
+          "help": "Replay setting for StakingVariant. Default: native.",
+          "primary": true,
+          "choices": [
+            "native",
+            "archive_discrete_funded",
+            "archive_discrete_unconstrained",
+            "archive_cubic_funded"
+          ]
+        },
+        {
+          "name": "initial_scale",
+          "title": "Initial scale",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Initial scale for StakingVariant. Optional; leave disabled to use the standard behavior.",
+          "primary": true,
+          "components": [
+            "evaluation.InitialScale"
+          ],
+          "initial_component": "evaluation.InitialScale"
+        },
+        {
+          "name": "review",
+          "title": "Review",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Review for StakingVariant. Optional; leave disabled to use the standard behavior.",
+          "primary": true,
+          "components": [
+            "evaluation.ScaleReview"
+          ],
+          "initial_component": "evaluation.ScaleReview"
+        },
+        {
+          "name": "risk_limits",
+          "title": "Risk limits",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Risk limits for StakingVariant. Optional; leave disabled to use the standard behavior.",
+          "primary": true,
+          "components": [
+            "evaluation.RiskLimits"
+          ],
+          "initial_component": "evaluation.RiskLimits"
         }
       ],
       "accepts_extra": false

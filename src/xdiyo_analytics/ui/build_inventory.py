@@ -973,6 +973,8 @@ def build():
     result=dict(version=1,components=components,stages=stages,metrics=metrics)
     from .composition_inventory import decorate as composition_widgets
     composition_widgets(components)
+    from .staking import decorate as staking_widgets
+    staking_widgets(components)
     from .graph_inventory import decorate as graph_widgets
     graph_widgets(components, stages)
     for key in ('features.DerivedStandings', 'features.SeasonCountdown', 'input.StandingsRun'):

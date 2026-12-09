@@ -50,6 +50,9 @@ def read_recipe(path):
 
 
 def validate_recipe(recipe):
+    if isinstance(recipe, dict) and recipe.get('kind') == 'staking_replay':
+        from .staking import validate_staking_recipe
+        return validate_staking_recipe(recipe)
     if not isinstance(recipe, dict) or recipe.get('version') != 1:
         raise ValueError('Choose a version 1 experiment recipe.')
     if not isinstance(recipe.get('name'), str) or not recipe['name'].strip():
@@ -174,6 +177,8 @@ def catalog_for_ui():
                          description='Native composition. Put preprocessing and calibration inside each child; disable top-level preprocessors and adapter overrides.')
     catalog.register('composition.CompositeSerializer', CompositeSerializer, category='training')
     from ..evaluation import stake_policy as stakes
+    from .staking import register_staking
+    register_staking(catalog)
     from ..evaluation.decision_layer import DecisionLayer, LearnedGate
     for name in ('FixedStake', 'FixedFraction', 'FractionalKelly', 'ModelProbabilitySource', 'HistoricalRateSource', 'RiskLimits', 'StakeContext', 'LearnedAllocation'):
         catalog.register('evaluation.' + name, getattr(stakes,name), category='allocation')
@@ -789,6 +794,9 @@ def _preparation_settings(recipe, catalog):
 
 
 def run_recipe(recipe, *, prepared=None, catalog=None):
+    if recipe.get('kind') == 'staking_replay':
+        replay = validate_recipe(recipe)['replay']
+        return (catalog or catalog_for_ui()).build(replay).run(recipe['name'])
     from ..experiments.football import FootballExperiment, RefitPolicy
     from ..analysis import PreTrainingAnalysis, PostTrainingAnalysis
     from ..selection import ModelSelection
@@ -896,6 +904,9 @@ def predict_recipe(recipe, *, catalog=None):
 def export_python(recipe):
     """Executable, inspectable Python; no string interpolation into Python code."""
     payload = json.dumps(validate_recipe(recipe), indent=2, ensure_ascii=False)
+    if recipe.get('kind') == 'staking_replay':
+        return ('import json\nfrom xdiyo_analytics.ui import run_recipe\n'
+                f'recipe = json.loads({payload!r})\nresult = run_recipe(recipe)\nresult.show()\n')
     return ('import json\nfrom xdiyo_analytics.ui import prepare_recipe, run_recipe\n\n'
             f'recipe = json.loads({payload!r})\n\n'
             'prepared = prepare_recipe(recipe)\n'
@@ -911,4 +922,5 @@ def export_notebook(recipe):
             'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}},
             'cells': [{'cell_type': 'markdown', 'metadata': {}, 'source': ['# ' + recipe['name']]},
                       *[{'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': text.splitlines(True)}
-                        for text in (before, 'prepared.dataset.X.head()\n', marker + after)]]}
+                        for text in ([before, marker + after] if recipe.get('kind') == 'staking_replay'
+                                     else [before, 'prepared.dataset.X.head()\n', marker + after])]]}

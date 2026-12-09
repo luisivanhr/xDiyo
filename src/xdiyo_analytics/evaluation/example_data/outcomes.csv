@@ -1,0 +1,8 @@
+event_id,available_at,outcome
+forecasts0,2023-08-01T05:00:00+00:00,H
+forecasts1,2023-08-02T05:00:00+00:00,H
+forecasts2,2024-07-01T07:00:00+00:00,A
+forecasts3,2024-07-01T05:00:00+00:00,void
+forecasts4,2024-07-16T05:00:00+00:00,H
+forecasts5,2024-08-01T05:00:00+00:00,H
+forecasts6,2025-07-02T05:00:00+00:00,A

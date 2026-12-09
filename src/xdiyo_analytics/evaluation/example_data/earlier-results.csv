@@ -1,0 +1,4 @@
+event_id,available_at,outcome
+earlier0,2022-07-01T05:00:00+00:00,H
+earlier1,2022-08-01T05:00:00+00:00,H
+earlier2,2022-08-04T07:00:00+00:00,A

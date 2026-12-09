@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staking replay · xDiyo</title><link rel="stylesheet" href="/report.css"><link rel="stylesheet" href="/style.css"></head>
+<body><aside><div class="brand">Football experiments</div><nav><a id="builder">Experiment builder</a></nav><div class="sidebar-bottom">
+<button id="open">Open saved recipe</button><button id="import">Import recipe</button><input id="file" type="file" accept=".json" hidden>
+<button id="save">Save recipe</button><button id="download">Download JSON</button>
+<button id="python">Export Python</button><button id="notebook">Export notebook</button></div></aside>
+<main><header class="page-header"><h1>Staking replay</h1><button id="run" class="primary">Run replay</button></header>
+<p id="status" role="status" aria-live="polite"></p><section class="section"><label>Example recipe <select id="examples"></select></label>
+<label>Recipe name <input id="name"></label></section><section id="editor"></section><div id="result"></div></main>
+<dialog id="saved"><h2>Saved staking recipes</h2><div id="saved-list"></div><form method="dialog"><button>Close</button></form></dialog>
+<script type="module" src="/staking.js"></script></body></html>

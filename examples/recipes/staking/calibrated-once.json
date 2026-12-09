@@ -1,0 +1,38 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Calibrated once",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Calibrated once": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "initial_scale": {
+              "component": "evaluation.InitialScale",
+              "params": {
+                "method": "selected_odds",
+                "forecasts_path": "example:earlier.csv"
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

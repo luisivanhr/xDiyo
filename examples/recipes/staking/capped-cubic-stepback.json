@@ -1,0 +1,33 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Capped cubic stepback",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Capped cubic stepback": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.CubicLadder",
+              "params": {
+                "cap": 64,
+                "stepback": true,
+                "width": 0.1
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

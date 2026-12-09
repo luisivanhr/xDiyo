@@ -20,6 +20,8 @@ from .schema import stage_schema
 
 def _result_report(result, recipe):
     """Refresh local badge presentation without fitting or changing saved results."""
+    if recipe.get('kind') == 'staking_replay':
+        return result
     from dataclasses import replace
     from ..reporting import TeamCatalog
     from ..experiments.legacy import StoredHTMLReport
@@ -156,6 +158,15 @@ class BuilderState:
 
     def recipe_paths(self, recipe):
         recipe = validate_recipe(recipe)
+        if recipe.get('kind') == 'staking_replay':
+            params = recipe['replay']['params']
+            inputs = [params] + [v['params']['initial_scale']['params'] for v in params['variants'].values()
+                                  if v['params'].get('initial_scale')]
+            for source in inputs:
+                for key in ('forecasts_path','outcomes_path'):
+                    if source.get(key) and not str(source[key]).startswith('example:'):
+                        source[key] = str(self.resolve(source[key]))
+            return recipe
         # Resolve known paths without chdir (which would affect notebook threads).
         recipe['data']['data_root'] = str(self.resolve(recipe['data']['data_root']))
         recipe['output_dir'] = str(self.resolve(recipe.get('output_dir', 'experiments')))
@@ -192,7 +203,13 @@ class BuilderState:
             job.update(status='running', message={'prepare': 'Loading histories and preparing features and folds',
                        'run': 'Preparing, fitting and generating reports', 'predict': 'Loading saved model and aligning fixtures'}[action])
             try:
-                if action == 'prepare':
+                if job['recipe'].get('kind') == 'staking_replay':
+                    if action != 'run':
+                        raise ValueError('Choose Run replay for an offline staking recipe.')
+                    job['message'] = 'Replaying archived offers and released outcomes'
+                    job['object'] = run_recipe(job['recipe'],catalog=self.catalog)
+                    self._report(job)
+                elif action == 'prepare':
                     result = prepare_recipe(job['recipe'], catalog=self.catalog)
                     job['object'] = result
                     job['preview'] = _preparation_preview(result)
@@ -294,6 +311,9 @@ class BuilderState:
             self.retained_payload_bytes = max(0, total)
 
     def dispatch(self, route, request):
+        if route == 'staking-examples':
+            from .staking_examples import examples
+            return examples()
         if route in ('native-discover','native-select','native-preflight'):
             from ..data import NativeLibrary
             library = NativeLibrary(self.resolve(request['root']))
@@ -455,8 +475,14 @@ class BuilderState:
             temporary.replace(path)
             return {'path': str(path)}
         if route == 'recipes':
-            return {'recipes': [{'file': p.name, 'name': json.loads(p.read_text(encoding='utf-8'))['name']}
-                                for p in sorted(self.recipes.glob('*.json'))]}
+            recipes = []
+            for p in sorted(self.recipes.glob('*.json')):
+                saved = json.loads(p.read_text(encoding='utf-8'))
+                row = {'file': p.name, 'name': saved['name']}
+                if 'kind' in saved:
+                    row['kind'] = saved['kind']
+                recipes.append(row)
+            return {'recipes': recipes}
         if route == 'open':
             name = request['file']
             if Path(name).name != name or not name.endswith('.json'):
@@ -554,7 +580,7 @@ def launch_ui(workspace='.', *, port=0, open_browser=True, catalog=None, retenti
             if name == 'report.css':
                 from ..reporting.viewer import CSS
                 return self.respond(CSS.encode(), content_type='text/css')
-            if name not in ('index.html', 'app.js', 'forms.js', 'feature-bundles.js', 'named-data.js', 'grid-fields.js', 'style.css'):
+            if name not in ('index.html', 'staking.html', 'staking.js', 'app.js', 'forms.js', 'feature-bundles.js', 'named-data.js', 'grid-fields.js', 'style.css'):
                 return self.respond({'error': 'Not found'}, 404)
             self.respond((assets / name).read_bytes(), content_type=mimetypes.guess_type(name)[0] or 'text/plain')
 

@@ -1,0 +1,4 @@
+event_id,query_id,decision_at,kickoff_at,quote_at,probability_issued_at,probability_provenance,p_H,p_D,p_A,o_H,o_D,o_A,prediction_origin,trained_through
+earlier0,query-earlier0,2022-07-01T00:00:00+00:00,2022-07-01T02:00:00+00:00,2022-06-30T23:00:00+00:00,2022-06-30T22:00:00+00:00,illustrative chronological forecast,0.6,0.2,0.2,2.0,3.9,4.1,chronological_oof,2022-06-01T00:00:00+00:00
+earlier1,query-earlier1,2022-08-01T00:00:00+00:00,2022-08-01T02:00:00+00:00,2022-07-31T23:00:00+00:00,2022-07-31T22:00:00+00:00,illustrative chronological forecast,0.6,0.2,0.2,1.8,3.9,4.1,chronological_oof,2022-06-01T00:00:00+00:00
+earlier2,query-earlier2,2022-08-02T00:00:00+00:00,2022-08-02T02:00:00+00:00,2022-08-01T23:00:00+00:00,2022-08-01T22:00:00+00:00,illustrative chronological forecast,0.6,0.2,0.2,2.4,3.9,4.1,chronological_oof,2022-06-01T00:00:00+00:00

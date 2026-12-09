@@ -1,0 +1,69 @@
+{
+  "reference_sha256": "c667a025c7d6c49bdaaf03d54c59b91f93a39b59df8532a9b27cc03000acae6a",
+  "paths": [
+    {
+      "policy": "ladder_64_stepback",
+      "eligible": 2279,
+      "funded": 2279,
+      "net_pnl": -3.83,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_64_stepback_funded",
+      "eligible": 2279,
+      "funded": 2279,
+      "net_pnl": -3.8300000000002967,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_64_sticky",
+      "eligible": 2279,
+      "funded": 2279,
+      "net_pnl": 3947.14,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_64_sticky_funded",
+      "eligible": 2279,
+      "funded": 2240,
+      "net_pnl": 4315.330285714279,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_open_stepback",
+      "eligible": 2279,
+      "funded": 2279,
+      "net_pnl": -3.83,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_open_stepback_funded",
+      "eligible": 2279,
+      "funded": 2279,
+      "net_pnl": -3.8300000000002967,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_open_sticky",
+      "eligible": 2279,
+      "funded": 2279,
+      "net_pnl": -21972169.98,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    },
+    {
+      "policy": "ladder_open_sticky_funded",
+      "eligible": 2279,
+      "funded": 413,
+      "net_pnl": -250.0,
+      "daily_marks": 1418,
+      "settlement_timestamps": 1915
+    }
+  ]
+}

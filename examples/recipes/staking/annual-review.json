@@ -1,0 +1,45 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Annual review",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Annual review": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "review": {
+              "component": "evaluation.ScaleReview",
+              "params": {
+                "candidates": [
+                  0.004,
+                  0.008,
+                  0.016
+                ],
+                "boundaries": [
+                  "2024-07-01",
+                  "2025-07-01"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

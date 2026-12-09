@@ -1,0 +1,33 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Uncapped stepback archive funded",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Uncapped stepback archive funded": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.DiscreteLadder",
+              "params": {
+                "cap": null,
+                "stepback": true
+              }
+            },
+            "replay_setting": "archive_discrete_funded"
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

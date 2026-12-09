@@ -8,6 +8,8 @@ Explore [binned rolling aggregations](docs/analytics/binned-aggregation/README.m
 
 Use the [experiment builder](docs/analytics/ui.md) to configure the analytics pipeline through a local UI with the same visual style as its reports. [Notebook 17](notebooks/17_experiment_builder.ipynb) launches it or embeds it in a notebook.
 
+Open **Staking replay** in the builder to compare archived tickets under flat, Kelly, unit-impact and ladder policies. The [staking recipes and development checks](examples/recipes/staking/README.md) include the archived Compact46 comparison.
+
 ```python
 from xdiyo_analytics.ui import launch_ui
 

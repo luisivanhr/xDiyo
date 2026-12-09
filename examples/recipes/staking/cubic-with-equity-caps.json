@@ -1,0 +1,36 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Cubic with equity caps",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Cubic with equity caps": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.CubicLadder",
+              "params": {}
+            },
+            "risk_limits": {
+              "component": "evaluation.RiskLimits",
+              "params": {
+                "per_ticket_fraction": 0.02,
+                "reserve_fraction": 0.15
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

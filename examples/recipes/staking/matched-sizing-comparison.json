@@ -1,0 +1,154 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Matched sizing comparison",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Flat 1u": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.FixedStake",
+              "params": {
+                "amount": 1,
+                "currency": "u"
+              }
+            }
+          }
+        },
+        "Unit impact fixed initial capital": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008,
+                "amount_basis": "initial_capital"
+              }
+            }
+          }
+        },
+        "Unit impact compounded": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            }
+          }
+        },
+        "Calibrated once": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "initial_scale": {
+              "component": "evaluation.InitialScale",
+              "params": {
+                "method": "selected_odds",
+                "forecasts_path": "example:earlier.csv"
+              }
+            }
+          }
+        },
+        "Outcome calibration once": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "initial_scale": {
+              "component": "evaluation.InitialScale",
+              "params": {
+                "method": "selected_outcomes",
+                "forecasts_path": "example:earlier.csv",
+                "outcomes_path": "example:earlier-results.csv",
+                "calibration": {
+                  "component": "evaluation.ScaleReview",
+                  "params": {
+                    "candidates": [
+                      0.004,
+                      0.008,
+                      0.016
+                    ],
+                    "boundaries": [
+                      "2024-07-01",
+                      "2025-07-01"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Annual review": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "review": {
+              "component": "evaluation.ScaleReview",
+              "params": {
+                "candidates": [
+                  0.004,
+                  0.008,
+                  0.016
+                ],
+                "boundaries": [
+                  "2024-07-01",
+                  "2025-07-01"
+                ]
+              }
+            }
+          }
+        },
+        "Monthly review": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "review": {
+              "component": "evaluation.ScaleReview",
+              "params": {
+                "candidates": [
+                  0.004,
+                  0.008,
+                  0.016
+                ],
+                "first_review": "2024-07-01",
+                "interval_months": 1
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

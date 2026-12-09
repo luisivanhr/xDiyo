@@ -1,0 +1,108 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Compact46 development",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "Euro13-leaderboard-complete.zip",
+      "outcomes_path": "",
+      "variants": {
+        "flat": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.FixedStake",
+              "params": {
+                "amount": 1,
+                "currency": "u"
+              }
+            }
+          }
+        },
+        "initial": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008,
+                "amount_basis": "initial_capital"
+              }
+            }
+          }
+        },
+        "compounded": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            }
+          }
+        },
+        "annual": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "review": {
+              "component": "evaluation.ScaleReview",
+              "params": {
+                "candidates": [
+                  0.004,
+                  0.008,
+                  0.016
+                ],
+                "boundaries": [
+                  "2023-07-01",
+                  "2024-07-01",
+                  "2025-07-01"
+                ],
+                "minimum_settled": 30
+              }
+            }
+          }
+        },
+        "monthly": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "review": {
+              "component": "evaluation.ScaleReview",
+              "params": {
+                "candidates": [
+                  0.004,
+                  0.008,
+                  0.016
+                ],
+                "first_review": "2023-07-01",
+                "interval_months": 1,
+                "minimum_settled": 30
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      },
+      "seed": 17,
+      "paired_samples": 2000
+    }
+  }
+}

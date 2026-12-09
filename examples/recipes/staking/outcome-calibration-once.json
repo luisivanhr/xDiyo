@@ -1,0 +1,53 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Outcome calibration once",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Outcome calibration once": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.UnitImpact",
+              "params": {
+                "b": 0.008
+              }
+            },
+            "initial_scale": {
+              "component": "evaluation.InitialScale",
+              "params": {
+                "method": "selected_outcomes",
+                "forecasts_path": "example:earlier.csv",
+                "outcomes_path": "example:earlier-results.csv",
+                "calibration": {
+                  "component": "evaluation.ScaleReview",
+                  "params": {
+                    "candidates": [
+                      0.004,
+                      0.008,
+                      0.016
+                    ],
+                    "boundaries": [
+                      "2024-07-01",
+                      "2025-07-01"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

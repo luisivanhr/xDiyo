@@ -16,6 +16,9 @@ class StakeContext:
     time: object
     basis: str = 'realized_wealth'
     open_exposure: tuple = ()
+    initial_capital: float | None = None
+    settled_profit: float | None = None
+    peak_settled_profit: float | None = None
 
     def __post_init__(self):
         if not self.currency or self.basis not in {'realized_wealth', 'available_cash'}:
@@ -200,6 +203,8 @@ class RiskLimits:
     per_ticket: float | None = None
     exposure_caps: tuple = ()
     rounding: float = .01
+    per_ticket_fraction: float | None = None
+    reserve_fraction: float | None = None
 
     def project(self, amounts, batch, context):
         frame = batch.frame
@@ -209,6 +214,18 @@ class RiskLimits:
         if not np.isfinite(amounts).all() or (amounts < 0).any() or not np.isfinite(self.rounding) or self.rounding <= 0:
             raise ValueError('Invalid allocations or rounding quantum.')
         caps = [(np.ones(len(frame), dtype=bool), context.available_cash, 'available_cash')]
+        clipped = False
+        for fraction in (self.per_ticket_fraction, self.reserve_fraction):
+            if fraction is not None and (not np.isfinite(fraction) or not 0 <= fraction <= 1):
+                raise ValueError('Equity risk fractions must be finite and in [0, 1].')
+        if self.per_ticket_fraction is not None:
+            cap = context.bankroll * self.per_ticket_fraction
+            clipped = bool((amounts > cap).any())
+            amounts = amounts.clip(upper=cap)
+        if self.reserve_fraction is not None:
+            reserved = context.bankroll - context.available_cash
+            remaining = max(0., context.bankroll * self.reserve_fraction - reserved)
+            caps.append((np.ones(len(frame), dtype=bool), remaining, 'reserve_fraction'))
         if self.per_ticket is not None:
             if not np.isfinite(self.per_ticket) or self.per_ticket < 0:
                 raise ValueError('Invalid per-ticket cap.')
@@ -231,7 +248,7 @@ class RiskLimits:
                 opened = sum(v for col, k, v in context.open_exposure if col == column and k == key)
                 mask = frame[column].map(lambda values: key in values if isinstance(values, tuple) else values == key).to_numpy()
                 caps.append((mask, max(0., limit-opened), f'{column}:{key}'))
-        scale, reasons = 1., []
+        scale, reasons = 1., ['per_ticket_fraction'] if clipped else []
         for mask, limit, reason in caps:
             total = fsum(amounts.iloc[np.flatnonzero(mask)])
             if not np.isfinite(total):

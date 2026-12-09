@@ -9,6 +9,10 @@ from .decision_layer import FrozenTable, DecisionContext, DecisionLayer, Decisio
 from .quote_availability import QuoteAvailability
 from .stake_policy import StakeContext, StakePolicy, AllocationResult, FixedStake, FixedFraction, FractionalKelly, RiskLimits, ModelProbabilitySource, HistoricalRateSource, LearnedAllocation, allocate_batch
 from .bankroll import BankrollLedger, BankrollResult, replay_bankroll, settlements_from_legs
+from .staking import UnitImpact, DiscreteLadder, CubicLadder
+from .staking_stream import SideSelection, select_tickets, ticket_settlements, sizing_diagnostic
+from .staking_review import ScaleReview
+from .staking_recipe import InitialScale, StakingReplay, StakingVariant
 from .temporal_provenance import bind_forecasts, validate_frame, require_verified_comparison, save_temporal_table, load_temporal_table, inspect_certificate
 
 __all__ = ["AllCombinations", "preview_combinations", "BinaryDrawThreshold", "Parlay", "BetSlip", "MultiBet", "compose_bets", "Metric", "MetricDefinition", "evaluate_metrics", "list_metrics", "register_metric", "BetSpec", "evaluate_bets",
@@ -18,3 +22,5 @@ __all__ += ['QuoteAvailability','FrozenTable','DecisionContext','DecisionLayer',
             'RiskLimits','ModelProbabilitySource','HistoricalRateSource','LearnedAllocation','allocate_batch',
             'BankrollLedger','BankrollResult','replay_bankroll','settlements_from_legs']
 __all__ += ['bind_forecasts','validate_frame','require_verified_comparison','save_temporal_table','load_temporal_table','inspect_certificate']
+__all__ += ['UnitImpact','DiscreteLadder','CubicLadder','SideSelection','ScaleReview',
+            'InitialScale','StakingReplay','StakingVariant','select_tickets','ticket_settlements','sizing_diagnostic']

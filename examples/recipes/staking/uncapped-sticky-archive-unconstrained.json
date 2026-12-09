@@ -1,0 +1,33 @@
+{
+  "kind": "staking_replay",
+  "version": 1,
+  "name": "Uncapped sticky archive unconstrained",
+  "replay": {
+    "component": "evaluation.StakingReplay",
+    "params": {
+      "forecasts_path": "example:forecasts.csv",
+      "outcomes_path": "example:outcomes.csv",
+      "variants": {
+        "Uncapped sticky archive unconstrained": {
+          "component": "evaluation.StakingVariant",
+          "params": {
+            "policy": {
+              "component": "evaluation.DiscreteLadder",
+              "params": {
+                "cap": null,
+                "stepback": false
+              }
+            },
+            "replay_setting": "archive_discrete_unconstrained"
+          }
+        }
+      },
+      "selection": {
+        "component": "evaluation.SideSelection",
+        "params": {
+          "draw_veto": 0.24
+        }
+      }
+    }
+  }
+}

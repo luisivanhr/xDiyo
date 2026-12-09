@@ -9,7 +9,7 @@ def decorate(components):
         'weighting':['weighting.ClassWeightPolicy'],
         'base':['composition.ModelNode'], 'ticket_gate':['evaluation.DecisionLayer'],
         'quote_availability':['evaluation.QuoteAvailability'],
-        'stake_policy':['evaluation.FixedStake','evaluation.FixedFraction','evaluation.FractionalKelly','evaluation.LearnedAllocation'],
+        'stake_policy':['evaluation.FixedStake','evaluation.FixedFraction','evaluation.FractionalKelly','evaluation.UnitImpact','evaluation.DiscreteLadder','evaluation.CubicLadder','evaluation.LearnedAllocation'],
         'stake_context':['evaluation.StakeContext'], 'risk_limits':['evaluation.RiskLimits'],
         'probability_source':['evaluation.ModelProbabilitySource','evaluation.HistoricalRateSource'],
     }
