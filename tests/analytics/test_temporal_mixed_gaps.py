@@ -22,6 +22,9 @@ def seasons(*, layout="match", independent_rounds=False, postpone=False):
     result = dataset(layout=layout, shuffle=True, specs=specs)
     result.metadata["source_season"] = result.metadata.season_id.map(
         lambda value: f"{20 + value % 100}_{21 + value % 100}")
+    # These two leagues share six verified year pairs, despite their twelve distinct native IDs.
+    result.metadata["experiment_season"] = result.metadata.season_id.map(
+        lambda value: f"{2020 + value % 100}/{2021 + value % 100}")
     return result
 
 
@@ -32,6 +35,8 @@ def test_pooled_source_seasons_and_explicit_league_seasons(layout, window):
     pooled = TemporalSplit(4, unit="seasons", window=window).folds(data)
     separate = TemporalSplit(4, unit="league_seasons", window=window).folds(data)
     assert len(pooled) == 2
+    legacy = TemporalSplit(4, unit="seasons", block_by="source_season", window=window).folds(data)
+    assert [(tuple(f.train), tuple(f.test)) for f in pooled] == [(tuple(f.train), tuple(f.test)) for f in legacy]
     assert len(separate) == 4
     for index, fold in enumerate(pooled):
         train, test = [data.metadata.iloc[rows] for rows in (fold.train, fold.test)]
