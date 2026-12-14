@@ -146,6 +146,8 @@ class BuilderState:
         self.catalog = catalog
         self.token = secrets.token_urlsafe(32)
         self.jobs = {}
+        from .saved_reports import ReportSession
+        self.saved_reports = ReportSession()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='football-ui')
         self.recipes = self.workspace / 'experiments' / '_recipes'
         self.discovery_cache = {}
@@ -312,6 +314,17 @@ class BuilderState:
             self.retained_payload_bytes = max(0, total)
 
     def dispatch(self, route, request):
+        if route == 'saved-runs':
+            from .saved_reports import saved_runs
+            return saved_runs(self.workspace)
+        if route in ('saved-open', 'saved-config', 'saved-render'):
+            from ..reporting.saved import report_config
+            config = report_config(request.get("config"))
+            if route == 'saved-config':
+                return config
+            if route == 'saved-open':
+                return self.saved_reports.prepare([self.resolve(p) for p in request['inputs']], config)
+            return self.saved_reports.render(request['token'], config)
         if route == 'staking-examples':
             from .staking_examples import examples
             return examples()
@@ -587,7 +600,7 @@ def launch_ui(workspace='.', *, port=0, open_browser=True, catalog=None, retenti
             if name == 'report.css':
                 from ..reporting.viewer import CSS
                 return self.respond(CSS.encode(), content_type='text/css')
-            if name not in ('index.html', 'staking.html', 'staking.js', 'app.js', 'forms.js', 'feature-bundles.js', 'named-data.js', 'grid-fields.js', 'style.css'):
+            if name not in ('index.html', 'staking.html', 'staking.js', 'reports.html', 'reports.js', 'app.js', 'forms.js', 'feature-bundles.js', 'named-data.js', 'grid-fields.js', 'style.css'):
                 return self.respond({'error': 'Not found'}, 404)
             self.respond((assets / name).read_bytes(), content_type=mimetypes.guess_type(name)[0] or 'text/plain')
 
@@ -616,7 +629,10 @@ def launch_ui(workspace='.', *, port=0, open_browser=True, catalog=None, retenti
                     raise ValueError('Request exceeds 10 MB.')
                 request = json.loads(self.rfile.read(length))
                 route = urlparse(self.path).path.removeprefix('/api/')
-                self.respond(state.dispatch(route, request))
+                result = state.dispatch(route, request)
+                if route == "saved-render":
+                    return self.respond(result.encode("utf-8"), content_type="text/html")
+                self.respond(result)
             except Exception as exc:
                 self.respond({'error': f'{type(exc).__name__}: {exc}'}, 400)
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)

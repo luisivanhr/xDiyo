@@ -1,0 +1,40 @@
+{
+  "schema_version": "xdiyo.report/v1",
+  "preset": "gat_heads",
+  "blocks": [
+    {
+      "id": "Bankroll comparison",
+      "columns": [
+        {
+          "field": "profit",
+          "digits": 2
+        }
+      ],
+      "sort": [
+        {
+          "field": "policy"
+        },
+        {
+          "field": "profit",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "Pooled forecasts",
+      "columns": [
+        {
+          "field": "rps",
+          "label": "RPS",
+          "digits": 6
+        }
+      ],
+      "sort": [
+        {
+          "field": "log_loss",
+          "direction": "asc"
+        }
+      ]
+    }
+  ]
+}

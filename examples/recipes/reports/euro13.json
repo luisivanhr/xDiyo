@@ -1,0 +1,31 @@
+{
+  "schema_version": "xdiyo.report/v1",
+  "preset": "euro13",
+  "blocks": [
+    {
+      "id": "Leaderboard",
+      "page_size": 50,
+      "columns": [
+        {
+          "field": "pnl",
+          "digits": 2
+        }
+      ],
+      "sort": [
+        {
+          "field": "pnl",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "Forecast metrics",
+      "sort": [
+        {
+          "field": "log_loss",
+          "direction": "asc"
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import {tunableFields} from './grid-fields.js';
 import {el,clone,configure,configureOdds,discovered,fieldsEditor,componentEditor,mapEditor,listEditor,valueEditor,spec,makeNode,featureMapEditor} from './forms.js';
 
 document.querySelector('#staking-link').hash=location.hash;
+document.querySelector('#reports-link').hash=location.hash;
 function openStaking(value){if(value.kind!=='staking_replay')return false;sessionStorage.setItem('staking-open',JSON.stringify(value));location.assign('/staking.html'+location.hash);return true;}
 const token=location.hash.slice(1), content=document.querySelector('#content'), notification=document.querySelector('#notification');
 let catalog,recipe,stage='data',job=null,dirty=false;

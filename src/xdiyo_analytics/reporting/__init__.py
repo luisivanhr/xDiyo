@@ -35,3 +35,6 @@ __all__ += ["GraphStatisticsReporter"]
 
 from .binned import binned_explorer
 __all__ += ['binned_explorer']
+
+from .saved import SavedResults, load_saved_results, report_config, report_from_saved
+__all__ += ["SavedResults", "load_saved_results", "report_config", "report_from_saved"]

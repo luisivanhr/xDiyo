@@ -37,6 +37,10 @@ class ExperimentLeaderboardReporter:
         records = [record for record in context.experiment.read_runs()
                    if (self.include_trials or record.get("role", "final") == "final") and
                    (self.run_group is None or record.get("run_group", record["run_id"]) == self.run_group)]
+        return self.from_records(records)
+
+    def from_records(self, records):
+        """Render an explicit selection with the same metric and cohort checks as the store."""
         table = rank_runs(records, self.weights, selectors=self.selectors,
                           scaling=self.scaling, reference_scales=self.reference_scales, directions=self.directions)
         identities = {record["run_id"]: record for record in records}

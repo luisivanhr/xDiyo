@@ -114,6 +114,7 @@ function visiblePlots(){
   document.querySelectorAll('.plot[data-spec]').forEach(el=>{
     if(el.closest('details:not([open]), [hidden]'))return;
     if(!el.getClientRects().length)return;
+    if(el.drawLinked){el.drawLinked();return;}
     if(el.dataset.loaded){if(el.embeddingResize)el.embeddingResize();else if(el.attentionResize)el.attentionResize();else if(window.Plotly)Plotly.Plots.resize(el);return;}
     const spec=JSON.parse(document.getElementById(el.dataset.spec).textContent);
     el.dataset.loaded='true';
@@ -193,9 +194,10 @@ def render_report(report, *, path=None, renderers=None, spatial_transport=None, 
         groups.setdefault(run.name, []).append(run)
     sections, navigation = [], []
     has_plots, plot_number = False, 0
+    table_js = ''
 
     def artifact_html(artifact):
-        nonlocal has_plots, plot_number
+        nonlocal has_plots, plot_number, table_js
         if artifact.kind == 'binned':
             from .binned import render_binned
             return render_binned(artifact.data)
@@ -212,6 +214,11 @@ def render_report(report, *, path=None, renderers=None, spatial_transport=None, 
         if artifact.kind == "html":
             return str(artifact.data)
         if artifact.kind == "table":
+            if artifact.options.keys() & {"columns", "key", "filters", "sort", "page_size"}:
+                from .table_view import render_table
+                if not table_js:
+                    table_js = (Path(__file__).parent / "templates/assets/result-table.js").read_text(encoding="utf-8")
+                return render_table(artifact.data, artifact.options) + csv_link(artifact.data, artifact.title or "table")
             return _table(artifact.data) + csv_link(artifact.data, artifact.title or "table")
         if artifact.kind == "match_results":
             return render_match_results(artifact)
@@ -233,6 +240,8 @@ def render_report(report, *, path=None, renderers=None, spatial_transport=None, 
             spec = spec.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
             height = getattr(artifact.data.layout, 'height', None)
             style = f' style="height:{max(300, min(1600, int(height)))}px"' if height is not None else ''
+            if "linked_policy" in artifact.options:
+                style += f' data-linked-policy="{_e(artifact.options["linked_policy"])}"'
             return f'<div class="plot" data-spec="{spec_id}"{style}></div><script type="application/json" id="{spec_id}">{spec}</script>'
         raise ValueError(f"No renderer for artifact kind {artifact.kind!r}; supply renderers={{kind: callable}}.")
 
@@ -296,7 +305,8 @@ def render_report(report, *, path=None, renderers=None, spatial_transport=None, 
 <p class="muted">{len(groups)} selected studies · {len(report.studies)} computed views · explicit row scopes</p>
 <div class="toolbar"><button type="button" data-expand="true">Expand studies</button><button type="button" data-expand="false">Collapse studies</button></div></header>
 {empty}{''.join(sections)}<footer>Computed once. Fold and entity selection changes the view without recalculating studies. Figure toolbar exports SVG; data panels download CSV.</footer></main>
-<script>{ATTENTION_JS}{EMBEDDING_JS}{SPATIAL_JS}{RATING_JS}{JS}{MATCH_JS}</script></body></html>'''
+<script>{ATTENTION_JS}{EMBEDDING_JS}{SPATIAL_JS}{RATING_JS}{JS}{MATCH_JS}
+{table_js}</script></body></html>'''
     if path is not None:
         destination = Path(path)
         destination.parent.mkdir(parents=True, exist_ok=True)

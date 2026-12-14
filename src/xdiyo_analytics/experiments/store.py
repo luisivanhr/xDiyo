@@ -439,7 +439,6 @@ class ExperimentStore:
         adapters and their fitted preprocessing. Native optimizer checkpoints
         remain a separate contract. Legacy runs have no saved model artifacts.
         """
-        from .recovery import load_bundle
         record = next((item for item in self.read_runs() if item["run_id"] == run_id), None)
         if record is None:
             raise KeyError(f"Unknown run {run_id!r}.")
@@ -449,6 +448,26 @@ class ExperimentStore:
         folder = (self.path / "runs" / record["run_id"]).resolve()
         if not folder.is_relative_to((self.path / "runs").resolve()):
             raise ValueError("Run escapes its experiment directory.")
+        return self._restore(folder, record, load_models, model_serializer)
+
+    @staticmethod
+    def load_results(folder):
+        """Read one published local run without creating directories, updating indexes or loading models."""
+        folder = Path(folder).resolve()
+        record = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+        if (record.get("schema") != 1 or record.get("run_id") != folder.name
+                or folder.name.startswith(".pending-") or record.get("status") != "complete"):
+            raise ValueError(f"Expected a complete published run in {folder}.")
+        if folder.parent.name == "runs":
+            experiment = json.loads((folder.parent.parent / "experiment.json").read_text(encoding="utf-8"))
+            if record.get("experiment_id") != experiment.get("experiment_id"):
+                raise ValueError("Saved run and experiment identities differ.")
+        return ExperimentStore._restore(folder, record, False, None)
+
+    @staticmethod
+    def _restore(folder, record, load_models, model_serializer):
+        from .recovery import load_bundle
+
         if "recovery" not in record.get("artifacts", {}):
             from .legacy import load_legacy
             return dict(record=record, **load_legacy(folder, record))

@@ -254,14 +254,18 @@ class FootballExperiment:
         for data-only inspection; legacy runs cannot restore models never saved.
         """
         loaded = self.store.load_run(run_id, load_models=load_models, model_serializer=model_serializer)
+        return self._from_saved(loaded, self.store.path / "runs" / run_id, renderers)
+
+    @staticmethod
+    def _from_saved(loaded, path, renderers=None):
         extra = loaded["extra"]
         if extra.get("kind") == "legacy":
             result = ExperimentResult(None, loaded["training"], AnalysisReport(), loaded["report"],
-                                      record=loaded["record"], path=self.store.path / "runs" / run_id, reused=True)
+                                      record=loaded["record"], path=path, reused=True)
         elif extra.get("kind") == "football_experiment":
             result = ExperimentResult(extra["prepared"], loaded["training"], extra["pre_report"], loaded["report"],
                                       extra["selection"], extra["refit"], loaded["record"],
-                                      self.store.path / "runs" / run_id, True)
+                                      path, True)
         else:
             raise ValueError("This record is not a FootballExperiment final result.")
         result._renderers = dict(renderers or {})
