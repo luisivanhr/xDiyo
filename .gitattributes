@@ -111,3 +111,4 @@ data/odds/oddspapi/20261028/historical_odds.parquet filter=lfs diff=lfs merge=lf
 data/statistics_backfill/**/manifest.json -text
 data/statistics_backfill/**/*.gz binary
 docs/analytics/original13-round-validation/** -text -whitespace
+docs/analytics/actual-date-validation/** -text -whitespace
