@@ -27,3 +27,6 @@ from .fixture_rounds import FixtureRounds, load_fixture_rounds, assign_fixture_r
 __all__ += ["FixtureRounds", "load_fixture_rounds", "assign_fixture_rounds", "load_round_enriched_matches"]
 from .statistics_overlay import backfill_corners, backfill_shots, backfill_possession, backfill_expected_goals, backfill_xg, backfill_statistics
 __all__ += ['backfill_corners', 'backfill_shots', 'backfill_possession', 'backfill_expected_goals', 'backfill_xg', 'backfill_statistics']
+
+from .native_fixture_rounds import load_native_fixture_rounds, load_combined_fixture_rounds
+__all__ += ["load_native_fixture_rounds", "load_combined_fixture_rounds"]
