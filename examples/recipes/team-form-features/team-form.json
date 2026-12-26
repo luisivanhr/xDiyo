@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "name": "Team form features",
+  "output_dir": "experiments",
+  "config": {},
+  "team_badges": null,
+  "data": {
+    "data_root": "data/xDiyo_data",
+    "seasons": [
+      "22_23",
+      "23_24",
+      "24_25"
+    ],
+    "leagues": [
+      "Premier_League"
+    ],
+    "tables": [
+      "matches",
+      "statistics"
+    ],
+    "include_awarded": false
+  },
+  "statistics_overlay": null,
+  "data_selection": null,
+  "dataset_migration": null,
+  "native_preprocessing": null,
+  "stat_selection": null,
+  "history": {},
+  "feature_options": {},
+  "cutoff_hours": null,
+  "feature_preset": null,
+  "preset_seasons": null,
+  "derived_features": {},
+  "context_features": {},
+  "identity_features": null,
+  "numeric_features": null,
+  "ratings": {},
+  "features": {
+    "goals": {
+      "component": "features.RollingMean",
+      "params": {
+        "source": {
+          "component": "features.RegulationGoals",
+          "params": {}
+        },
+        "window": 5,
+        "min_periods": 1
+      }
+    },
+    "leading": {
+      "component": "features.RollingMean",
+      "params": {
+        "source": {
+          "component": "features.RegulationExposure",
+          "params": {}
+        },
+        "window": 5,
+        "min_periods": 1
+      }
+    },
+    "short_handed": {
+      "component": "features.RollingMean",
+      "params": {
+        "source": {
+          "component": "features.RegulationExposure",
+          "params": {
+            "field": "player_down"
+          }
+        },
+        "window": 5,
+        "min_periods": 1
+      }
+    },
+    "points": {
+      "component": "features.RollingMean",
+      "params": {
+        "source": {
+          "component": "features.ScorePoints",
+          "params": {}
+        },
+        "window": 5,
+        "min_periods": 1
+      }
+    },
+    "support": {
+      "component": "features.AppearanceWindow",
+      "params": {
+        "source": {
+          "component": "features.Stat",
+          "params": {
+            "period": "ALL",
+            "group": "Match overview",
+            "key": "cornerKicks"
+          }
+        },
+        "window": 10,
+        "output": "count"
+      }
+    },
+    "pressure": {
+      "component": "features.ProjectedTable",
+      "params": {
+        "field": "survival"
+      }
+    },
+    "leading_share": {
+      "component": "features.GameStateSummary",
+      "params": {}
+    },
+    "contrast": {
+      "component": "features.SeasonalCountContrast",
+      "params": {
+        "source": {
+          "component": "features.Stat",
+          "params": {
+            "period": "ALL",
+            "group": "Match overview",
+            "key": "cornerKicks"
+          }
+        }
+      }
+    },
+    "attack": {
+      "component": "features.DailyBayesianMeans",
+      "params": {}
+    },
+    "played": {
+      "component": "features.TeamSpells",
+      "params": {}
+    },
+    "scoring": {
+      "component": "features.DecayedTeamHistory",
+      "params": {
+        "source": {
+          "component": "features.RegulationGoals",
+          "params": {}
+        }
+      }
+    },
+    "opponents": {
+      "component": "features.OpponentWalk",
+      "params": {
+        "source": {
+          "component": "features.Stat",
+          "params": {
+            "period": "ALL",
+            "group": "Match overview",
+            "key": "cornerKicks"
+          }
+        }
+      }
+    },
+    "shift": {
+      "component": "features.LaggedCUSUM",
+      "params": {
+        "source": {
+          "component": "features.Difference",
+          "params": {
+            "left": {
+              "component": "features.RegulationGoals",
+              "params": {}
+            },
+            "right": {
+              "component": "features.RegulationGoals",
+              "params": {
+                "side": "against"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "labels": {
+    "result": {
+      "component": "labels.Outcome",
+      "params": {
+        "perspective": "home"
+      }
+    }
+  },
+  "target": "result",
+  "assembly": {
+    "layout": "match",
+    "drop_missing_targets": true
+  },
+  "split": {
+    "component": "splits.TemporalSplit",
+    "params": {
+      "train_size": 2,
+      "test_size": 1,
+      "unit": "seasons"
+    }
+  },
+  "split_options": {},
+  "fold_ids": null,
+  "pre_reporters": {},
+  "fitted_reporters": {},
+  "analysis_options": {},
+  "model": {
+    "component": "sklearn.ensemble.HistGradientBoostingClassifier",
+    "params": {}
+  },
+  "preprocessors": [
+    {
+      "component": "sklearn.impute.SimpleImputer",
+      "params": {
+        "strategy": "median"
+      }
+    },
+    {
+      "component": "sklearn.preprocessing.StandardScaler",
+      "params": {}
+    }
+  ],
+  "adapter": null,
+  "target_transformer": null,
+  "prediction_methods": [
+    "predict",
+    "predict_proba"
+  ],
+  "candidate": {},
+  "search": null,
+  "execution": {
+    "component": "training.ExecutionPolicy",
+    "params": {}
+  },
+  "refit": null,
+  "checkpoint": null,
+  "post_reporters": {},
+  "run": {
+    "reuse": true
+  },
+  "artifact_export": null,
+  "prediction": {
+    "model_path": "",
+    "rounds": null,
+    "statuses": [
+      "notstarted"
+    ],
+    "as_of": null
+  }
+}

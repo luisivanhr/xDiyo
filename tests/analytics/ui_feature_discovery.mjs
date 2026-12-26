@@ -45,7 +45,8 @@ async function harness({deferred=false,previewData=preview,foldIds=null,publicat
  const query=id=>id==='#job-result'?null:elements.get(id)||elements.set(id,new Element()).get(id);
  const recipe={version:1,data:{data_root:'synthetic',seasons:['24_25']},features:{corners_mean:{component:'features.RollingMean',params:{window:5}}},labels:{corners:{}},target:'corners',assembly:{layout:'match'},ratings:{},history:{},feature_options:{},split:{component:'splits.TemporalSplit'},split_options:{},pre_reporters:{plot:{component:'reporting.FeatureDistributionReporter',params:{}}},fitted_reporters:{},post_reporters:{},analysis_options:{},stat_selection:null};
  recipe.fold_ids=structuredClone(foldIds);
- const catalog={recipe,components:[],metrics:[],bundles:{},stages:Object.fromEntries(['data','history','stat_selection','assembly','feature_options','rating_options','candidate','run','split_options'].map(k=>[k,{fields:[]}]))};
+ const catalog={recipe,components:[{id:'neural.TeamFormModel',prepares_data:true,replay_only:true,training_parameters:['starts','cuda_graphs']}],metrics:[],bundles:{},stages:Object.fromEntries(['data','history','stat_selection','assembly','feature_options','rating_options','candidate','run','split_options'].map(k=>[k,{fields:[]}]))};
+ catalog.stages.feature_options.fields=[{name:'ratings',item:{}}];
  let release;
  const jobResponse=new Promise(resolve=>{release=resolve;});
  const fetch=async(url,options)=>{
@@ -215,4 +216,66 @@ test('a selected run without full discovery supplies only local post choices',as
  assert.match(h.discovery.fold_ids[0].label,/outer 1/);
  h.app.testState().recipe.fold_ids=[0];h.app.changed();
  assert.deepEqual(h.discovery.fold_ids,[]); // The retained preview was evaluated for a different selection.
+});
+
+test('native NN recipe exposes team history settings and invalidates a stale fold preview',async()=>{
+ const h=await harness();
+ const recipe=h.app.testState().recipe;
+ const file=new URL('../../examples/recipes/nn-architectures/NN_native_04_joint_13_score13.json',import.meta.url);
+ Object.assign(recipe,JSON.parse(readFileSync(file,'utf8')));
+ h.app.changed();
+ await h.navigate('Features & ratings');
+ const words=node=>[node?.text||'',...(node?.children||[]).flatMap(words)];
+ const view=words(h.query('#content')).join(' ');
+ assert.match(view,/Native team histories/);
+ assert.match(view,/Bayesian ratings/);
+ assert.match(view,/team_seasons/);
+ assert.match(view,/shotsOffGoal/);
+ assert.doesNotMatch(view,/\.npz/);
+ await h.query('#prepare').onclick();await flush();
+ assert.ok(h.app.testState().preparedColumns);
+ recipe.native_preprocessing.params.appearance_window=15;
+ h.app.changed();
+ assert.equal(h.app.testState().preparedColumns,null);
+});
+
+test('team form inserts editable features without replacing existing names or fitting',async()=>{
+ const h=await harness(),recipe=h.app.testState().recipe;
+ await h.query('#prepare').onclick();await flush();
+ assert.ok(h.app.testState().preparedColumns);
+ await h.navigate('Features & ratings');
+ const walk=n=>[n,...(n?.children||[]).flatMap(walk)];
+ function add(name){
+  const body=h.query('#content');
+  const picker=walk(body).find(n=>n?.['aria-label']==='Team form operation');
+  assert.equal(picker.options.length,12);
+  picker.value=name;
+  h.findButton(body,'Add team feature').onclick();
+ }
+ add('RegulationExposure');
+ assert.equal(h.app.testState().preparedColumns,null);
+ recipe.features.minutes.params.window=7;
+ add('RegulationExposure');
+ assert.equal(recipe.features.minutes.params.window,7);
+ assert.equal(recipe.features.minutes_2.component,'features.RollingMean');
+ assert.equal(recipe.features.minutes_2.params.source.component,'features.RegulationExposure');
+ add('LaggedCUSUM');
+ assert.equal(recipe.features.regime.params.source.params.right.params.side,'against');
+ add('DailyBayesianMeans');
+ assert.equal(recipe.features.bayesian_mean.component,'features.DailyBayesianMeans');
+ assert.ok(recipe.features.corners_mean);
+ assert.ok(!h.calls.some(c=>c.action==='run'));
+});
+
+test('statistics backfill is opt-in and starts with no keys selected',async()=>{
+ const h=await harness(),recipe=h.app.testState().recipe;
+ const walk=n=>[n,...(n?.children||[]).flatMap(walk)];
+ const title='Statistics backfill';
+ const group=walk(h.query('#content')).find(n=>n?.tag==='label'&&n.children.some(c=>c.text===title));
+ const toggle=group.children.find(c=>c.type==='checkbox');
+ assert.ok(recipe.statistics_overlay==null);
+ toggle.onchange({target:{checked:true}});
+ assert.deepEqual(structuredClone(recipe.statistics_overlay),{manifest_path:'',manifest_sha256:'',keys:[]});
+ toggle.onchange({target:{checked:false}});
+ assert.equal(recipe.statistics_overlay,null);
 });

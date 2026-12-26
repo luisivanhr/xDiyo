@@ -159,6 +159,8 @@ def catalog_for_ui():
     from ..graphs import BoundaryMemory, StatisticTarget, NumericStatisticTarget, StatisticsForecast, GoalAuxiliary, PhaseRankFeatures
     for cls in (BoundaryMemory, StatisticTarget, NumericStatisticTarget, StatisticsForecast, GoalAuxiliary, PhaseRankFeatures):
         catalog.register('graphs.' + cls.__name__, cls, category='graph_config')
+    from ..neural.team_form import register as register_team_form
+    register_team_form(catalog)
     catalog.register('neural.HeatmapCNNModel', HeatmapCNNModel, category='model', title='Heatmap CNN')
     catalog.register('neural.HeatmapCNNConfig', HeatmapCNNConfig, category='neural_config')
     catalog.register('neural.Reconstruction', Reconstruction, category='neural_config')
@@ -226,6 +228,20 @@ def _verify_overlay_selection(recipe, definitions):
         raise ValueError('Statistics overlay selection differs from the prepared dataset or fitted model')
 
 
+def _prepared_model(recipe, catalog):
+    """Only explicit, registered model declarations can own preparation."""
+    from ..neural.workflow import PreparedRecipeModel
+    spec = recipe.get('model') or {}
+    entry = catalog.entries.get(spec.get('component')) if isinstance(spec, dict) else None
+    if entry and entry['category'] == 'model':
+        cls = entry['constructor']
+        if inspect.isclass(cls) and issubclass(cls, PreparedRecipeModel):
+            model = catalog.build(spec)
+            model.validate_recipe(recipe)
+            return model
+    return None
+
+
 def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=None):
     from ..data import load_seasons, select_stats
     from ..histories import build_team_history
@@ -250,6 +266,22 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
     zones = recipe.get('league_timezones')
     if prediction and preparation_state is not None and zones != preparation_state.get('league_timezones'):
         raise ValueError('League calendar differs from fitted model')
+    workflow = _prepared_model(recipe, catalog)
+    if workflow is not None:
+        if prediction and workflow.replay_only:
+            raise ValueError('This recipe supports historical evaluation only.')
+        prepared = workflow.prepare_recipe(deepcopy(recipe), catalog=catalog, prediction=prediction,
+                                           preparation_state=preparation_state)
+        if prediction:
+            from ..datasets import ModelDataset
+            if not (isinstance(prepared, tuple) and len(prepared) == 3
+                    and isinstance(prepared[1], ModelDataset) and isinstance(prepared[2], dict)):
+                raise TypeError('Prediction preparation must return (data, ModelDataset, context).')
+            return prepared
+        if not isinstance(prepared, PreparedExperiment):
+            raise TypeError('Custom recipe preparation must return a PreparedExperiment.')
+        prepared.config['recipe'] = recipe
+        return prepared
     named_data = None
     if recipe.get('data_selection'):
         if prediction: raise ValueError('Named historical selections are not live future-fixture inputs')
@@ -286,6 +318,12 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
             raise ValueError('Choose native query or legacy seasons/leagues, not both')
         selected_options['selection']=selected_options.pop('native_selection',None)
         return native_library.load(**selected_options)
+    from ..features.form import required_tables
+    form_tables = required_tables(recipe.get('features', {}))
+    if form_tables and named_data is None:
+        tables = data_options.get('tables') or ['matches']
+        tables = [tables] if isinstance(tables, str) else list(tables)
+        data_options['tables'] = list(dict.fromkeys([*tables, *sorted(form_tables)]))
     def needs_heatmaps(value):
         if isinstance(value, dict):
             return value.get('component') in ('features.Heatmap', 'features.SpatialPointSummary', 'features.SpatialHistoricalDeviation', 'features.SpatialFixtureDistance') or any(needs_heatmaps(v) for v in value.values())
@@ -359,7 +397,7 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
             if isinstance(value,dict):
                 return value.get('component') in ('features.WasPromoted','features.WasRelegated','features.TeamMovement') or any(uses_movement(v) for v in value.values())
             return isinstance(value,list) and any(uses_movement(v) for v in value)
-        required = (['countdown'] if countdown_specs else []) + (['standings'] if derived_standings else []) + (['movements'] if uses_movement(recipe.get('features',{})) else [])
+        required = (['countdown'] if countdown_specs else []) + (['standings'] if derived_standings else []) + (['movements'] if 'team_seasons' in form_tables or uses_movement(recipe.get('features',{})) else [])
         native_report = preflight_loaded(data, required_features=required, options=native_settings)
         failures = [(r['publication'],r['phase_id'],r['blockers']) for r in native_report['cohorts'] if r['blockers']]
         if failures:
@@ -368,6 +406,7 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
     if heatmaps is not None:
         heatmaps = heatmaps.copy(deep=False)
         heatmaps.attrs['source'] = data.provenance
+    form_data = data if form_tables else None
     if recipe.get('stat_selection') is not None:
         data = select_stats(data, **catalog.build(recipe['stat_selection']))
     history = named_history if named_data is not None else build_team_history(data, **catalog.build(recipe.get('history', {})))
@@ -393,6 +432,8 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
                                 for key, entry in team_catalog.entries.items()})
     context = {'history': history, 'matches': data.matches, 'team_catalog': team_catalog}
     options = catalog.build(recipe.get('feature_options', {}), context)
+    if form_tables:
+        options['form_data'] = form_data
     if native_query and native_settings['availability']=='explicit':
         if options.get('available_at') not in (None,'result_available_at'):
             raise ValueError('Explicit native availability must use result_available_at evidence')
@@ -640,11 +681,13 @@ class ModelFactory:
         from ..ratings import BayesianScoreAdapter
         from ..training import EstimatorAdapter, TargetTransformAdapter
         estimator = self.catalog.build(self.recipe['model'])
-        from ..neural import HeatmapCNNModel
-        if isinstance(estimator, HeatmapCNNModel):
-            if self.recipe.get('preprocessors') or self.recipe.get('adapter') is not None or self.recipe.get('target_transformer') is not None:
-                raise ValueError('Heatmap CNN owns whole-map missingness and numeric scaling; disable top-level preprocessing, adapter and target scaling.')
-            return estimator.build()
+        from ..neural.workflow import RecipeModel
+        if isinstance(estimator, RecipeModel):
+            estimator.validate_recipe(self.recipe)
+            adapter = estimator.build()
+            if not all(callable(getattr(adapter, method, None)) for method in ('fit', 'predict')):
+                raise TypeError('A recipe model must build an adapter with fit(context) and predict(context).')
+            return adapter
         from ..graphs import TemporalGraphModel
         if isinstance(estimator, TemporalGraphModel):
             if self.graph_store is None:
@@ -764,6 +807,10 @@ def _grid_candidates(recipe, search, catalog, context):
                     else:
                         cursor = cursor.setdefault(part, {})
                 cursor[int(parts[-1]) if isinstance(cursor, list) else parts[-1]] = value
+            if _prepared_model(current, catalog) is not None or _prepared_model(recipe, catalog) is not None:
+                from ..experiments.recovery import signature
+                if signature(_preparation_settings(current, catalog)) != signature(_preparation_settings(recipe, catalog)):
+                    raise ValueError('Candidate changes prepared model inputs. Use a separate recipe.')
             item = make_candidate(current, catalog, context)
             item.config['grid_parameters'] = combination
             if combination:
@@ -779,6 +826,9 @@ def _preparation_settings(recipe, catalog):
               'numeric_features', 'ratings', 'features', 'labels', 'target', 'assembly',
               'split', 'split_options', 'fold_ids', 'team_badges')
     settings = {name: recipe.get(name) for name in fields}
+    workflow = _prepared_model(recipe, catalog)
+    if workflow is not None:
+        settings['model inputs'] = (recipe['model']['component'], workflow.preparation_key(recipe))
     # Mapping order determines the public feature matrix column order.
     for name in ('features', 'derived_features', 'context_features'):
         settings[name] = tuple((recipe.get(name) or {}).items())

@@ -30,3 +30,9 @@ __all__ += ['backfill_corners', 'backfill_shots', 'backfill_possession', 'backfi
 
 from .native_fixture_rounds import load_native_fixture_rounds, load_combined_fixture_rounds
 __all__ += ["load_native_fixture_rounds", "load_combined_fixture_rounds"]
+
+from .regulation import regulation_scores, regulation_exposure, regulation_minutes, IncompleteTimeline
+__all__ += ["regulation_scores", "regulation_exposure", "regulation_minutes", "IncompleteTimeline"]
+
+from .statistics_overlay import iter_statistics_overlay
+__all__ += ["iter_statistics_overlay"]

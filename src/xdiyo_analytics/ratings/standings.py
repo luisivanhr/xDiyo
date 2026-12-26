@@ -55,6 +55,11 @@ def _id(value):
     raise ValueError("Unsupported standings identity.")
 
 
+def score_points(goals_for, goals_against):
+    """Ordinary 3/1/0 points for a completed result, scalar or aligned arrays."""
+    return 3 * (goals_for > goals_against) + (goals_for == goals_against)
+
+
 def competition_ranks(totals):
     """Exact lexicographic competition ranks; IDs never break numerical ties."""
     keys = [(-int(t[4]), -int(t[7]), -int(t[5]), int(t[6])) for t in totals]
@@ -583,7 +588,7 @@ def build_standings(history, *, team_seasons, normalized_ranks=(5,), queries=Non
                             continue
                         points = m.get('home_points' if side == 'home' else 'away_points')
                         if points is None:
-                            contribution = (1,int(gf>ga),int(gf==ga),int(gf<ga),3*int(gf>ga)+int(gf==ga),gf,ga,gf-ga)
+                            contribution = (1,int(gf>ga),int(gf==ga),int(gf<ga),score_points(gf, ga),gf,ga,gf-ga)
                         else:
                             contribution = (1,int(points==3),int(points==1),int(points==0),points,gf,ga,gf-ga)
                         past = histories[team]

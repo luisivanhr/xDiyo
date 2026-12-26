@@ -158,7 +158,21 @@ class Catalog:
             result.append(dict(id=key, title=item['title'], category=item['category'],
                                description=item['description'], fields=params,
                                accepts_extra=any(p.kind == p.VAR_KEYWORD for p in inspect.signature(constructor).parameters.values())))
+        from ..neural.workflow import PreparedRecipeModel
+        for entry in result:
+            cls = self.entries[entry['id']]['constructor']
+            if entry['category'] == 'model' and inspect.isclass(cls) and issubclass(cls, PreparedRecipeModel):
+                entry['prepares_data'] = True
+                entry['training_parameters'] = list(cls.training_parameters)
+                if cls.replay_only:
+                    entry['replay_only'] = True
         return result
+
+    def replay_only(self, model):
+        """Use the submitted definition even if the user opens a new recipe."""
+        entry = self.entries.get(model.get('component')) if isinstance(model, dict) else None
+        return bool(entry and entry['category'] == 'model'
+                    and getattr(entry['constructor'], 'replay_only', False) is True)
 
     def build(self, value, context=None):
         context = context or {}
@@ -225,6 +239,9 @@ def default_catalog():
     for name in ('SpatialPCA', 'SpatialClusters'):
         catalog.register('training.' + name, getattr(namespace, name), category='preprocessor')
     namespace = import_module('xdiyo_analytics.features')
+    from ..features.form import FORM_FEATURES
+    for cls in FORM_FEATURES:
+        catalog.register('features.' + cls.__name__, cls, category='feature')
     for name in ('FixedBins', 'QuantileBins'):
         catalog.register('features.' + name, getattr(namespace, name), category='bins')
     for name in ('SeededEMA', 'Hard', 'LinearFade', 'ObservationCount'):

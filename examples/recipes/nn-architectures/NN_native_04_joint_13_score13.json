@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "name": "NN · J13 · Euro 13 · Native",
+  "output_dir": "experiments",
+  "config": {},
+  "team_badges": null,
+  "data": {
+    "data_root": "data/xDiyo_data",
+    "seasons": [
+      "17_18",
+      "18_19",
+      "19_20",
+      "20_21",
+      "21_22",
+      "22_23",
+      "23_24",
+      "24_25",
+      "25_26"
+    ],
+    "leagues": [
+      "Bundesliga",
+      "Bundesliga_2",
+      "Championship",
+      "Eredivisie",
+      "La_Liga",
+      "La_Liga_2",
+      "Ligue_1",
+      "Ligue_2",
+      "Premier_League",
+      "Premiership",
+      "Pro_League",
+      "Serie_A",
+      "Serie_B"
+    ],
+    "tables": [
+      "matches",
+      "team_seasons",
+      "statistics",
+      "incidents"
+    ],
+    "include_awarded": false
+  },
+  "statistics_overlay": null,
+  "data_selection": null,
+  "dataset_migration": null,
+  "native_preprocessing": {
+    "component": "input.TeamFormHistory",
+    "params": {
+      "version": 2,
+      "query": "UTC midnight, earlier days only",
+      "outcome": "regulation, remove shootout goals",
+      "orientation": "home/away, for/against",
+      "entry": "annual team_seasons movements, reset on league change or move",
+      "graph_counts": [
+        "totalShotsOnGoal",
+        "shotsOffGoal",
+        "cornerKicks"
+      ],
+      "half_lives_days": [
+        60,
+        180,
+        540
+      ],
+      "opponent_walk_days": 180,
+      "ratings": {
+        "component": "ratings.BayesianParameters",
+        "params": {
+          "team_discount": 0.987,
+          "season_discount": 0.737,
+          "home_discount": 0.999,
+          "home_season_discount": 0.911,
+          "kappa": 6.323,
+          "attack_mean": 1.0,
+          "defence_mean": 1.0,
+          "home_mean": 1.0,
+          "attack_shape": 10.0,
+          "defence_shape": 10.0,
+          "home_shape": 10.0,
+          "entry_attack_shift": 0.2,
+          "entry_defence_shift": 0.13,
+          "entry_attack_shape": 20.0,
+          "entry_defence_shape": 30.0
+        }
+      },
+      "rating_updates": "joint kickoffs after all queries for the UTC day",
+      "possession_filter": "two positive shares summing to 100",
+      "graph_observations": "Euro 13 published/imported attempts, expansion missing-only backfill when selected",
+      "shots_on_target": "shotsOnGoal, 20 appearances, seeded EMA, 20 league fixtures, sample SD",
+      "appearance_window": 20,
+      "minimum_context": 10,
+      "result_delay_minutes": 120,
+      "passing": [
+        "finalThirdEntries",
+        "totalShotsInsideBox",
+        "passes",
+        "accuratePasses/passes",
+        "accurateLongBalls.total/passes",
+        "accurateCross.total"
+      ],
+      "availability": [
+        "ballPossession",
+        "bigChanceCreated",
+        "shotsOnGoal",
+        "totalShotsOnGoal"
+      ],
+      "context": [
+        "goals",
+        "totalShotsOnGoal",
+        "minutes leading",
+        "minutes a player down"
+      ],
+      "season": "pregame table, progress, remaining games and rank thresholds",
+      "indicators": [
+        "finalThirdEntries",
+        "totalShotsOnGoal",
+        "shotsOnGoal",
+        "cornerKicks",
+        "goals"
+      ],
+      "scaling": "training prefix per fold"
+    }
+  },
+  "stat_selection": null,
+  "history": {},
+  "feature_options": {},
+  "cutoff_hours": null,
+  "feature_preset": null,
+  "preset_seasons": null,
+  "derived_features": {},
+  "context_features": {},
+  "identity_features": null,
+  "numeric_features": null,
+  "ratings": {},
+  "features": {},
+  "labels": {
+    "result": {
+      "component": "labels.Outcome",
+      "params": {
+        "perspective": "home"
+      }
+    }
+  },
+  "target": "result",
+  "assembly": {
+    "layout": "match",
+    "drop_missing_targets": true
+  },
+  "split": {
+    "component": "splits.TeamFormWindows",
+    "params": {
+      "train": "Euro 13",
+      "score": "Euro 13"
+    }
+  },
+  "split_options": {},
+  "fold_ids": null,
+  "pre_reporters": {},
+  "fitted_reporters": {},
+  "analysis_options": {},
+  "model": {
+    "component": "neural.TeamFormModel",
+    "params": {
+      "architecture": "J13",
+      "starts": 3,
+      "cuda_graphs": true
+    }
+  },
+  "preprocessors": [],
+  "adapter": null,
+  "target_transformer": null,
+  "prediction_methods": [
+    "predict",
+    "predict_proba"
+  ],
+  "candidate": {
+    "name": "J13"
+  },
+  "search": null,
+  "execution": {
+    "component": "training.ExecutionPolicy",
+    "params": {
+      "device": "cuda",
+      "n_jobs": 1,
+      "gpu_jobs": 1
+    }
+  },
+  "refit": null,
+  "checkpoint": null,
+  "post_reporters": {
+    "performance": {
+      "component": "reporting.PerformanceReporter",
+      "params": {
+        "type": "overall",
+        "partition": "score",
+        "metrics": [
+          "log_loss",
+          "accuracy"
+        ]
+      }
+    }
+  },
+  "run": {
+    "reuse": true
+  },
+  "artifact_export": null,
+  "prediction": {
+    "model_path": "",
+    "rounds": null,
+    "statuses": [
+      "notstarted"
+    ],
+    "as_of": null
+  }
+}

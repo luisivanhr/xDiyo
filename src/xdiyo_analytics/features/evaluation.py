@@ -21,6 +21,7 @@ from .spatial_distribution import SpatialEntropy, SpatialConcentration, distribu
 from .spatial_distance import SpatialHistoricalDeviation, SpatialFixtureDistance, deviation_values, fixture_values
 from .movement import TeamMovement, movement_records, statistical_context
 from .standings import DerivedStandings
+from .form import FormFeature, FormObservation, SeasonalCountContrast, LaggedCUSUM
 from .countdown import SeasonCountdown, season_countdown
 from .binned import BinnedAggregate, binned_values
 from .weighted import RollingWeightedMean, weighted_values
@@ -28,11 +29,15 @@ from .inspector import HistoryInspector, Inspection
 
 
 def evaluate_features(history, features, *, group_by=("team_id", "competition_id"),
-                      cutoffs=None, available_at=None, team_counts=None, ratings=None,
-                      team_seasons=None, season_starts=None, keyed=False, heatmaps=None,
+                      cutoffs=None, available_at=None, result_delay_minutes=None, team_counts=None, ratings=None,
+                      team_seasons=None, season_starts=None, keyed=False, heatmaps=None, form_data=None,
                       rating_runs=None, standings_history=None, standings_available_at=None,
                       standings_run=None, schedule_history=None, league_timezones=None, binned_diagnostics=None):
     """Evaluate a mapping of output names to expressions; preserve row/index order.
+
+    Recipes using team-form operations default to a 120-minute minimum result
+    delay. An explicit result_delay_minutes applies to the shared history of
+    the entire call. Other recipes retain their previous timing when omitted.
 
     binned_diagnostics optionally receives per-row bin edges, occupancy, valid counts
     and aggregates for named binned expressions, separate from model columns.
@@ -123,7 +128,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
         if cutoffs is not None and aligned_times(history,cutoffs,default='kickoff_at').gt(history.kickoff_at).any():
             raise ValueError('Named dataset cutoff cannot exceed its frozen interval start')
         available_at=history['catalogue_history_available_at']
-    available_at = completed_history_availability(history, available_at, league_timezones)
+    form_evaluator = None
     cache, histories, rating_cache = {}, {}, {}
     evaluation_stack, dependencies = [], {}
     point_sources = {}
@@ -145,7 +150,11 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
     standings_producer = standings_run
     standings_windows = []
     standings_venues = []
+    uses_form = False
     def find_standings(value):
+        nonlocal uses_form
+        if isinstance(value, FormFeature):
+            uses_form = True
         from dataclasses import fields, is_dataclass
         if isinstance(value, DerivedStandings):
             standings_windows.extend(w for w in value.normalized_ranks if w not in standings_windows)
@@ -156,6 +165,12 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
                 find_standings(getattr(value, field.name))
     for expression in features.values():
         find_standings(expression)
+    if uses_form or result_delay_minutes is not None:
+        from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES
+        from .history import form_availability
+        delay = DEFAULT_RESULT_DELAY_MINUTES if result_delay_minutes is None else result_delay_minutes
+        available_at = form_availability(history, available_at, delay)
+    available_at = completed_history_availability(history, available_at, league_timezones)
     counts = team_counts
     population = None
     transitions = None
@@ -213,7 +228,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
     def known_reference(node):
         while isinstance(node, (H2H, WarmStart, RegionMass, SpatialEntropy, SpatialConcentration)):
             node = node.source
-        if isinstance(node, (Stat, MatchScore, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut)):
+        if isinstance(node, (Stat, MatchScore, FormObservation, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut)):
             raise ValueError("Z-score reference must be historical or known context.")
         if isinstance(node, ARITHMETIC):
             for child in operands(node):
@@ -304,7 +319,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
         return frame, scope
 
     def evaluate_node(node, h2h=False, rating_policy=None):
-        nonlocal counts, population, movement_evidence, standings_producer
+        nonlocal counts, population, movement_evidence, standings_producer, form_evaluator
         cache_key = (node, h2h, rating_policy)
         if cache_key in cache:
             return cache[cache_key]
@@ -314,7 +329,17 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
             while isinstance(node, H2H):
                 h2h = True
                 node = node.source
-        if isinstance(node, DerivedStandings):
+        if isinstance(node, FormFeature):
+            if inspector or rating_policy is not None:
+                raise ValueError("Apply history inspection or warm starts to a compatible reducer.")
+            if form_evaluator is None:
+                from .form_evaluation import FormEvaluator
+                form_evaluator = FormEvaluator(history, cutoffs, available_at, group_by, team_seasons, form_data)
+            if release_names and hasattr(node, 'source') and any(raw_releases(node.source, h2h)):
+                raise ValueError("Per-observation releases require an availability-aware source. "
+                                 "Supply a common available_at bound for team form.")
+            result = form_evaluator.evaluate(node, evaluate, h2h)
+        elif isinstance(node, DerivedStandings):
             if h2h or rating_policy is not None:
                 raise ValueError("DerivedStandings owns league-wide season scope; H2H/warm starts do not apply.")
             if standings_producer is None:
@@ -709,12 +734,14 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
             return prediction_safe(node.source)
         if isinstance(node, ARITHMETIC):
             return all(prediction_safe(child) for child in operands(node))
-        return not isinstance(node, (Stat, MatchScore, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut))
+        return not isinstance(node, (Stat, MatchScore, FormObservation, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut))
 
     def output_scope(node):
         # This is expression semantics, never inferred from equal values.
         # Temporal operators use each team's history and therefore stay team
         # scoped even when their child describes a fixture.
+        if isinstance(node, SeasonalCountContrast) or (isinstance(node, LaggedCUSUM) and node.scope == "league"):
+            return "fixture"
         if isinstance(node, (BayesianFixture, SpatialFixtureDistance, SeasonCountdown)):
             return "fixture"
         if isinstance(node, (Constant, Real)):
@@ -735,7 +762,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
         if not isinstance(name, str) or not name:
             raise ValueError("Feature names must be nonempty strings.")
         if not prediction_safe(node):
-            raise ValueError("Observed Stat values need Lag, a rolling operator or EMA before prediction; the same applies to MatchScore, Heatmap and SpatialPointSummary sources.")
+            raise ValueError("Observed Stat values need Lag, a rolling operator or EMA before prediction; the same applies to MatchScore, Heatmap and SpatialPointSummary sources. RegulationGoals, RegulationExposure and ScorePoints also require a historical operator.")
         frame, _ = evaluate(node)
         if binned_diagnostics is not None and "binned_profile" in frame.attrs:
             binned_diagnostics[name] = frame.attrs["binned_profile"]

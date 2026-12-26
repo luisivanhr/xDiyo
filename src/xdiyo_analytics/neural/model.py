@@ -2,11 +2,12 @@
 from dataclasses import dataclass, field
 from math import isfinite
 from .config import HeatmapCNNConfig, positive_integer
+from .workflow import RecipeModel
 from ..training.control import TrainingControl
 
 
 @dataclass(frozen=True)
-class HeatmapCNNModel:
+class HeatmapCNNModel(RecipeModel):
     """Predict from native grid feature groups, optionally with numeric features.
 
     grid_features selects full group names (without _yXX_xXX); empty discovers
@@ -15,6 +16,7 @@ class HeatmapCNNModel:
     Classification learns its class order from fitting labels only. Regression
     supports one or more numeric targets. No preprocessing is fit on validation.
     """
+    preprocessing = 'Heatmap CNN owns whole-map missingness and numeric scaling'
     task: str = 'classification'
     encoder: HeatmapCNNConfig = field(default_factory=HeatmapCNNConfig)
     grid_features: tuple = ()

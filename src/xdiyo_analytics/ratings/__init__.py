@@ -18,3 +18,9 @@ __all__ = ["Glicko2", "PairwiseRatingEngine", "glicko_state", "build_ratings", "
 from .standings import StandingsRun, build_standings
 from .standings_reviews import apply_known_standings_reviews
 __all__ += ["StandingsRun", "build_standings", "apply_known_standings_reviews"]
+
+from .standings import score_points
+__all__ += ["score_points"]
+
+from .daily import daily_bayesian_means
+__all__ += ["daily_bayesian_means"]

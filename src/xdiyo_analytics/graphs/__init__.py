@@ -29,3 +29,9 @@ __all__ += ["build_phase_context"]
 
 from .research_execution import RetainedGATExecution
 __all__ += ["RetainedGATExecution"]
+
+from .team_memory import team_spells, decayed_team_history
+__all__ += ["team_spells", "decayed_team_history"]
+
+from .opponent_walk import opponent_walk
+__all__ += ["opponent_walk"]
