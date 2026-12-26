@@ -102,33 +102,9 @@ def verify_overlay_selection(selection, workspace):
     _read_release(config, keys, load_payloads=False)
 
 
-def _backfill(data, config, requested):
-    """Fill missing cells by competition, season, fixture, team, period and statistic."""
-    requested = set(requested)
-    version, expected, payloads = _read_release(config, requested, load_payloads=True)
-    previous = data.provenance.get('statistics_overlay')
-    if previous:
-        normalize_overlay_selection(previous)
-        if any(previous.get(k) != v for k, v in {'version': version, 'manifest_sha256': expected}.items()):
-            raise ValueError('A different statistics overlay is already applied')
-        requested -= set(previous['applied_keys'])
-    matches = data.matches
-    stats = data.statistics
-    if matches is None or stats is None:
-        raise ValueError('Statistics overlay requires loaded matches and statistics')
-    if matches.event_id.duplicated().any():
-        raise ValueError('Overlay requires unique native fixture IDs')
-    if not requested:
-        return data, previous
-    if stats.empty and not {'event_id', 'period', 'group_name', 'key', 'side', 'value'} <= set(stats.columns):
-        import pyarrow as pa
-        from .statistics_backfill import statistics_schema
-        stats = pa.Table.from_batches([], schema=statistics_schema()).to_pandas(types_mapper=pd.ArrowDtype)
-        for column in ('source_league', 'source_season'):
-            if column in matches.columns:
-                stats[column] = pd.Series(dtype='string')
-    events = set(matches.event_id)
-    records, seen = [], set()
+def _overlay_cells(payloads, requested, events):
+    """Validate each pinned release cell for both tabular and paired-array readers."""
+    seen = set()
     for part, payload in payloads:
         for line_number, line in enumerate(payload.splitlines(), 1):
             if not line.strip():
@@ -157,9 +133,51 @@ def _backfill(data, config, requested):
                     raise ValueError('Duplicate overlay cell')
                 seen.add(key)
                 if key[-1] in requested and key[2] in events:
-                    records.append((key, cell))
+                    yield key, cell
             except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
                 raise ValueError(f'Invalid overlay line {line_number}: {exc}') from exc
+
+
+
+def iter_statistics_overlay(config, keys, event_ids):
+    """Read validated sparse observations from a native release without materializing SeasonData.
+
+    Each item is (competition/season/event/team/period/key tuple, source cell).
+    The caller selects fixture sides and decides which missing cells to fill.
+    """
+    requested = set(keys)
+    _, _, payloads = _read_release(config, requested, load_payloads=True)
+    selected = ((part, payload) for part, payload in payloads if requested.intersection(part["keys"]))
+    yield from _overlay_cells(selected, requested, set(event_ids))
+
+
+def _backfill(data, config, requested):
+    """Fill missing cells by competition, season, fixture, team, period and statistic."""
+    requested = set(requested)
+    version, expected, payloads = _read_release(config, requested, load_payloads=True)
+    previous = data.provenance.get('statistics_overlay')
+    if previous:
+        normalize_overlay_selection(previous)
+        if any(previous.get(k) != v for k, v in {'version': version, 'manifest_sha256': expected}.items()):
+            raise ValueError('A different statistics overlay is already applied')
+        requested -= set(previous['applied_keys'])
+    matches = data.matches
+    stats = data.statistics
+    if matches is None or stats is None:
+        raise ValueError('Statistics overlay requires loaded matches and statistics')
+    if matches.event_id.duplicated().any():
+        raise ValueError('Overlay requires unique native fixture IDs')
+    if not requested:
+        return data, previous
+    if stats.empty and not {'event_id', 'period', 'group_name', 'key', 'side', 'value'} <= set(stats.columns):
+        import pyarrow as pa
+        from .statistics_backfill import statistics_schema
+        stats = pa.Table.from_batches([], schema=statistics_schema()).to_pandas(types_mapper=pd.ArrowDtype)
+        for column in ('source_league', 'source_season'):
+            if column in matches.columns:
+                stats[column] = pd.Series(dtype='string')
+    events = set(matches.event_id)
+    records = list(_overlay_cells(payloads, requested, events))
     fixture = {int(row.event_id): row for row in matches.itertuples(index=False)}
     output = stats.reset_index(drop=True).copy(deep=True)
     for column in ('source_key', 'raw_hash', 'observed_at', 'source_item_json'):

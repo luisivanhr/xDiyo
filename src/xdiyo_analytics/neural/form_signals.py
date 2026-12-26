@@ -160,18 +160,3 @@ def weekly_evidence(t, direction):
     ll = _log_ratio(mean, shift, cov, count)
     ll[week < t.days.min()] = np.nan
     return ix, league, week, ll
-
-
-def alarm(league, evidence, threshold=8.0):
-    """An entire UTC week must close before its evidence can change the flag."""
-    flags = np.zeros(len(evidence), bool)
-    for i, value in enumerate(evidence):
-        if not i or league[i] != league[i - 1]:
-            high, low, active = 0.0, 0.0, False
-        flags[i] = active
-        if np.isfinite(value):
-            high, low = max(0.0, high + value), max(0.0, low - value)
-            if (low if active else high) >= threshold:
-                active = not active
-                high = low = 0.0
-    return flags

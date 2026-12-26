@@ -1,72 +1,9 @@
 """Rebuild both team memories from strict match prefixes, with fold-local scaling."""
 
-from math import exp2
 import numpy as np
 
-from .form_data import DAY
-
-
-HALF_LIVES = (60, 180, 540)
-
-
-def _buckets(day):
-    order = np.argsort(day, kind="stable")
-    cuts = np.flatnonzero(np.diff(day[order])) + 1
-    return dict(zip(np.unique(day), np.split(order, cuts), strict=True))
-
-
-def sweep(d, observations, n):
-    """Read A. Apply entries, release yesterday's records, then read today's states."""
-    entered, team, league, role = d["membership"].T
-    days = d["days"][:n]
-    entries = _buckets((entered - 1) // DAY + 1)
-    issue = _buckets(days)
-    releases = _buckets(np.repeat(days + 1, 2))
-    kicks = np.repeat(d["kick"][:n], 2)
-    receiver = d["teams"][:n].ravel()
-    mass = np.zeros((d["n"], 3))
-    sums = np.zeros((d["n"], 13, 3))
-    current = np.zeros(d["n"], int)
-    count = np.zeros_like(current)
-    reset = np.zeros_like(current)
-    levels = np.empty((n, 2, 13, 3), np.float32)
-    support = np.empty((n, 2, 3))
-    timeline = sorted(set(entries) | set(issue) | set(releases))
-    last = timeline[0]
-    final_issue = days.max()  # postponed fixtures can interrupt storage order
-    for day in timeline:
-        if day > final_issue:
-            break
-        decay = np.array([exp2(-int(day - last) / t) for t in HALF_LIVES])
-        mass *= decay
-        sums *= decay
-        last = day
-        for j in entries.get(day, ()):
-            i = team[j]
-            leave = count[i] and (league[j] != current[i] or role[j] in (1, 2))
-            if leave:
-                reset[i] = entered[j]
-            mass[i] *= 0.0 if leave else 0.5
-            sums[i] *= 0.0 if leave else 0.5
-            current[i] = league[j]
-            count[i] += 1
-        if day in releases:
-            j = releases[day]
-            i = receiver[j]
-            changes = count[i] - d["step"][j]
-            if (changes < 0).any() or (kicks[j] >= day * DAY).any():
-                raise ValueError("Historical membership or release after issue.")
-            age = (day * DAY - kicks[j]) / DAY
-            weight = np.stack([np.exp2(-age / t) for t in HALF_LIVES], 1)
-            weight *= (np.power(0.5, changes) * (kicks[j] >= reset[i]))[:, None]
-            mass[i] += weight
-            sums[i] += observations[j, :, None] * weight[:, None, :]
-        if day in issue:
-            j = issue[day]
-            i = d["teams"][j]
-            support[j] = mass[i]
-            levels[j] = sums[i] / (5 + mass[i])[..., None, :]
-    return levels, support
+from ..graphs import decayed_team_history
+from ..graphs.preprocessing import MaskedScale
 
 
 def pack(d, values, ids):
@@ -128,9 +65,9 @@ def _drivers(z, m, fit):
 
 def _moments(values):
     data = values.astype(float, copy=False).reshape(-1, values.shape[-1])
-    center = np.nanmean(data, axis=0)
-    sd = np.nanstd(data, axis=0)
-    if not np.isfinite(center + sd).all():
+    fitted = MaskedScale().fit(data)
+    center, sd = fitted.mean, fitted.scale
+    if not np.isfinite(data).any(axis=0).all() or not np.isfinite(center + sd).all():
         raise ValueError("No complete training history for at least one team-form field.")
     return center, np.where(sd < 1e-8, 1.0, sd)
 
@@ -142,7 +79,6 @@ def fit_scales(d, train, population, *, outer=True):
     if population == 13 and outer:
         # Match build_team_history's stable order and GraphPreprocessor's
         # column-major MaskedScale reductions, including the 2020 overlap.
-        from ..graphs.preprocessing import MaskedScale
         from .form_sources import LEAGUES
 
         league = np.asarray(LEAGUES)[d["league"][use] - 1]
@@ -151,7 +87,8 @@ def fit_scales(d, train, population, *, outer=True):
         fitted = MaskedScale().fit(np.asfortranarray(prior[rows]))
         core = fitted.mean, fitted.scale
     else:
-        core = np.nanmean(prior, 0), np.nanstd(prior, 0)
+        fitted = MaskedScale().fit(prior)
+        core = fitted.mean, fitted.scale
     shots = np.zeros((len(train), 8))
     shots[:, 2:4] = d["shots"][train]
     rms = np.sqrt(np.nansum(shots**2, 0) / np.maximum(np.isfinite(shots).sum(0), 1))
@@ -183,7 +120,7 @@ def batch_arrays(d, ids, scales, *, fitting):
     values = np.column_stack((np.nan_to_num((x - center) / sd), np.sign(margin),
                               np.sign(margin) * np.sqrt(abs(margin)), np.tile([1.0, -1.0], n),
                               np.isnan(x[:, 2:4])))
-    bank, mass = sweep(d, values, n)
+    bank, mass = decayed_team_history(d, values)
     if not fitting and scales["driver"] is None:
         raise ValueError("Fit the memory drivers on training data first.")
     driver, state = _drivers(bank[ids], mass[ids], scales["driver"])

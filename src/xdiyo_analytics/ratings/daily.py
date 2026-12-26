@@ -5,7 +5,7 @@ from itertools import groupby
 
 import numpy as np
 
-from ..ratings.bayesian_core import (
+from .bayesian_core import (
     BayesianParameters,
     initial_home,
     initial_team,
@@ -15,29 +15,55 @@ from ..ratings.bayesian_core import (
 ROLES = ("retained", "promoted", "relegated", "unknown")
 
 
-def replay(data, settings):
-    """Read every pregame state for a day before admitting that day's scores."""
-    parameters = BayesianParameters(**settings)
-    rosters = defaultdict(dict)
-    for (when, club, league, role), year in zip(
-        data["membership"].tolist(), data["member_year"].tolist(), strict=True
+def daily_bayesian_means(*, kick, league, year, teams, goals, membership, member_year, parameters):
+    """Pregame Gamma means, with all results of a UTC day released together.
+
+    Use UTC nanoseconds, annual league and year vectors, paired team IDs,
+    paired regulation scores and roster rows (entry_ns, club, league, role)
+    with an aligned year vector. Roles 0/1/2/3 denote retained, promoted,
+    relegated and unknown. The result is (fixture, side, attack/defence).
+    All teams at one kickoff are updated jointly by the native Gamma model.
+    """
+    if not isinstance(parameters, BayesianParameters):
+        raise TypeError("Supply BayesianParameters")
+    kick, league, year, teams, goals, membership, member_year = map(
+        np.asarray, (kick, league, year, teams, goals, membership, member_year)
+    )
+    n = len(kick)
+    if (
+        kick.shape != league.shape
+        or kick.shape != year.shape
+        or kick.shape != (n,)
+        or teams.shape != (n, 2)
+        or goals.shape != teams.shape
+        or membership.shape[1:] != (4,)
+        or member_year.shape != (len(membership),)
+        or any(a.dtype.kind not in "iu" for a in (kick, league, year, teams, membership, member_year))
+        or not np.isfinite(goals).all()
+        or (goals < 0).any()
+        or (goals != np.rint(goals)).any()
     ):
-        roster = rosters[league, year]
+        raise ValueError("Invalid fixture, roster or goal inputs")
+    day_ns = 86_400_000_000_000
+    issue = kick // day_ns * day_ns
+    rosters = defaultdict(dict)
+    for (when, club, comp, role), season in zip(membership.tolist(), member_year.tolist(), strict=True):
+        roster = rosters[comp, season]
         if role not in range(len(ROLES)) or club in roster:
             raise ValueError("Expected one movement per annual roster entry")
         roster[club] = when, ROLES[role]
 
     days = defaultdict(list)
-    columns = ("issue", "league", "year", "kick", "teams", "goals")
+    columns = (issue, league, year, kick, teams, goals)
     for i, (day, league, year, t, (a, b), (x, y)) in enumerate(
-        zip(*(data[k].tolist() for k in columns), strict=True)
+        zip(*(a.tolist() for a in columns), strict=True)
     ):
         days[day, league, year].append((t, i, a, b, int(x), int(y)))
     if len({(day, league) for day, league, _ in days}) != len(days):
         raise ValueError("Overlapping annual seasons within a league day")
 
     states, homes, years = {}, {}, {}
-    out = np.empty((len(data["kick"]), 2, 2))
+    out = np.empty((n, 2, 2))
     for (day, league, year), games in sorted(days.items()):
         roster = rosters[league, year]
         if years.get(league) != year:

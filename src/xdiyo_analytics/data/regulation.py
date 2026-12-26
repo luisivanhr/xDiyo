@@ -37,7 +37,7 @@ def _score(event):
     return pair
 
 
-def exposure(rows, goals, cards=None):
+def regulation_exposure(rows, goals, cards=None):
     """Return [leading, player down] × [home, away] in nominal minutes.
 
     Validate the HT/FT checkpoints, every scoring transition and any published
@@ -95,6 +95,17 @@ def exposure(rows, goals, cards=None):
 
 
 def regulation_minutes(records, matches, goals, reds):
+    """Return (fixture, leading/down, side) minutes, -1 for unresolved timelines.
+
+    Supply one season of native goal, substitution, period and card records,
+    official home/away regulation scores and paired red-card counts (or NaN).
+    """
+    if (
+        not matches.event_id.is_unique
+        or np.shape(goals) != (len(matches), 2)
+        or np.shape(reds) != np.shape(goals)
+    ):
+        raise ValueError("Expected unique events and aligned home/away scores and red cards")
     events = defaultdict(list)
     for event, source, order, kind, category, payload in records.itertuples(index=False, name=None):
         if kind == "card" and category not in ("red", "yellowRed"):
@@ -108,7 +119,36 @@ def regulation_minutes(records, matches, goals, reds):
         if code == 120:
             continue
         try:
-            minutes[i] = exposure(events[event], goals[i], None if np.isnan(reds[i]).all() else reds[i])
+            minutes[i] = regulation_exposure(
+                events[event], goals[i], None if np.isnan(reds[i]).all() else reds[i]
+            )
         except IncompleteTimeline:
             continue
     return minutes
+
+
+def regulation_scores(matches):
+    """Use completed regulation goals. In the J1 transition, current includes shootouts."""
+    shootout = matches.status_code.eq(120).to_numpy(dtype=bool)
+    scores = []
+    for side in ("home", "away"):
+        prefix = side + "_score_"
+
+        def col(name, prefix=prefix):
+            return matches[prefix + name].to_numpy(dtype=float, na_value=np.nan)
+
+        if any(np.isfinite(col(k)).any() for k in ("overtime", "extra1", "extra2")):
+            raise ValueError("The frozen cohort excludes extra time.")
+        penalties = col("penalties")
+        if not np.array_equal(np.isfinite(penalties), shootout):
+            raise ValueError("Inconsistent shootout fields.")
+        net = col("current") - np.where(shootout, penalties, 0)
+        periods = col("period1") + col("period2")
+        if not np.array_equal(net[shootout], periods[shootout]):
+            raise ValueError("Regulation and period scores disagree in a shootout.")
+        if not np.isfinite(net).all() or (net < 0).any() or (net != np.rint(net)).any():
+            raise ValueError("Missing or invalid regulation score.")
+        scores.append(net)
+    if np.any(scores[0][shootout] != scores[1][shootout]):
+        raise ValueError("A shootout requires a regulation draw.")
+    return np.column_stack(scores)

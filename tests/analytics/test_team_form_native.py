@@ -3,20 +3,20 @@
 import json
 import runpy
 from copy import deepcopy
-from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from xdiyo_analytics.data import IncompleteTimeline
+from xdiyo_analytics.data import regulation_exposure as exposure
+from xdiyo_analytics.features import game_state_summary
 from xdiyo_analytics.neural import TeamFormHistory
 from xdiyo_analytics.neural.form_data import data_options
-from xdiyo_analytics.neural.form_incidents import IncompleteTimeline, exposure
-from xdiyo_analytics.neural.form_native import _form_fields, _slots
-from xdiyo_analytics.neural.form_ratings import replay
+from xdiyo_analytics.neural.form_native import _form_fields, _windows
 from xdiyo_analytics.neural.form_sources import DAY, _fill, overlay_options
-from xdiyo_analytics.neural.form_windows import _summary
+from xdiyo_analytics.ratings import daily_bayesian_means
 from xdiyo_analytics.ratings.bayesian_core import BayesianParameters
 from xdiyo_analytics.ui import catalog_for_ui
 from xdiyo_analytics.ui.recipe import _preparation_settings
@@ -109,7 +109,7 @@ def test_history_omits_same_day_and_keeps_missing_slots():
         event=np.arange(4),
         goals=np.zeros((4, 2)),
     )
-    slots = _slots(d, width=2)
+    slots = _windows(d, width=2).positions
     np.testing.assert_array_equal(slots[2], [5, 1])
     np.testing.assert_array_equal(slots[7], [3, 4])
     raw = {
@@ -131,7 +131,9 @@ def test_history_omits_same_day_and_keeps_missing_slots():
     raw["finalThirdEntries"][2, 1] = np.nan
 
     def build():
-        return _form_fields(d, raw, np.zeros((4, 2)), np.ones((4, 2, 2)), np.zeros((4, 2, 9)), 2)
+        return _form_fields(
+            d, raw, np.zeros((4, 2)), np.ones((4, 2, 2)), np.zeros((4, 2, 9)), _windows(d, 2)
+        )
 
     initial = build()
     assert initial["p"][1, 0, 0] == 0.40
@@ -142,7 +144,7 @@ def test_history_omits_same_day_and_keeps_missing_slots():
     np.testing.assert_array_equal(initial["access"][:3], changed["access"][:3])
     assert changed["access"][3, 0, 0] == 100
     d["issue"][-1] = 3 * DAY
-    np.testing.assert_array_equal(_slots(d, width=2)[7], [4, 0])
+    np.testing.assert_array_equal(_windows(d, width=2).positions[7], [4, 0])
 
 
 def test_context_is_prior_and_requires_valid_incidents_and_attempts():
@@ -152,14 +154,16 @@ def test_context_is_prior_and_requires_valid_incidents_and_attempts():
         league=np.ones(4, int),
         raw=np.array([[1, 2], [3, 4], [5, 6], [7, 8]]),
     )
+    d.update(event=np.arange(4), issue=np.arange(4) * DAY)
+    windows = _windows(d, 3)
     minutes = np.zeros((4, 2, 2))
     minutes[1] = -1
     attempts = np.ones((4, 2))
-    out, support = _summary(d, attempts, minutes, 3, 2)
+    out, support = game_state_summary(windows, d["raw"], attempts, minutes, 2)
     np.testing.assert_array_equal(support, [False, False, False, True])
     np.testing.assert_array_equal(out[3, :, :2], [[3, 4], [4, 3]])
     attempts[2, 0] = np.nan
-    assert not _summary(d, attempts, minutes, 3, 2)[1].any()
+    assert not game_state_summary(windows, d["raw"], attempts, minutes, 2)[1].any()
 
 
 def test_native_rating_state_updates_after_all_daily_queries():
@@ -173,16 +177,16 @@ def test_native_rating_state_updates_after_all_daily_queries():
         teams=np.array([[1, 2], [3, 4], [1, 3]]),
         goals=np.array([[1, 0], [1, 1], [0, 0]]),
     )
-    settings = asdict(BayesianParameters())
-    first = replay(d, settings)
+    d.pop("issue")
+    first = daily_bayesian_means(**d, parameters=BayesianParameters())
     d["goals"][0] = [0, 6]
-    changed = replay(d, settings)
+    changed = daily_bayesian_means(**d, parameters=BayesianParameters())
     np.testing.assert_array_equal(first[:2], changed[:2])
     assert not np.array_equal(first[2], changed[2])
 
 
 def test_statistics_overlay_only_fills_missing_expansion_observations(monkeypatch):
-    from xdiyo_analytics.neural import form_sources
+    from xdiyo_analytics.data import statistics_overlay
 
     matches = pd.DataFrame(
         dict(
@@ -195,14 +199,23 @@ def test_statistics_overlay_only_fills_missing_expansion_observations(monkeypatc
         )
     )
     cells = [
-        dict(competition_id=c, season_id=s, event_id=e, team_id=t, period="ALL", key="cornerKicks", value=7)
+        dict(
+            competition_id=c,
+            season_id=s,
+            event_id=e,
+            team_id=t,
+            period="ALL",
+            key="cornerKicks",
+            value=7,
+            source_ref="test",
+        )
         for c, s, e, t in [(1, 8, 40, 5), (2, 9, 41, 7), (2, 9, 41, 8)]
     ]
 
     def release(*args, **kwargs):
         return "test", "hash", [({"keys": ["cornerKicks"]}, "\n".join(map(json.dumps, cells)).encode())]
 
-    monkeypatch.setattr(form_sources, "_read_release", release)
+    monkeypatch.setattr(statistics_overlay, "_read_release", release)
     graph = np.full((2, 2, 3), np.nan)
     graph[1, 0, 2] = 0
     _fill(matches, graph, overlay_options())

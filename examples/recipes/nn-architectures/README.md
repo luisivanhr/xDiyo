@@ -6,6 +6,8 @@ In Builder, choose **Import recipe** and open an `NN_native_*.json` file in this
 
 To populate **Open recipe** instead, run `python examples/recipes/nn-architectures/build.py` in the workspace. The generator writes missing JSON files to `experiments/_recipes` and stops on a conflicting edit. The new names end in **Native**. Older file-based recipes are incompatible with this workflow.
 
+See [Reusable operations and input checks](REUSE.md) for the shared xDiyo functions and the verification procedure without training.
+
 ## Raw inputs and transformations
 
 The recipe declares `data`, `statistics_overlay`, `native_preprocessing`, `split`, `model` and `execution`. The registered `input.TeamFormHistory` component is responsible for feature and sequence construction. The ordinary flat feature map is empty. All 19 presets share this preparation code, and each model reads its own subset.

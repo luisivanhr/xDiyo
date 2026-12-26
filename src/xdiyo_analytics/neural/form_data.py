@@ -74,33 +74,6 @@ def _check_calendar(panel):
             raise ValueError(f"Historical fold {w} differs from the common UTC calendar.")
 
 
-def regulation_scores(matches):
-    """Use completed regulation goals. In the J1 transition, current includes shootouts."""
-    shootout = matches.status_code.eq(120).to_numpy(dtype=bool)
-    scores = []
-    for side in ("home", "away"):
-        prefix = side + "_score_"
-
-        def col(name, prefix=prefix):
-            return matches[prefix + name].to_numpy(dtype=float, na_value=np.nan)
-
-        if any(np.isfinite(col(k)).any() for k in ("overtime", "extra1", "extra2")):
-            raise ValueError("The frozen cohort excludes extra time.")
-        penalties = col("penalties")
-        if not np.array_equal(np.isfinite(penalties), shootout):
-            raise ValueError("Inconsistent shootout fields.")
-        net = col("current") - np.where(shootout, penalties, 0)
-        periods = col("period1") + col("period2")
-        if not np.array_equal(net[shootout], periods[shootout]):
-            raise ValueError("Regulation and period scores disagree in a shootout.")
-        if not np.isfinite(net).all() or (net < 0).any() or (net != np.rint(net)).any():
-            raise ValueError("Missing or invalid regulation score.")
-        scores.append(net)
-    if np.any(scores[0][shootout] != scores[1][shootout]):
-        raise ValueError("A shootout requires a regulation draw.")
-    return np.column_stack(scores)
-
-
 # Reuse only in memory across fits in the same process. A new process needs
 # the raw library and the recipe settings, never a prepared tensor file.
 _PANELS = OrderedDict()

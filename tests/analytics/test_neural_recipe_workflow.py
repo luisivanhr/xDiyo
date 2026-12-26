@@ -15,9 +15,11 @@ from xdiyo_analytics.experiments.football import PreparedExperiment
 from xdiyo_analytics.neural import (
     HeatmapCNNModel, PreparedRecipeModel, RecipeModel, TeamFormHistory, TeamFormModel, TeamFormWindows,
 )
-from xdiyo_analytics.neural.form_data import _check_calendar, _plan, regulation_scores
-from xdiyo_analytics.neural.form_history import sweep
-from xdiyo_analytics.neural.form_signals import alarm, inner_windows
+from xdiyo_analytics.neural.form_data import _check_calendar, _plan
+from xdiyo_analytics.data import regulation_scores
+from xdiyo_analytics.graphs import decayed_team_history
+from xdiyo_analytics.neural.form_signals import inner_windows
+from xdiyo_analytics.features import lagged_cusum as alarm
 from xdiyo_analytics.splits import Fold, SplitPlan
 from xdiyo_analytics.ui import catalog_for_ui, default_recipe, prepare_recipe, run_recipe
 from xdiyo_analytics.ui.recipe import ModelFactory, _grid_candidates, _preparation_settings, node
@@ -264,9 +266,9 @@ def test_history_and_residuals_are_pregame_only():
     panel = dict(n=2, days=days, kick=days * day + 1, teams=np.tile([0, 1], (3, 1)),
                  membership=np.array([[1, 0, 1, 0], [1, 1, 1, 0]]), step=np.ones(6, int))
     values = np.ones((6, 13))
-    original = sweep(panel, values, 3)[0]
+    original = decayed_team_history(panel, values)[0]
     values[4:] *= 10  # second chronological match
-    changed = sweep(panel, values, 3)[0]
+    changed = decayed_team_history(panel, values)[0]
     np.testing.assert_array_equal(original[[0, 2]], changed[[0, 2]])
     assert (original[0] == 0).all() and (changed[1] > original[1]).all()
     days = np.repeat(np.arange(24), 2)

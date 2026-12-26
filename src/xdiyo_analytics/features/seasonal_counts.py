@@ -1,9 +1,11 @@
-"""Two season-seeded rolling shots-on-target contrasts, in H-minus-A orientation, NumPy only."""
+"""Season-seeded for/against contrasts for paired full-match counts."""
 
 from collections import defaultdict, deque
 from itertools import groupby
 
 import numpy as np
+
+from .warmup import LinearFade, SeededEMA, blend_moments, seeded_moments
 
 DAY = 86_400_000_000_000
 WEEK = 7 * DAY
@@ -46,12 +48,30 @@ def calendar(kick, year, phase, rounds, policy):
     return completed, weekly
 
 
-def rebuild(event, kick, teams, league, year, phase, rounds, counts, *, policy="native"):
+def seasonal_count_contrasts(
+    event, kick, teams, league, year, phase, rounds, counts, *, window=20, policy="native"
+):
     """Return unscaled [for, against] and calendar diagnostics in input order.
+
+    Supply unique event IDs, kickoff nanoseconds UTC, home and away team
+    IDs (N,2), annual league, season start year, phase and round vectors,
+    and nonnegative home and away counts (N,2). Returned columns are
+    home minus away for made and faced z-scores. Histories use prior UTC
+    days only. A league reference uses both sides of the last window
+    fixtures with sample SD. Team windows count slots before skipping
+    missing observations. A season uses the previous annual league mean
+    for new entrants. The other results are completed rounds and a flag
+    for the weekly fallback. Set policy="weekly" to force that calendar.
 
     year indexes the annual league season. Use a constant phase for a league
     without splits. Missing counts must be paired (-1,-1). All arrays integer.
     """
+    if type(window) is not int or window < 1:
+        raise ValueError("window must be a positive integer")
+    seed = SeededEMA(alpha=2 / (window + 1), handoff=LinearFade(start=0, rounds=window))
+    event, kick, teams, league, year, phase, rounds, counts = map(
+        np.asarray, (event, kick, teams, league, year, phase, rounds, counts)
+    )
     n = len(event)
     for a in (event, kick, teams, league, year, phase, rounds, counts):
         require(
@@ -69,8 +89,8 @@ def rebuild(event, kick, teams, league, year, phase, rounds, counts, *, policy="
     for _, group in groupby(order, league.__getitem__):
         g = np.asarray(list(group))
         closed[g], weekly[g] = calendar(kick[g], year[g], phase[g], rounds[g], policy)
-        recent = deque(maxlen=20)
-        last = defaultdict(lambda: deque(maxlen=20))
+        recent = deque(maxlen=window)
+        last = defaultdict(lambda: deque(maxlen=window))
         # A prior freezes at the first query in its own season. Even if
         # seasons overlap, no later release revises that frozen seed.
         current = defaultdict(lambda: defaultdict(list))
@@ -98,13 +118,13 @@ def rebuild(event, kick, teams, league, year, phase, rounds, counts, *, policy="
                     state.update({t: np.mean(vals, axis=0) for t, vals in prior.items()})
                     states[sid] = state
                 ema = states[sid]
-                weight = max(0.0, 1.0 - int(closed[i]) / 20.0)
+                weight = seed.handoff.weight(int(closed[i]), 0)
                 z = []
                 for t in teams[i]:
                     seen = [p for p in last[t] if p[0] >= 0]
                     m = np.mean(seen, axis=0) if seen else np.full(2, np.nan)
                     if weight and np.isfinite(ema[t][0]):
-                        m = weight * ema[t] + (1 - weight) * m if seen else ema[t]
+                        m = blend_moments(ema[t], 0.0, m, 0.0, weight)[0] if seen else ema[t]
                     z.append((m - mean) / sd)
                 result[i] = z[0] - z[1]
             for i in batch:
@@ -115,7 +135,8 @@ def rebuild(event, kick, teams, league, year, phase, rounds, counts, *, policy="
                     last[t].append(pair)
                     if pair[0] >= 0:
                         current[sid][t].append(pair)
-                        ema[t] += (2 / 21) * (pair - ema[t])
+                        for j in (0, 1):
+                            ema[t][j], _ = seeded_moments(ema[t][j], 0.0, (pair[j],), seed.alpha)
     require(
         not np.isinf(result).any() and np.array_equal(np.isnan(result[:, 0]), np.isnan(result[:, 1])),
         "invalid rolling values",

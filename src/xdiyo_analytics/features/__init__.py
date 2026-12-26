@@ -44,3 +44,15 @@ __all__ = [
     "NumericFeatures", "IdentityFeatureSpec",
     "Heatmap", "heatmap_grid",
 ]
+
+from .appearances import AppearanceWindows, appearance_windows, game_state_summary
+__all__ += ["AppearanceWindows", "appearance_windows", "game_state_summary"]
+
+from .seasonal_counts import seasonal_count_contrasts
+__all__ += ["seasonal_count_contrasts"]
+
+from .table_pressure import projected_table_features
+__all__ += ["projected_table_features"]
+
+from .changes import lagged_cusum
+__all__ += ["lagged_cusum"]

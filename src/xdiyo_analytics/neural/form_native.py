@@ -2,46 +2,46 @@
 
 import numpy as np
 
-from .form_ratings import replay
-from .form_shots import rebuild
+from ..features import game_state_summary, projected_table_features, seasonal_count_contrasts
+from ..graphs import opponent_walk, team_spells
+from ..ratings import BayesianParameters, daily_bayesian_means
 from .form_sources import DAY
-from .form_walk import walk
-from .form_windows import _calendar, _race, _summary
 
 # Calendar formats with a usable, predeclared number of scheduled games.
 TABLE_LEAGUES = (*range(1, 14), 15, 17, 18, 22, 23, 24, 26, 27, 28, 29, 31, 34, 35, 38, *range(40, 47), 48)
 
 
-def _slots(d, width=20):
-    """Separate Euro and expansion histories, omitting all games on the issue day."""
-    club = d["teams"].ravel()
-    group = np.repeat(d["league"] <= 13, 2)
-    days = np.repeat(d["issue"], 2)
-    order = np.lexsort((np.repeat(d["event"], 2), np.repeat(d["kick"], 2), club, group))
-    split = (np.diff(club[order]) != 0) | (group[order][1:] != group[order][:-1])
-    prior = np.full((len(club), width), -1, dtype=np.int32)
-    for row in np.split(order, np.flatnonzero(split) + 1):
-        t = days[row]
-        ix = np.searchsorted(t, t, "left")[:, None] - np.arange(1, width + 1)
-        prior[row] = np.where(ix >= 0, row[np.maximum(0, ix)], -1)
-    return prior
+def _windows(d, width=20):
+    """Pool venues but keep the historical Euro and expansion groups separate."""
+    import pandas as pd
+
+    from ..features import appearance_windows
+
+    history = pd.DataFrame(
+        {
+            "team_id": d["teams"].ravel(),
+            "event_id": np.repeat(d["event"], 2),
+            "scope": np.repeat(d["league"] <= 13, 2),
+            "kickoff_at": pd.to_datetime(np.repeat(d["kick"], 2), unit="ns", utc=True),
+            "status": "finished",
+        }
+    )
+    cutoff = pd.to_datetime(np.repeat(d["issue"], 2), unit="ns", utc=True)
+    return appearance_windows(history, width, group_by=("team_id", "scope"), cutoffs=cutoff)
 
 
-def _form_fields(d, raw, roles, means, race, window):
+def _form_fields(d, raw, roles, means, race, windows):
     """Pregame passing, access, opportunity counts and specialist inputs."""
-    slots = _slots(d, window)
+    window = windows.positions.shape[1]
 
     def roll(a):
-        history = np.r_[a.ravel().astype(float), np.nan][slots]
-        count = np.isfinite(history).sum(1)
-        avg = np.divide(np.nansum(history, 1), count, out=np.full(len(count), np.nan), where=count > 0)
-        return avg.reshape(-1, 2), count.reshape(-1, 2)
+        return tuple(v.reshape(-1, 2) for v in windows.mean_count(a.ravel()))
 
     def sides(fields):
-        return [roll(y) for x in fields for y in (x, x[:, ::-1])]
+        return [windows.paired_means(x) for x in fields]
 
     def pack(items, k=0):
-        return np.stack([v[k] for v in items], axis=2)
+        return np.concatenate([v[k] for v in items], axis=2)
 
     possession = raw["ballPossession"]
     usable = (possession.sum(1) == 100) & (possession.min(1) > 0)
@@ -56,7 +56,7 @@ def _form_fields(d, raw, roles, means, race, window):
     access = sides((entry, box))
     passing = sides(links)
     attempts, on = raw["totalShotsOnGoal"], raw["shotsOnGoal"]
-    number = (slots >= 0).sum(1).reshape(-1, 2)
+    number = (windows.positions >= 0).sum(1).reshape(-1, 2)
     availability = [number] + [
         roll(v)[1]
         for v in (
@@ -92,10 +92,26 @@ def _form_fields(d, raw, roles, means, race, window):
     }
 
 
+def _race(data, eligible):
+    """Pregame table, remaining games and the three projected rank thresholds."""
+    values = np.zeros((len(eligible), 2, 9))
+    for league, year in np.unique(np.c_[data["league"], data["year"]][eligible], axis=0):
+        members = data["membership"]
+        clubs = np.sort(members[(members[:, 2] == league) & (data["member_year"] == year), 1])
+        n = len(clubs)
+        rounds = (n - 1) * (3 if league == 7 else 4 if league in (29, 40, 44) else 2)
+        idx = np.flatnonzero((data["league"] == league) & (data["year"] == year))
+        idx = idx[np.lexsort((data["event"][idx], data["kick"][idx]))]
+        days = data["kick"][idx] // DAY
+        teams = np.searchsorted(clubs, data["teams"][idx])
+        score = data["raw"][idx, :2]
+        values[idx] = projected_table_features(teams, score, days, team_count=n, scheduled=rounds)
+    return values.astype("f")
+
+
 def construct(d, raw, minutes, population, window, minimum, ratings):
     """Make the panel in memory. Retain original fixture IDs and strictly past links."""
-    count, calendar = _calendar(d)
-    calendar["blocks"] = np.split(calendar.pop("idx"), calendar.pop("lengths").cumsum()[:-1])
+    calendar = team_spells(d["kick"], d["teams"], d["membership"])
     if population == 13:
         # Match the Euro input's roster ordering within simultaneous entry days.
         from .form_sources import LEAGUES
@@ -112,10 +128,19 @@ def construct(d, raw, minutes, population, window, minimum, ratings):
             for l, y, pair in zip(d["league"], d["year"], d["teams"], strict=True)
         ]
     )
-    means = replay(d, ratings)
+    means = daily_bayesian_means(
+        kick=d["kick"],
+        league=d["league"],
+        year=d["year"],
+        teams=d["teams"],
+        goals=d["goals"],
+        membership=d["membership"],
+        member_year=d["member_year"],
+        parameters=BayesianParameters(**ratings),
+    )
     shots = raw["shotsOnGoal"]
     rounds = np.where(d["competition"] == 242, -1, d["rounds"])
-    signed = rebuild(
+    signed = seasonal_count_contrasts(
         d["event"],
         d["kick"],
         d["teams"],
@@ -127,17 +152,25 @@ def construct(d, raw, minutes, population, window, minimum, ratings):
     )[0]
     standing = np.isin(d["league"], TABLE_LEAGUES)
     race = _race(d, standing)
-    summary, context = _summary(d, raw["totalShotsOnGoal"], minutes, window, minimum)
+    windows = _windows(d, window)
+    summary, context = game_state_summary(windows, d["goals"], raw["totalShotsOnGoal"], minutes, minimum)
     opposite = d["raw"].reshape(-1, 4, 2)[:, :, ::-1].reshape(-1, 8)
     views = np.stack((d["raw"], opposite), axis=1).reshape(-1, 8)
     result = dict(
         calendar,
-        n=count,
         days=d["kick"] // DAY,
         fixture_teams=d["teams"],
         means=means,
         shots=signed,
-        walk=walk(d),
+        walk=opponent_walk(
+            d["event"],
+            d["kick"],
+            d["teams"],
+            d["league"],
+            d["raw"],
+            d["membership"],
+            pooled_leagues=range(1, 14),
+        ),
         roles=roles,
         standing=standing,
         race=race,
@@ -147,5 +180,5 @@ def construct(d, raw, minutes, population, window, minimum, ratings):
     )
     result.update({k: d[k] for k in ("competition", "season", "league", "event", "kick", "goals")})
     result["appearance_window"] = window
-    result.update(_form_fields(d, raw, roles, means, race, window))
+    result.update(_form_fields(d, raw, roles, means, race, windows))
     return result

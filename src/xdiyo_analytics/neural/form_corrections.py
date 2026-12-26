@@ -6,7 +6,8 @@ import torch
 from . import form_specialists as specialists
 from .form_history import batch_arrays, fit_scales, upload
 from .form_network import FormNet, probabilities
-from .form_signals import inner_windows, ledger, weekly_evidence, alarm
+from .form_signals import inner_windows, ledger, weekly_evidence
+from ..features import lagged_cusum as alarm
 from .form_training import fit_start
 from .team_form import STARTS
 

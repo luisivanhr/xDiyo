@@ -7,9 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..data import iter_statistics_overlay, regulation_minutes, regulation_scores
 from ..data._source import _open_source
-from ..data.statistics_overlay import _read_release
-from .form_incidents import regulation_minutes
 
 DAY = 86_400_000_000_000
 # Model input order. Split competitions use the native annual league name.
@@ -127,7 +126,9 @@ def _observations(source, matches):
 
     # Euro 13 uses the original published and imported box-score observations.
     # Exclude later player-total reconstructions and URL-only replacement attempts.
-    allowed = frame.source_key.str.startswith(("sofascore|", "imported_statistics|"), na=False).to_numpy(bool)
+    allowed = frame.source_key.str.startswith(("sofascore|", "imported_statistics|"), na=False).to_numpy(
+        bool
+    )
     strict = (matches.league.iat[0] <= 13) & (keys == 0)
     assign(graph, (keys < len(CORE)) & (~strict | allowed), keys, numeric)
     assign(values, native, keys, numeric)
@@ -141,8 +142,6 @@ def _observations(source, matches):
 
 
 def _season(pair):
-    from .form_data import regulation_scores
-
     stem, source = pair
     m = source.manifest
     cal = m["season_calendar"]
@@ -221,36 +220,25 @@ def _fill(matches, graph, options):
     keys = config.pop("keys")
     if keys != list(CORE):
         raise ValueError("Event history requires total attempts, off-target shots and corners")
-    _, _, payloads = _read_release(config, keys, load_payloads=True)
     pos = {event: i for i, event in enumerate(matches.event_id)}
     identities = matches[["competition_id", "season_id", "home_id", "away_id"]].to_numpy()
-    seen = set()
-    for part, payload in payloads:
-        if not set(keys).intersection(part["keys"]):
+    for (competition, season, event, team, period, key), item in iter_statistics_overlay(config, keys, pos):
+        if period != "ALL":
             continue
-        for line in payload.splitlines():
-            item = json.loads(line)
-            i = pos.get(item["event_id"])
-            if i is None or item["period"] != "ALL" or item["key"] not in keys:
-                continue
-            cid, sid, h, a = identities[i]
-            side = int(item["team_id"] == a)
-            loc = i, side, keys.index(item["key"])
-            if (
-                loc in seen
-                or item["team_id"] not in (h, a)
-                or item["competition_id"] != cid
-                or item["season_id"] != sid
-                or item.get("home_id", h) != h
-                or item.get("away_id", a) != a
-                or item.get("side", ("home", "away")[side]) != ("home", "away")[side]
-                or type(item["value"]) is not int
-                or item["value"] < 0
-            ):
-                raise ValueError("Inconsistent xDiyo statistics backfill")
-            seen.add(loc)
-            if matches.league.iat[i] > 13 and np.isnan(graph[loc]):
-                graph[loc] = item["value"]
+        i = pos[event]
+        cid, sid, h, a = identities[i]
+        side = int(team == a)
+        if (
+            team not in (h, a)
+            or (competition, season) != (cid, sid)
+            or item.get("home_id", h) != h
+            or item.get("away_id", a) != a
+            or item.get("side", ("home", "away")[side]) != ("home", "away")[side]
+        ):
+            raise ValueError("Inconsistent xDiyo statistics backfill")
+        loc = i, side, keys.index(key)
+        if matches.league.iat[i] > 13 and np.isnan(graph[loc]):
+            graph[loc] = item["value"]
 
 
 def read_tables(publications, population, overlay):
