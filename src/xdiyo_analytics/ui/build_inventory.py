@@ -978,6 +978,7 @@ def build():
     from .graph_inventory import decorate as graph_widgets
     graph_widgets(components, stages)
     _team_form_widgets(components)
+    _shared_form_widgets(components)
     for key in ('features.DerivedStandings', 'features.SeasonCountdown', 'input.StandingsRun'):
         for field in components[key]['fields']:
             field.pop('annotation', None)
@@ -990,6 +991,54 @@ def build():
         for field in owner['fields']:
             field.pop('annotation', None)
     Path(__file__).with_name('inventory.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+
+
+def _shared_form_widgets(components):
+    """Expose the standalone operations wherever Builder accepts feature expressions."""
+    from ..features.form import FORM_FEATURES
+
+    sources = ['Stat', 'MatchScore', 'RegulationGoals', 'RegulationExposure', 'ScorePoints',
+               'ForAgainst', 'Difference', 'Sum', 'Product', 'Ratio', 'Abs']
+    help_text = {
+        'field': 'Select the output to add. Add the operation again to keep more than one field.',
+        'output': 'Choose the historical level or its support.',
+        'scope': 'Team follows the chosen history groups. League uses one home observation per fixture.',
+        'venue': 'Keep all previous venues, select home or away, or match the current venue.',
+        'source': 'Choose one value per team per match. Select a single side and period.',
+        'side': 'Use the focal team or its opponent in each historical match.',
+        'minimum': 'Minimum jointly complete games per team. Cannot exceed the window.',
+        'meetings': 'Matches per pair in this league season. Two means a home and away schedule.',
+        'window': 'Number of previous match slots to consider.',
+        'half_life': 'Number of days for an observation to lose half its weight.',
+        'prior_mass': 'Weight of the zero prior, in observations.',
+        'center': 'Baseline subtracted from each historical observation.',
+        'scale': 'Divide each centered observation by this positive value.',
+        'threshold': 'Cumulative evidence required to switch the regime flag.',
+        'period': 'Close at midnight UTC daily or on Mondays. Respect later result releases.',
+        'parameters': 'Override the shared Bayesian ratings defaults.',
+        'policy': 'Use the native or weekly season transition policy.',
+    }
+    for cls in FORM_FEATURES:
+        spec = components['features.' + cls.__name__]
+        spec['title'] = re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', cls.__name__)
+        spec['description'] = cls.__doc__
+        for field in spec['fields']:
+            key = field['name']
+            field['primary'] = True
+            if key in help_text:
+                field['help'] = help_text[key]
+            if key in getattr(cls, 'choices', {}):
+                field.update(kind='select', choices=list(cls.choices[key]))
+            elif key == 'source':
+                field.update(kind='component', components=['features.' + s for s in sources],
+                             initial_component='features.RegulationGoals')
+            elif key == 'parameters':
+                field.update(kind='component', components=['ratings.BayesianParameters'],
+                             initial_component='ratings.BayesianParameters')
+            elif key in ('window', 'minimum', 'meetings'):
+                field.update(kind='number', step=1, min=1)
+            elif key in ('center', 'threshold', 'scale', 'prior_mass', 'half_life'):
+                field.update(kind='number', step='any')
 
 
 def _team_form_widgets(components):

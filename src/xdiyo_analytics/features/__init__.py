@@ -56,3 +56,32 @@ __all__ += ["projected_table_features"]
 
 from .changes import lagged_cusum
 __all__ += ["lagged_cusum"]
+
+from .form import (
+    RegulationGoals,
+    RegulationExposure,
+    ScorePoints,
+    AppearanceWindow,
+    GameStateSummary,
+    SeasonalCountContrast,
+    ProjectedTable,
+    DailyBayesianMeans,
+    TeamSpells,
+    DecayedTeamHistory,
+    OpponentWalk,
+    LaggedCUSUM,
+)
+__all__ += [
+    "RegulationGoals",
+    "RegulationExposure",
+    "ScorePoints",
+    "AppearanceWindow",
+    "GameStateSummary",
+    "SeasonalCountContrast",
+    "ProjectedTable",
+    "DailyBayesianMeans",
+    "TeamSpells",
+    "DecayedTeamHistory",
+    "OpponentWalk",
+    "LaggedCUSUM",
+]

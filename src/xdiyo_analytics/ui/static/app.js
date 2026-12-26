@@ -83,9 +83,9 @@ async function discoverData(force=false){
 function optionalComponent(title,key,id,description,ids=[id]){return optional(title,key,()=>{if(!recipe[key]?.component)recipe[key]=makeNode(id);return el('div',{},el('p',{class:'help',text:description}),componentEditor(recipe[key],v=>set(key,v),null,ids));});}
 function set(key,value){recipe[key]=value;changed();}
 function section(title,description,...children){return el('section',{class:'section'},el('h2',{text:title}),description?el('p',{class:'help',text:description}):null,...children);}
-function optional(title,key,editor){const box=el('section',{class:'section'}), checked=recipe[key]!==null&&recipe[key]!==undefined;
+function optional(title,key,editor,initial=()=>({})){const box=el('section',{class:'section'}), checked=recipe[key]!==null&&recipe[key]!==undefined;
  const body=el('div',{class:'section-body'});const draw=()=>{body.replaceChildren();if(recipe[key]!=null)body.append(editor());};
- box.append(el('label',{class:'inline'},el('input',{type:'checkbox',checked,onchange:e=>{set(key,e.target.checked?{}:null);draw();}}),el('h2',{text:title})),body);draw();return box;}
+ box.append(el('label',{class:'inline'},el('input',{type:'checkbox',checked,onchange:e=>{set(key,e.target.checked?initial():null);draw();}}),el('h2',{text:title})),body);draw();return box;}
 function parameterFields(fields,values,onChange){const shown=fields.filter(f=>f.required||f.primary||Object.hasOwn(values,f.name));const other=fields.filter(f=>!shown.includes(f));return el('div',{},fieldsEditor(shown,values,onChange),other.length?el('details',{class:'advanced'},el('summary',{text:'Additional settings'}),fieldsEditor(other,values,onChange)):null);}
 function options(key,schemaKey=key){recipe[key]??={};let fs=catalog.stages[schemaKey].fields;if(key==='feature_options')fs=fs.filter(f=>f.name!=='ratings');if(key==='split_options')fs=fs.filter(f=>(spec(recipe.split.component)?.inputs||[]).includes(f.name));return parameterFields(fs,recipe[key],v=>set(key,v));}
 function analysisFields(phase,fields){return fieldsEditor(fields,recipe.analysis_options?.[phase]??{},values=>{
@@ -134,6 +134,46 @@ function showHtml(html){
 }
 function modal(...children){document.querySelector('#modal-content').replaceChildren(...children);document.querySelector('#modal').showModal();}
 
+function teamFeaturePicker(){
+ const presets=[
+  ['RegulationGoals','goals'],['RegulationExposure','minutes'],['ScorePoints','points'],
+  ['AppearanceWindow','appearance_mean'],['GameStateSummary','game_state'],
+  ['SeasonalCountContrast','season_contrast'],['ProjectedTable','table_pressure'],
+  ['DailyBayesianMeans','bayesian_mean'],['TeamSpells','spell'],
+  ['DecayedTeamHistory','decayed_form'],['OpponentWalk','opponent_walk'],['LaggedCUSUM','regime']
+ ];
+ const select=el('select',{'aria-label':'Team form operation'});
+ for(const [name] of presets)select.append(el('option',{value:name,text:spec('features.'+name)?.title||name}));
+ const add=()=>{
+  const [name,key]=presets.find(([n])=>n===select.value);
+  const make=n=>makeNode('features.'+n);
+  let feature=make(name);
+  if(['RegulationGoals','RegulationExposure','ScorePoints'].includes(name)){
+   feature={component:'features.RollingMean',params:{source:feature,window:5,min_periods:1}};
+  }else if(name==='LaggedCUSUM'){
+   const left=make('RegulationGoals'),right=make('RegulationGoals');
+   right.params.side='against';
+   feature.params.source={component:'features.Difference',params:{left,right}};
+  }
+  const features=recipe.features||{};
+  let label=key;
+  for(let i=2;Object.hasOwn(features,label);i++)label=key+'_'+i;
+  set('features',{...features,[label]:feature});
+  render();
+ };
+ return section('Team form','Add one feature to the list below and edit its settings there. Observed goals, minutes and points start inside a five-match rolling mean. CUSUM starts with goal difference.',
+  el('div',{class:'inline'},select,el('button',{text:'Add team feature',onclick:add})));
+}
+function overlayEditor(){
+ const overlay=recipe.statistics_overlay;
+ const keys=['cornerKicks','totalShotsOnGoal','shotsOnGoal','shotsOffGoal','ballPossession','expectedGoals'];
+ return el('div',{},el('p',{class:'help',text:'Fill only missing observations from a verified release. Existing values, including zeros, stay unchanged.'}),
+  fieldsEditor([
+   manual('manifest_path','Manifest path','text','',{required:true}),
+   manual('manifest_sha256','Manifest SHA-256','text','',{required:true}),
+   manual('keys','Statistics to fill','multiselect',[],{required:true,choices:keys})
+  ],overlay,changed));
+}
 function render(){
  syncNames();
  const replay=selectedModel()?.replay_only;
@@ -166,6 +206,7 @@ function render(){
   const select=el('select',{'aria-label':'Season file to inspect'});(available.publications||[]).forEach(p=>select.append(el('option',{value:p.stem,text:p.season_label?`${p.league_label} · ${p.season_label} [${p.stem}]`:p.stem.replaceAll('_',' ')})));
   content.append(section('Source data','Choose the available leagues and seasons. Awarded matches are excluded by default.',parameterFields(catalog.stages.data.fields,recipe.data,()=>{changed();}),el('button',{text:'Refresh available data',onclick:action(()=>discoverData(true))}),el('p',{class:'help',text:discoveryBusy?'Reading available data…':`${publications.length} season files · ${available.stats?.length||0} available statistic identities`})));
   content.append(section('Available observations','Inspect the selected season’s usable tables, without collection bookkeeping.',el('div',{class:'inline'},select,el('button',{text:'Inspect season tables',disabled:!select.options.length,onclick:action(async()=>{const info=await api('inspect',{root:recipe.data.data_root,stem:select.value});modal(el('h2',{text:select.value.replaceAll('_',' ')}),table(info.tables),el('p',{class:'help',text:`${info.stats.length} statistic identities. Choose them by name under Target or Features.`}));})}))));
+  if(!replay)content.append(optional('Statistics backfill','statistics_overlay',overlayEditor,()=>({manifest_path:'',manifest_sha256:'',keys:[]})));
   content.append(optional('Statistic bundles and extra statistics','stat_selection',()=>options('stat_selection')));
   content.append(section('Team history','Optional fields used when building one row per team and match.',options('history')));
   }else content.append(section('Frozen population','The accepted selection owns its versions, history and timing. Configure historical features and labels in the next panels. Membership-dependent ratings, standings and graphs require additional verified inputs.'));
@@ -194,6 +235,7 @@ function render(){
   }
   content.append(optionalComponent('Feature bank preset','feature_preset','preparation.FeatureBankPreset','Generate a configurable bank of historical features with stable ordering. Explicit named features below are additional. Remove them if reproducing only the preset.'));
   content.append(section('Preset discovery','Disabled uses identities found in common outer-training rows. Explicit seasons choose the development population without consulting held-out seasons.',fieldsEditor([manual('preset_seasons','Discovery seasons','multiselect',null,{discovery:'seasons',help:'Choose only development seasons. This controls statistic availability discovery, not model training or evaluation membership.'})],recipe,()=>changed())));
+  if(!recipe.data_selection)content.append(teamFeaturePicker());
   content.append(section('Named features','Choose a raw Stat as a source, then wrap it in Lag, RollingMean, EMA or another historical operator. Wrap a team reducer in History Inspector to reset across gaps in usable observations without removing fixtures. Current-match raw observations cannot be used directly as predictors.',featureMapEditor(recipe.features,v=>set('features',v))));
   content.append(section('Historical timing and grouping','Only eligible past results enter historical features. Leave the cutoff disabled for the existing retrospective assumption.',fieldsEditor([manual('league_timezones','League calendars for daily standings and folds','value',null,{initial:'native',help:'Use native for the library competition clocks, or supply a competition ID to timezone map in the recipe.'}),manual('cutoff_hours','Hours before kickoff','number',null,{initial:2,help:'Example: 48 simulates a prediction two days before kickoff. Disabled uses earlier finished matches.'})],recipe,()=>changed()),options('feature_options')));
   content.append(section('Named rating states','Add one stream for match results, or enable Statistic to rate corners or another quantity. Reuse its name with a Rating feature. Strength, uncertainty and volatility are separate outputs.',mapEditor(recipe.ratings,v=>set('ratings',v),{itemFields:catalog.stages.rating_options.fields})));

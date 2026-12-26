@@ -318,6 +318,12 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
             raise ValueError('Choose native query or legacy seasons/leagues, not both')
         selected_options['selection']=selected_options.pop('native_selection',None)
         return native_library.load(**selected_options)
+    from ..features.form import required_tables
+    form_tables = required_tables(recipe.get('features', {}))
+    if form_tables and named_data is None:
+        tables = data_options.get('tables') or ['matches']
+        tables = [tables] if isinstance(tables, str) else list(tables)
+        data_options['tables'] = list(dict.fromkeys([*tables, *sorted(form_tables)]))
     def needs_heatmaps(value):
         if isinstance(value, dict):
             return value.get('component') in ('features.Heatmap', 'features.SpatialPointSummary', 'features.SpatialHistoricalDeviation', 'features.SpatialFixtureDistance') or any(needs_heatmaps(v) for v in value.values())
@@ -391,7 +397,7 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
             if isinstance(value,dict):
                 return value.get('component') in ('features.WasPromoted','features.WasRelegated','features.TeamMovement') or any(uses_movement(v) for v in value.values())
             return isinstance(value,list) and any(uses_movement(v) for v in value)
-        required = (['countdown'] if countdown_specs else []) + (['standings'] if derived_standings else []) + (['movements'] if uses_movement(recipe.get('features',{})) else [])
+        required = (['countdown'] if countdown_specs else []) + (['standings'] if derived_standings else []) + (['movements'] if 'team_seasons' in form_tables or uses_movement(recipe.get('features',{})) else [])
         native_report = preflight_loaded(data, required_features=required, options=native_settings)
         failures = [(r['publication'],r['phase_id'],r['blockers']) for r in native_report['cohorts'] if r['blockers']]
         if failures:
@@ -400,6 +406,7 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
     if heatmaps is not None:
         heatmaps = heatmaps.copy(deep=False)
         heatmaps.attrs['source'] = data.provenance
+    form_data = data if form_tables else None
     if recipe.get('stat_selection') is not None:
         data = select_stats(data, **catalog.build(recipe['stat_selection']))
     history = named_history if named_data is not None else build_team_history(data, **catalog.build(recipe.get('history', {})))
@@ -425,6 +432,8 @@ def prepare_recipe(recipe, *, catalog=None, prediction=False, preparation_state=
                                 for key, entry in team_catalog.entries.items()})
     context = {'history': history, 'matches': data.matches, 'team_catalog': team_catalog}
     options = catalog.build(recipe.get('feature_options', {}), context)
+    if form_tables:
+        options['form_data'] = form_data
     if native_query and native_settings['availability']=='explicit':
         if options.get('available_at') not in (None,'result_available_at'):
             raise ValueError('Explicit native availability must use result_available_at evidence')

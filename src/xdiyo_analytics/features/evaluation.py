@@ -21,6 +21,7 @@ from .spatial_distribution import SpatialEntropy, SpatialConcentration, distribu
 from .spatial_distance import SpatialHistoricalDeviation, SpatialFixtureDistance, deviation_values, fixture_values
 from .movement import TeamMovement, movement_records, statistical_context
 from .standings import DerivedStandings
+from .form import FormFeature, FormObservation, SeasonalCountContrast, LaggedCUSUM
 from .countdown import SeasonCountdown, season_countdown
 from .binned import BinnedAggregate, binned_values
 from .weighted import RollingWeightedMean, weighted_values
@@ -29,7 +30,7 @@ from .inspector import HistoryInspector, Inspection
 
 def evaluate_features(history, features, *, group_by=("team_id", "competition_id"),
                       cutoffs=None, available_at=None, team_counts=None, ratings=None,
-                      team_seasons=None, season_starts=None, keyed=False, heatmaps=None,
+                      team_seasons=None, season_starts=None, keyed=False, heatmaps=None, form_data=None,
                       rating_runs=None, standings_history=None, standings_available_at=None,
                       standings_run=None, schedule_history=None, league_timezones=None, binned_diagnostics=None):
     """Evaluate a mapping of output names to expressions; preserve row/index order.
@@ -124,6 +125,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
             raise ValueError('Named dataset cutoff cannot exceed its frozen interval start')
         available_at=history['catalogue_history_available_at']
     available_at = completed_history_availability(history, available_at, league_timezones)
+    form_evaluator = None
     cache, histories, rating_cache = {}, {}, {}
     evaluation_stack, dependencies = [], {}
     point_sources = {}
@@ -213,7 +215,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
     def known_reference(node):
         while isinstance(node, (H2H, WarmStart, RegionMass, SpatialEntropy, SpatialConcentration)):
             node = node.source
-        if isinstance(node, (Stat, MatchScore, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut)):
+        if isinstance(node, (Stat, MatchScore, FormObservation, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut)):
             raise ValueError("Z-score reference must be historical or known context.")
         if isinstance(node, ARITHMETIC):
             for child in operands(node):
@@ -304,7 +306,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
         return frame, scope
 
     def evaluate_node(node, h2h=False, rating_policy=None):
-        nonlocal counts, population, movement_evidence, standings_producer
+        nonlocal counts, population, movement_evidence, standings_producer, form_evaluator
         cache_key = (node, h2h, rating_policy)
         if cache_key in cache:
             return cache[cache_key]
@@ -314,7 +316,17 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
             while isinstance(node, H2H):
                 h2h = True
                 node = node.source
-        if isinstance(node, DerivedStandings):
+        if isinstance(node, FormFeature):
+            if inspector or rating_policy is not None:
+                raise ValueError("Apply history inspection or warm starts to a compatible reducer.")
+            if form_evaluator is None:
+                from .form_evaluation import FormEvaluator
+                form_evaluator = FormEvaluator(history, cutoffs, available_at, group_by, team_seasons, form_data)
+            if release_names and hasattr(node, 'source') and any(raw_releases(node.source, h2h)):
+                raise ValueError("Per-observation releases require an availability-aware source. "
+                                 "Supply a common available_at bound for team form.")
+            result = form_evaluator.evaluate(node, evaluate, h2h)
+        elif isinstance(node, DerivedStandings):
             if h2h or rating_policy is not None:
                 raise ValueError("DerivedStandings owns league-wide season scope; H2H/warm starts do not apply.")
             if standings_producer is None:
@@ -709,12 +721,14 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
             return prediction_safe(node.source)
         if isinstance(node, ARITHMETIC):
             return all(prediction_safe(child) for child in operands(node))
-        return not isinstance(node, (Stat, MatchScore, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut))
+        return not isinstance(node, (Stat, MatchScore, FormObservation, Heatmap, SpatialPointSummary, SpatialHistoricalDeviation, ForAgainst, League, LeaveOneOut))
 
     def output_scope(node):
         # This is expression semantics, never inferred from equal values.
         # Temporal operators use each team's history and therefore stay team
         # scoped even when their child describes a fixture.
+        if isinstance(node, SeasonalCountContrast) or (isinstance(node, LaggedCUSUM) and node.scope == "league"):
+            return "fixture"
         if isinstance(node, (BayesianFixture, SpatialFixtureDistance, SeasonCountdown)):
             return "fixture"
         if isinstance(node, (Constant, Real)):
@@ -735,7 +749,7 @@ def evaluate_features(history, features, *, group_by=("team_id", "competition_id
         if not isinstance(name, str) or not name:
             raise ValueError("Feature names must be nonempty strings.")
         if not prediction_safe(node):
-            raise ValueError("Observed Stat values need Lag, a rolling operator or EMA before prediction; the same applies to MatchScore, Heatmap and SpatialPointSummary sources.")
+            raise ValueError("Observed Stat values need Lag, a rolling operator or EMA before prediction; the same applies to MatchScore, Heatmap and SpatialPointSummary sources. RegulationGoals, RegulationExposure and ScorePoints also require a historical operator.")
         frame, _ = evaluate(node)
         if binned_diagnostics is not None and "binned_profile" in frame.attrs:
             binned_diagnostics[name] = frame.attrs["binned_profile"]

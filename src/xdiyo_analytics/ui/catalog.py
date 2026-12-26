@@ -239,6 +239,9 @@ def default_catalog():
     for name in ('SpatialPCA', 'SpatialClusters'):
         catalog.register('training.' + name, getattr(namespace, name), category='preprocessor')
     namespace = import_module('xdiyo_analytics.features')
+    from ..features.form import FORM_FEATURES
+    for cls in FORM_FEATURES:
+        catalog.register('features.' + cls.__name__, cls, category='feature')
     for name in ('FixedBins', 'QuantileBins'):
         catalog.register('features.' + name, getattr(namespace, name), category='bins')
     for name in ('SeededEMA', 'Hard', 'LinearFade', 'ObservationCount'):

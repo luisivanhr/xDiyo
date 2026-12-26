@@ -25276,6 +25276,606 @@
         }
       ],
       "accepts_extra": false
+    },
+    "features.RegulationGoals": {
+      "id": "features.RegulationGoals",
+      "title": "Regulation Goals",
+      "category": "feature",
+      "description": "Goals in regulation time, excluding shootout kicks. Use inside a historical operator.",
+      "fields": [
+        {
+          "name": "side",
+          "title": "Side",
+          "required": false,
+          "kind": "select",
+          "default": "for",
+          "choices": [
+            "for",
+            "against"
+          ],
+          "help": "Use the focal team or its opponent in each historical match.",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.RegulationExposure": {
+      "id": "features.RegulationExposure",
+      "title": "Regulation Exposure",
+      "category": "feature",
+      "description": "Nominal minutes leading or a player down. Use inside a historical operator. Unverified timelines stay missing.",
+      "fields": [
+        {
+          "name": "field",
+          "title": "Field",
+          "required": false,
+          "kind": "select",
+          "default": "leading",
+          "help": "Select the output to add. Add the operation again to keep more than one field.",
+          "primary": true,
+          "choices": [
+            "leading",
+            "player_down"
+          ]
+        },
+        {
+          "name": "side",
+          "title": "Side",
+          "required": false,
+          "kind": "select",
+          "default": "for",
+          "choices": [
+            "for",
+            "against"
+          ],
+          "help": "Use the focal team or its opponent in each historical match.",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.ScorePoints": {
+      "id": "features.ScorePoints",
+      "title": "Score Points",
+      "category": "feature",
+      "description": "Ordinary 3/1/0 points from regulation goals. Use inside a historical operator.",
+      "fields": [
+        {
+          "name": "side",
+          "title": "Side",
+          "required": false,
+          "kind": "select",
+          "default": "for",
+          "choices": [
+            "for",
+            "against"
+          ],
+          "help": "Use the focal team or its opponent in each historical match.",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.AppearanceWindow": {
+      "id": "features.AppearanceWindow",
+      "title": "Appearance Window",
+      "category": "feature",
+      "description": "Mean or observed count over previous match slots. Missing values consume a slot.",
+      "fields": [
+        {
+          "name": "source",
+          "title": "Source",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "feature"
+          ],
+          "help": "Choose one value per team per match. Select a single side and period.",
+          "primary": true,
+          "components": [
+            "features.Stat",
+            "features.MatchScore",
+            "features.RegulationGoals",
+            "features.RegulationExposure",
+            "features.ScorePoints",
+            "features.ForAgainst",
+            "features.Difference",
+            "features.Sum",
+            "features.Product",
+            "features.Ratio",
+            "features.Abs"
+          ],
+          "initial_component": "features.RegulationGoals"
+        },
+        {
+          "name": "window",
+          "title": "Window",
+          "required": false,
+          "kind": "number",
+          "default": 20,
+          "help": "Number of previous match slots to consider.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "output",
+          "title": "Output",
+          "required": false,
+          "kind": "select",
+          "default": "mean",
+          "help": "Choose the historical level or its support.",
+          "choices": [
+            "mean",
+            "count"
+          ],
+          "primary": true
+        },
+        {
+          "name": "venue",
+          "title": "Venue",
+          "required": false,
+          "kind": "select",
+          "default": "all",
+          "help": "Keep all previous venues, select home or away, or match the current venue.",
+          "choices": [
+            "all",
+            "home",
+            "away",
+            "same"
+          ],
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.GameStateSummary": {
+      "id": "features.GameStateSummary",
+      "title": "Game State Summary",
+      "category": "feature",
+      "description": "Prior jointly complete games. Leading and player-down shares are fractions of 90 minutes.",
+      "fields": [
+        {
+          "name": "field",
+          "title": "Field",
+          "required": false,
+          "kind": "select",
+          "default": "leading_share",
+          "help": "Select the output to add. Add the operation again to keep more than one field.",
+          "primary": true,
+          "choices": [
+            "goals",
+            "attempts",
+            "leading_share",
+            "player_down_share",
+            "supported"
+          ]
+        },
+        {
+          "name": "side",
+          "title": "Side",
+          "required": false,
+          "kind": "select",
+          "default": "for",
+          "choices": [
+            "for",
+            "against"
+          ],
+          "help": "Use the focal team or its opponent in each historical match.",
+          "primary": true
+        },
+        {
+          "name": "window",
+          "title": "Window",
+          "required": false,
+          "kind": "number",
+          "default": 20,
+          "help": "Number of previous match slots to consider.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "minimum",
+          "title": "Minimum",
+          "required": false,
+          "kind": "number",
+          "default": 10,
+          "help": "Minimum jointly complete games per team. Cannot exceed the window.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.SeasonalCountContrast": {
+      "id": "features.SeasonalCountContrast",
+      "title": "Seasonal Count Contrast",
+      "category": "feature",
+      "description": "Signed home-minus-away z-score difference for a paired count. Uses prior UTC days and season-seeded EMA.",
+      "fields": [
+        {
+          "name": "source",
+          "title": "Source",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "feature"
+          ],
+          "help": "Choose one value per team per match. Select a single side and period.",
+          "primary": true,
+          "components": [
+            "features.Stat",
+            "features.MatchScore",
+            "features.RegulationGoals",
+            "features.RegulationExposure",
+            "features.ScorePoints",
+            "features.ForAgainst",
+            "features.Difference",
+            "features.Sum",
+            "features.Product",
+            "features.Ratio",
+            "features.Abs"
+          ],
+          "initial_component": "features.RegulationGoals"
+        },
+        {
+          "name": "side",
+          "title": "Side",
+          "required": false,
+          "kind": "select",
+          "default": "for",
+          "choices": [
+            "for",
+            "against"
+          ],
+          "help": "Use the focal team or its opponent in each historical match.",
+          "primary": true
+        },
+        {
+          "name": "window",
+          "title": "Window",
+          "required": false,
+          "kind": "number",
+          "default": 20,
+          "help": "Number of previous match slots to consider.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "policy",
+          "title": "Policy",
+          "required": false,
+          "kind": "select",
+          "default": "native",
+          "categories": [
+            "warmup",
+            "rating"
+          ],
+          "help": "Use the native or weekly season transition policy.",
+          "components": [
+            "features.SeededEMA"
+          ],
+          "initial_component": "features.SeededEMA",
+          "primary": true,
+          "choices": [
+            "native",
+            "weekly"
+          ]
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.ProjectedTable": {
+      "id": "features.ProjectedTable",
+      "title": "Projected Table",
+      "category": "feature",
+      "description": "Pregame table pressure using prior UTC days. Choose how often every pair meets in a season.",
+      "fields": [
+        {
+          "name": "field",
+          "title": "Field",
+          "required": false,
+          "kind": "select",
+          "default": "progress",
+          "help": "Select the output to add. Add the operation again to keep more than one field.",
+          "primary": true,
+          "choices": [
+            "progress",
+            "urgency",
+            "last_six",
+            "points_form",
+            "margin_form",
+            "projected_rank",
+            "first_place",
+            "top_six",
+            "survival"
+          ]
+        },
+        {
+          "name": "meetings",
+          "title": "Meetings",
+          "required": false,
+          "kind": "number",
+          "default": 2,
+          "help": "Matches per pair in this league season. Two means a home and away schedule.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.DailyBayesianMeans": {
+      "id": "features.DailyBayesianMeans",
+      "title": "Daily Bayesian Means",
+      "category": "feature",
+      "description": "Pregame Gamma state before the UTC day. Teams at one kickoff update together.",
+      "fields": [
+        {
+          "name": "field",
+          "title": "Field",
+          "required": false,
+          "kind": "select",
+          "default": "attack",
+          "help": "Select the output to add. Add the operation again to keep more than one field.",
+          "primary": true,
+          "choices": [
+            "attack",
+            "defence"
+          ]
+        },
+        {
+          "name": "parameters",
+          "title": "Parameters",
+          "required": false,
+          "kind": "component",
+          "default": null,
+          "help": "Override the shared Bayesian ratings defaults.",
+          "primary": true,
+          "components": [
+            "ratings.BayesianParameters"
+          ],
+          "initial_component": "ratings.BayesianParameters"
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.TeamSpells": {
+      "id": "features.TeamSpells",
+      "title": "Team Spells",
+      "category": "feature",
+      "description": "Appearances or rest since the last eligible match in the current spell. Movement resets the spell.",
+      "fields": [
+        {
+          "name": "field",
+          "title": "Field",
+          "required": false,
+          "kind": "select",
+          "default": "appearances",
+          "help": "Select the output to add. Add the operation again to keep more than one field.",
+          "primary": true,
+          "choices": [
+            "appearances",
+            "rest_days",
+            "boundaries"
+          ]
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.DecayedTeamHistory": {
+      "id": "features.DecayedTeamHistory",
+      "title": "Decayed Team History",
+      "category": "feature",
+      "description": "Exponentially decayed prior-day history. Retention halves memory and movement resets it. Missing observations add no support.",
+      "fields": [
+        {
+          "name": "source",
+          "title": "Source",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "feature"
+          ],
+          "help": "Choose one value per team per match. Select a single side and period.",
+          "primary": true,
+          "components": [
+            "features.Stat",
+            "features.MatchScore",
+            "features.RegulationGoals",
+            "features.RegulationExposure",
+            "features.ScorePoints",
+            "features.ForAgainst",
+            "features.Difference",
+            "features.Sum",
+            "features.Product",
+            "features.Ratio",
+            "features.Abs"
+          ],
+          "initial_component": "features.RegulationGoals"
+        },
+        {
+          "name": "half_life",
+          "title": "Half life",
+          "required": false,
+          "kind": "number",
+          "default": 180.0,
+          "help": "Number of days for an observation to lose half its weight.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "prior_mass",
+          "title": "Prior mass",
+          "required": false,
+          "kind": "number",
+          "default": 5.0,
+          "help": "Weight of the zero prior, in observations.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "output",
+          "title": "Output",
+          "required": false,
+          "kind": "select",
+          "default": "level",
+          "help": "Choose the historical level or its support.",
+          "choices": [
+            "level",
+            "support"
+          ],
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.OpponentWalk": {
+      "id": "features.OpponentWalk",
+      "title": "Opponent Walk",
+      "category": "feature",
+      "description": "Indirect opponent context from earlier UTC days. Use one count or goal channel. Missing pairs contribute zero difference.",
+      "fields": [
+        {
+          "name": "source",
+          "title": "Source",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "feature"
+          ],
+          "help": "Choose one value per team per match. Select a single side and period.",
+          "primary": true,
+          "components": [
+            "features.Stat",
+            "features.MatchScore",
+            "features.RegulationGoals",
+            "features.RegulationExposure",
+            "features.ScorePoints",
+            "features.ForAgainst",
+            "features.Difference",
+            "features.Sum",
+            "features.Product",
+            "features.Ratio",
+            "features.Abs"
+          ],
+          "initial_component": "features.RegulationGoals"
+        },
+        {
+          "name": "half_life",
+          "title": "Half life",
+          "required": false,
+          "kind": "number",
+          "default": 180.0,
+          "help": "Number of days for an observation to lose half its weight.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "prior_mass",
+          "title": "Prior mass",
+          "required": false,
+          "kind": "number",
+          "default": 5.0,
+          "help": "Weight of the zero prior, in observations.",
+          "step": "any",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
+    },
+    "features.LaggedCUSUM": {
+      "id": "features.LaggedCUSUM",
+      "title": "Lagged CUSUM",
+      "category": "feature",
+      "description": "Switch regimes using signed historical evidence. League mode uses the home perspective. Only closed periods contribute.",
+      "fields": [
+        {
+          "name": "source",
+          "title": "Source",
+          "required": true,
+          "kind": "component",
+          "categories": [
+            "feature"
+          ],
+          "help": "Choose one value per team per match. Select a single side and period.",
+          "primary": true,
+          "components": [
+            "features.Stat",
+            "features.MatchScore",
+            "features.RegulationGoals",
+            "features.RegulationExposure",
+            "features.ScorePoints",
+            "features.ForAgainst",
+            "features.Difference",
+            "features.Sum",
+            "features.Product",
+            "features.Ratio",
+            "features.Abs"
+          ],
+          "initial_component": "features.RegulationGoals"
+        },
+        {
+          "name": "scope",
+          "title": "Scope",
+          "required": false,
+          "kind": "select",
+          "default": "team",
+          "help": "Team follows the chosen history groups. League uses one home observation per fixture.",
+          "choices": [
+            "team",
+            "league"
+          ],
+          "primary": true
+        },
+        {
+          "name": "period",
+          "title": "Period",
+          "required": false,
+          "kind": "select",
+          "default": "week",
+          "help": "Close at midnight UTC daily or on Mondays. Respect later result releases.",
+          "primary": true,
+          "choices": [
+            "day",
+            "week"
+          ]
+        },
+        {
+          "name": "center",
+          "title": "Center",
+          "required": false,
+          "kind": "number",
+          "default": 0.0,
+          "help": "Baseline subtracted from each historical observation.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "scale",
+          "title": "Scale",
+          "required": false,
+          "kind": "number",
+          "default": 1.0,
+          "help": "Divide each centered observation by this positive value.",
+          "step": "any",
+          "primary": true
+        },
+        {
+          "name": "threshold",
+          "title": "Threshold",
+          "required": false,
+          "kind": "number",
+          "default": 8.0,
+          "help": "Cumulative evidence required to switch the regime flag.",
+          "step": "any",
+          "primary": true
+        }
+      ],
+      "accepts_extra": false
     }
   },
   "stages": {
