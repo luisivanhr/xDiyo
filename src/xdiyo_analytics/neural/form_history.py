@@ -4,6 +4,7 @@ import numpy as np
 
 from ..graphs import decayed_team_history
 from ..graphs.preprocessing import MaskedScale
+from .form_sources import DAY
 
 
 def pack(d, values, ids):
@@ -74,7 +75,7 @@ def _moments(values):
 
 def fit_scales(d, train, population, *, outer=True):
     """Only observations available strictly before the last training issue set the scale."""
-    use = d["days"] < d["days"][train].max()
+    use = d["admission"] <= d["days"][train].max() * DAY
     prior = d["views"][np.repeat(use, 2)]
     if population == 13 and outer:
         # Match build_team_history's stable order and GraphPreprocessor's
@@ -114,7 +115,7 @@ def batch_arrays(d, ids, scales, *, fitting):
     n = int(ids.max()) + 1
     # Never stage later fixtures. The final day supplies no source events.
     x = d["views"][:2*n].copy()
-    x[np.repeat(d["days"][:n] >= d["days"][ids].max(), 2)] = 0.0
+    x[np.repeat(d["admission"][:n] > d["days"][ids].max() * DAY, 2)] = 0.0
     center, sd = scales["core"]
     margin = x[:, 0] - x[:, 1]
     values = np.column_stack((np.nan_to_num((x - center) / sd), np.sign(margin),

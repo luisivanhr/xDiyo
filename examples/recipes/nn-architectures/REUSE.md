@@ -26,24 +26,35 @@ All imports below are relative to `xdiyo_analytics`.
 | `data` | `iter_statistics_overlay` | Use the existing manifest, checksum, provenance, duplicate and type checks when filling an array. Keep observed zeroes. |
 | `features` | `appearance_windows`, `AppearanceWindows`, `game_state_summary` | Select eligible positions once. Reuse them for passing, access, possession, support and jointly complete game state. |
 | `features` | `seasonal_count_contrasts` | Produce signed for/against z-score differences for any paired integer counts. Uses xDiyo's `SeededEMA`, `LinearFade`, seeded moments and blend. |
-| `ratings` | `daily_bayesian_means` | Replay native Gamma priors and joint kickoff updates. Release all results after the day's queries. |
+| `ratings` | `daily_bayesian_means` | Replay native Gamma priors and joint kickoff updates. Wait for all results at a shared kickoff before the joint update. |
 | `ratings` | `score_points` | Ordinary 3/1/0 points, shared with standings. Reviewed fixture points keep precedence in the ordinary standings path. |
 | `features` | `projected_table_features` | Measure season progress and how the projected table changes under a win or loss. |
 | `graphs` | `team_spells`, `decayed_team_history`, `opponent_walk` | Build movement-aware history, multi-scale memory and indirect opponent context. |
 | `features` | `lagged_cusum` | Return the regime flag before each closed evidence bin. Start a fresh state for each contiguous group. |
 
-The paired functions accept arrays. Kickoff and entry times use UTC nanoseconds. `projected_table_features` instead takes sorted integer issue days. Roster rows contain entry time, team ID, league ID and movement code (0 retained, 1 promoted, 2 relegated, 3 other entry). The calling recipe supplies the Euro 13 pooling policy and the All 48 calendar exceptions. These helpers are available through Python. Builder exposes the complete history component and its existing parameters.
+The paired functions accept arrays. `team_spells`, `opponent_walk`, `daily_bayesian_means`
+and `seasonal_count_contrasts` take `result_delay_minutes` (default 120) and an optional
+aligned `available_at` vector of UTC nanosecond lower bounds. Use
+`data.availability.daily_admission` to get the first eligible issue in nanoseconds.
+Pass those timestamps divided by 86,400,000,000,000 using integer floor division as
+`admission_days` to the day-only table helper. Omitting this argument assumes the next
+day because the helper cannot infer kickoff times from integer dates.
+`appearance_windows` uses aligned UTC datetimes for its bounds.
+ Kickoff and entry times use UTC nanoseconds. `projected_table_features` instead takes sorted integer issue days. Roster rows contain entry time, team ID, league ID and movement code (0 retained, 1 promoted, 2 relegated, 3 other entry). The calling recipe supplies the Euro 13 pooling policy and the All 48 calendar exceptions. These helpers are available through Python. Builder exposes the complete history component and its existing parameters.
 
 ## Why some logic remains specialized
 
-- The ordinary team and league feature families support many rolling statistics. For the paired contrast, the prior freezes at the first query of an annual season. Split phases share one calendar, missing round labels trigger weekly fallback, and the two reference samples preserve their original side order. The recipe retains this ordering around the library's EMA arithmetic.
+- The ordinary team and league feature families support many rolling statistics. For the paired contrast, the prior freezes at the first query of an annual season. Split phases share one calendar, released missing round labels trigger weekly fallback from that issue onward, and the two reference samples preserve their original side order. The recipe retains this ordering around the library's EMA arithmetic.
 - Cumulative standings rank by observed competition rules. The pressure calculation needs a projected midrank and two hypothetical tables. It shares the scoring rule, then computes the projections separately.
 - The annual Bayesian replay uses league-year membership across phases. The priors, discounting and joint posterior solver come from xDiyo. The daily release schedule and role mapping are explicit.
 - The standard graph scaler fits on the training prefix. The Euro 13 outer fit preserves the original away-first, column-major reduction order. The learned correction and network-specific tensor packing still belong to the model.
 
 ## Input regression check
 
-Run the same audit script twice with each revision's `src` first on `PYTHONPATH`, the same pinned publications and the same recipe directory. The reference revision is `465d83f2`. Only the second command requires the new code. The first command uses the new audit script against the older library.
+Use two checkouts that implement the same availability and calendar rules, with
+the same pinned publications and recipe directory. Runs made before these fixes
+have different inputs and training selections. The following check compares two
+preparations without training.
 
 ```powershell
 $env:PYTHONPATH = "$reference\src"

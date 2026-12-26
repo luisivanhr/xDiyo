@@ -1,8 +1,11 @@
 """Three residual specialists and the support-masked, constant mixing weights."""
 
 from math import erf, sqrt
+
 import numpy as np
 import torch
+
+from .form_sources import DAY
 
 _EPS = 1e-12
 
@@ -24,6 +27,17 @@ def _past(d, t):
         end = min(i + 4096, len(order))
         h = np.arange(i, end)[:, None] - np.arange(1, 61)
         past[order[i:end]] = np.where(h >= first[i:end, None], order[np.maximum(h, 0)], -1)
+    # Most prefixes are contiguous. Refill the full window only when
+    # an earlier date contains an unreleased result.
+    release = np.repeat(t.release, 2)
+    issue = dates * DAY
+    affected = ((past >= 0) & (release[past] > issue[:, None])).any(axis=1)
+    for pos in np.flatnonzero(affected[order]):
+        row = order[pos]
+        prefix = order[first[pos]:pos][::-1]
+        valid = prefix[release[prefix] <= issue[row]][:60]
+        past[row] = -1
+        past[row, :len(valid)] = valid
     return past
 
 
@@ -196,11 +210,13 @@ def _fit(param, predict, penalty, y):
         raise ArithmeticError("Non-finite residual specialist loss.")
 
 
-def _experts(obs, parts, base, step, *, y=None, state=None):
+def _experts(obs, parts, base, step, *, y=None, state=None, ledger=None):
     """Fit on parts 1..step-1. Evaluate only on the following part."""
     device = base.device
     train = (parts >= 1) & (parts < step)
     test = parts == step
+    if ledger is not None and step < 4:
+        train &= ledger.release <= ledger.days[test].min() * DAY
     predictions, available = [base[test]], [torch.ones(int(test.sum()), dtype=torch.bool, device=device)]
     saved = []
     for i, (values, mask) in enumerate(designs(obs, train)):
@@ -234,13 +250,19 @@ def _mix(bank, ok, theta):
     return torch.where(ok[:, 1:].any(1, keepdim=True), p, bank[:, 0, :])
 
 
-def fit(obs, parts, parent, y):
+def _gate_penalty(theta):
+    """Leave the baseline intercept free and penalize the three specialists."""
+    return theta[:, 1:].square().sum()
+
+
+def fit(obs, ledger, parent, y):
     """The gate sees out-of-fold specialists from the last two training blocks."""
-    first, second, final = [_experts(obs, parts, parent, step, y=y) for step in (2, 3, 4)]
+    parts = ledger.part
+    first, second, final = [_experts(obs, parts, parent, step, y=y, ledger=ledger) for step in (2, 3, 4)]
     bank = torch.cat([first[0], second[0]])
     ok = torch.cat([first[1], second[1]])
     theta = torch.zeros((1, 4), device=bank.device, dtype=torch.float64, requires_grad=True)
-    _fit(theta, lambda: _mix(bank, ok, theta), lambda: theta[1:].square().sum(), y[(parts >= 2) & (parts < 4)])
+    _fit(theta, lambda: _mix(bank, ok, theta), lambda: _gate_penalty(theta), y[(parts >= 2) & (parts < 4)])
     return dict(gate=theta.detach().cpu().numpy(), experts=final[2])
 
 

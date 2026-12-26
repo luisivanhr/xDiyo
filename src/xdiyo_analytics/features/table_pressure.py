@@ -1,16 +1,23 @@
 """Compare the projected table under a win and loss at each cutoff."""
 
 import numpy as np
-from scipy.special import ndtr
 
 
-def projected_table_features(teams, goals, days, *, team_count, scheduled):
+def _normal_cdf(x):
+    # Avoid importing SciPy from the base features package.
+    from math import erfc, sqrt
+
+    z = x / -sqrt(2)
+    return np.fromiter((0.5 * erfc(v) for v in z.flat), float, count=z.size).reshape(z.shape)
+
+
+def projected_table_features(teams, goals, days, *, team_count, scheduled, admission_days=None):
     """Return (N, 2, 9) for one season, in chronological order.
 
     Team pairs index a complete roster from 0 to N_clubs-1. The two
     columns of goals are home and away regulation goals. Days are sorted
     integer issue dates. Each team plays scheduled matches in the season.
-    Results enter only after their own day. Columns are progress, inverse
+    Pass admission_days for delayed results. The default is the next day. Columns are progress, inverse
     time remaining, late-season flag, points and goal-margin form, centered
     projected rank, then win-vs-loss effects on first place, top six and
     avoidance of the bottom three. Thresholds are proxies, not official rules.
@@ -51,8 +58,13 @@ def projected_table_features(teams, goals, days, *, team_count, scheduled):
     updates[row[:, None], teams, 0] = 1
     updates[row[:, None], teams, 1] = score_points(score, score[:, ::-1])
     updates[row[:, None], teams, 2] = gap
+    ready = days + 1 if admission_days is None else np.asarray(admission_days)
+    if ready.shape != days.shape or ready.dtype.kind not in "iu" or (ready <= days).any():
+        raise ValueError("Expected one later admission day per fixture")
+    order = np.argsort(ready, kind="stable")
+    updates = updates[order]
     table = np.concatenate((np.zeros_like(updates[:1]), updates.cumsum(axis=0, dtype=np.int32)))
-    played, points, margin = np.moveaxis(table[np.searchsorted(days, days)], 2, 0)
+    played, points, margin = np.moveaxis(table[np.searchsorted(ready[order], days, side="right")], 2, 0)
     projected = 20 * points + 27 * (rounds - played)
     for side in (0, 1):
         a, b = teams[:, side], teams[:, 1 - side]
@@ -77,7 +89,7 @@ def projected_table_features(teams, goals, days, *, team_count, scheduled):
             rest[row, b] += other
             lines = np.sort(rest, axis=1)[:, ::-1][:, [0, 5, n - 4]]
             tails.append(
-                ndtr((own[:, None] + delta - lines) / (20 * np.sqrt(1 + 3.4 * (left[:, None] - 1))))
+                _normal_cdf((own[:, None] + delta - lines) / (20 * np.sqrt(1 + 3.4 * (left[:, None] - 1))))
             )
         values[:, side, 6:] = 3 * (tails[0] - tails[1])
     return values.astype("f")

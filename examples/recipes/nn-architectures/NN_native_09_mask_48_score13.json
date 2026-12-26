@@ -147,6 +147,7 @@
       "shots_on_target": "shotsOnGoal, 20 appearances, seeded EMA, 20 league fixtures, sample SD",
       "appearance_window": 20,
       "minimum_context": 10,
+      "result_delay_minutes": 120,
       "passing": [
         "finalThirdEntries",
         "totalShotsInsideBox",

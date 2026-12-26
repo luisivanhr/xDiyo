@@ -49,7 +49,7 @@ def _inner_probabilities(spec, d, n, train, device):
     seeds = STARTS[:spec.starts]
     short = spec.key == "blend"
     rows, ordinary, limited = [], [], []
-    for j, (earlier, following) in enumerate(inner_windows(d["days"], train)):
+    for j, (earlier, following) in enumerate(inner_windows(d["days"], train, d["release"])):
         scales = fit_scales(d, earlier, n, outer=False)
         fit = upload(batch_arrays(d, earlier, scales, fitting=True), device)
         test = upload(batch_arrays(d, following, scales, fitting=False), device)
@@ -83,7 +83,7 @@ def fit_response(key, d, t, p, short, device):
         flag = torch.as_tensor(alarm(league, ll)[ix[use]], dtype=torch.float64, device=device)
         return dict(direction=direction, multiplier=fit_multiplier(parent, y[use], flag))
     obs = specialists.observations(d, t, direction)
-    state = specialists.fit(obs, t.part, torch.as_tensor(short, device=device), y)
+    state = specialists.fit(obs, t, torch.as_tensor(short, device=device), y)
     return dict(direction=direction, **state)
 
 

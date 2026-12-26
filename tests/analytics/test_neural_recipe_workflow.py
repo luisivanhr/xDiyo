@@ -212,7 +212,7 @@ def test_shared_calendar_keeps_warmup_out_of_all_training_targets():
     days = np.array(["2017-07-27", "2017-07-28", "2022-05-29", "2022-05-30",
                      "2023-06-05", "2024-06-03", "2025-06-02", "2026-05-31"],
                     dtype="datetime64[D]").astype(int)
-    panel = dict(days=days, kick=days, league=np.ones(len(days)))
+    panel = dict(days=days, kick=days, release=(days + 1) * 86_400_000_000_000, league=np.ones(len(days)))
     for i in range(4):
         panel[f"dev{i}_tr"] = [1, 3+i]
         panel[f"dev{i}_te"] = [3+i, 4+i if i < 3 else 8]
@@ -228,7 +228,7 @@ def test_shared_calendar_keeps_warmup_out_of_all_training_targets():
 
 
 def test_score_subset_keeps_training_and_issued_rows():
-    panel = dict(league=np.array([1, 2, 14, 3, 1, 47]), days=np.arange(6), kick=np.arange(6),
+    panel = dict(league=np.array([1, 2, 14, 3, 1, 47]), days=np.arange(6), kick=np.arange(6), release=np.arange(6),
                  dev0_tr=[0, 2], dev0_te=[2, 6])
     all48, euro = [_plan(panel, TeamFormWindows("All 48", score), [0]).folds[0]
                    for score in ("All 48", "Euro 13")]
@@ -263,7 +263,7 @@ def test_history_and_residuals_are_pregame_only():
     # Storage order is deliberately different from kickoff order.
     day = 86_400_000_000_000
     days = np.array([1, 3, 2])
-    panel = dict(n=2, days=days, kick=days * day + 1, teams=np.tile([0, 1], (3, 1)),
+    panel = dict(n=2, days=days, admission=(days + 1) * day, kick=days * day + 1, teams=np.tile([0, 1], (3, 1)),
                  membership=np.array([[1, 0, 1, 0], [1, 1, 1, 0]]), step=np.ones(6, int))
     values = np.ones((6, 13))
     original = decayed_team_history(panel, values)[0]
@@ -272,7 +272,7 @@ def test_history_and_residuals_are_pregame_only():
     np.testing.assert_array_equal(original[[0, 2]], changed[[0, 2]])
     assert (original[0] == 0).all() and (changed[1] > original[1]).all()
     days = np.repeat(np.arange(24), 2)
-    blocks = list(inner_windows(days, np.arange(len(days))))
+    blocks = list(inner_windows(days, np.arange(len(days)), (days + 1) * day))
     assert len(blocks) == 4
     for train, held in blocks:
         assert days[train].max() < days[held].min()
@@ -292,3 +292,19 @@ def test_verification_preserves_class_order_and_denominators():
     assert row["rps"] == pytest.approx((0.75**2 + 0.15**2 + 2*0.1**2 + 0.1**2 + 0.3**2) / 6)
     with pytest.raises(ValueError, match="probability"):
         evaluate([0, 1, 2], p / 2)
+
+
+def test_delay_is_configurable_and_older_recipes_use_two_hours(generator, catalog):
+    recipe = generator["build_recipe"]("direct", 13, 13, data={"data_root": "data"})
+    component = recipe["native_preprocessing"]
+    model = catalog.build(recipe["model"])
+    assert component["params"].pop("result_delay_minutes") == 120
+    model.validate_recipe(recipe)
+    assert catalog.build(component).result_delay_minutes == 120
+    for delay in (0, 90, 180):
+        component["params"]["result_delay_minutes"] = delay
+        model.validate_recipe(recipe)
+        assert catalog.build(component).result_delay_minutes == delay
+    component["params"]["result_delay_minutes"] = -30
+    with pytest.raises(ValueError, match="result_delay_minutes"):
+        model.validate_recipe(recipe)

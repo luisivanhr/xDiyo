@@ -109,6 +109,7 @@ def test_history_omits_same_day_and_keeps_missing_slots():
         event=np.arange(4),
         goals=np.zeros((4, 2)),
     )
+    d["release"] = d["kick"] + 120 * 60_000_000_000
     slots = _windows(d, width=2).positions
     np.testing.assert_array_equal(slots[2], [5, 1])
     np.testing.assert_array_equal(slots[7], [3, 4])
@@ -155,6 +156,7 @@ def test_context_is_prior_and_requires_valid_incidents_and_attempts():
         raw=np.array([[1, 2], [3, 4], [5, 6], [7, 8]]),
     )
     d.update(event=np.arange(4), issue=np.arange(4) * DAY)
+    d["release"] = d["kick"] + 120 * 60_000_000_000
     windows = _windows(d, 3)
     minutes = np.zeros((4, 2, 2))
     minutes[1] = -1

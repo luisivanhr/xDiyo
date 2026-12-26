@@ -10,6 +10,7 @@ from threading import RLock
 import numpy as np
 import pandas as pd
 
+from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES
 from .form_sources import DAY as DAY
 from .form_sources import LEAGUES, TABLES, read_tables, select_sources
 
@@ -67,8 +68,9 @@ def _check_calendar(panel):
     for w, (left, right) in enumerate(zip(BOUNDARIES, BOUNDARIES[1:])):
         issued = np.datetime64(left)
         train, test = partition(panel, w)
+        available = panel["release"] <= issued.astype("datetime64[ns]").astype("int64")
         if not (
-            np.array_equal(train, np.flatnonzero((days >= start) & (days < issued)))
+            np.array_equal(train, np.flatnonzero((days >= start) & (days < issued) & available))
             and np.array_equal(test, np.flatnonzero((days >= issued) & (days < np.datetime64(right))))
         ):
             raise ValueError(f"Historical fold {w} differs from the common UTC calendar.")
@@ -90,7 +92,7 @@ def _freeze(values):
             _freeze(item)
 
 
-def _inputs(root, n, overlay, window, minimum, ratings):
+def _inputs(root, n, overlay, window, minimum, ratings, result_delay_minutes=DEFAULT_RESULT_DELAY_MINUTES):
     publications = select_sources(root, n)
     expected = data_options(n, root)
     if {name[:-6] for name, _ in publications} != set(expected["leagues"]) or {
@@ -110,7 +112,8 @@ def _inputs(root, n, overlay, window, minimum, ratings):
 
         verify_overlay_selection(overlay, Path.cwd())
     descriptor = dict(
-        schema=2,
+        schema=3,
+        result_delay_minutes=result_delay_minutes,
         data_root=root,
         population=n,
         digest=digest.hexdigest(),
@@ -135,7 +138,9 @@ def _from_sources(descriptor, publications):
             _PANELS.move_to_end(key)
             return _PANELS[key]
         n = descriptor["population"]
-        matches, d, raw, minutes = read_tables(publications, n, descriptor["overlay"])
+        matches, d, raw, minutes = read_tables(
+            publications, n, descriptor["overlay"], descriptor["result_delay_minutes"]
+        )
         panel = construct(
             d, raw, minutes, n, descriptor["window"], descriptor["minimum"], descriptor["ratings"]
         )
@@ -159,6 +164,7 @@ def panel_for(descriptor):
         descriptor["window"],
         descriptor["minimum"],
         descriptor["ratings"],
+        descriptor["result_delay_minutes"],
     )
     if current != descriptor:
         raise ValueError("Native data changed. Prepare the recipe again.")
@@ -195,6 +201,10 @@ def partition(panel, window):
     test = np.arange(*panel[f"dev{window}_te"], dtype=np.int64)
     if panel["days"][train].max() >= panel["days"][test].min():
         raise ValueError("Training must end before the first evaluation day.")
+    cutoff = np.datetime64(BOUNDARIES[window], "ns").astype("int64")
+    train = train[panel["release"][train] <= cutoff]
+    if not len(train):
+        raise ValueError("No released training labels at the fold boundary")
     return train, test
 
 
@@ -252,12 +262,14 @@ def prepare(architecture, recipe, split, settings):
     if overlay is not None:
         overlay = dict(overlay, manifest_path=str(Path(overlay["manifest_path"]).resolve()))
     descriptor, publications = _inputs(
-        root, n, overlay, settings.appearance_window, settings.minimum_context, asdict(settings.ratings)
+        root, n, overlay, settings.appearance_window, settings.minimum_context, asdict(settings.ratings),
+        settings.result_delay_minutes,
     )
     panel, matches = _from_sources(descriptor, publications)
     meta = matches[[*KEYS, "home_id", "away_id", "home_name", "away_name"]].copy()
     meta["kickoff_at"] = pd.to_datetime(panel["kick"], utc=True, unit="ns")
     meta["feature_cutoff_at"] = meta.kickoff_at.dt.floor("D")
+    meta["result_available_at"] = pd.to_datetime(panel["release"], utc=True, unit="ns")
     meta["panel_row"] = np.arange(len(matches))
     meta["league"] = panel["league"]
     meta["source_league"] = panel["league"]

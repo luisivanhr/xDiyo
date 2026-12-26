@@ -21,26 +21,52 @@ Euro 13 uses only the native library. The All 48 benchmark recipes additionally 
 
 Both cohorts use the historical 2017–May 2026 calendar. The recipes support retrospective evaluation. Extending the calendar, refitting for deployment and predicting new fixtures are outside this version.
 
-## Reproduce a result
+## Result availability
 
-The 19 recipe files cover 15 architecture names and 16 training configurations. On an installation with CUDA-enabled PyTorch, run this optional command from the workspace root to train J13 and compare the result to [benchmarks.csv](benchmarks.csv).
+The **Minimum minutes from kickoff to result** control writes
+`native_preprocessing.params.result_delay_minutes`. It defaults to 120, including for older
+recipes that omit it. Use a nonnegative whole number. This is a scheduling proxy for
+finished matches. A recorded later result bound takes precedence. A bare resumption
+date uses the native completion-day rule.
+
+At midnight UTC a fixture can enter history only if it kicked off on an earlier UTC
+date and its release is at or before the cutoff. A 22:00 kickoff qualifies at the
+next midnight under the default. A 23:30 kickoff first qualifies one midnight later.
+Zero disables the extra delay while retaining reviewed bounds and the earlier-day rule.
+This setting covers team windows, both graph memories, opponent walks, league statistics,
+table projections and ratings. A joint rating update waits for the last result of that
+kickoff in its league. The graph decay clock still starts at kickoff.
+
+Outer and inner training folds exclude labels unavailable at the start of their next
+block. Residual specialists see released appearances only. Weekly CUSUM evidence enters
+on the first Monday midnight after the fixture when its result is available. A native
+round counts once at its first released fixture. Once a missing round label becomes
+visible, the season uses closed, occupied weeks from that issue onward. Earlier queries
+stay fixed. Changing the delay invalidates the in-memory panel.
+
+## Evaluate a recipe
+
+The 19 recipe files cover 15 architecture names and 16 training configurations. On an installation with CUDA-enabled PyTorch, run this optional command from the workspace root to train J13 and print its metrics.
 
 ```powershell
 python examples/recipes/nn-architectures/verify.py examples/recipes/nn-architectures/NN_native_04_joint_13_score13.json
 ```
 
-The verifier checks eight metrics at published precision. All 48 fits also report the same 18,287 Euro 13 games. On decisive games, `non_draw_pct` counts a predicted draw as a miss and `forced_ha_pct` compares home with away directly.
+[benchmarks.csv](benchmarks.csv) records the earlier research runs, before the release,
+round-calendar and specialist-penalty fixes. Those scores have not been regenerated.
+The verifier reports eight metrics. Use `--compare-historical` to print differences
+from that archive without treating them as a pass/fail check. All 48 fits also report the same 18,287 Euro 13 games. On decisive games, `non_draw_pct` counts a predicted draw as a miss and `forced_ha_pct` compares home with away directly.
 
 ## Training
 
-The four expanding folds share UTC boundaries across leagues. Supervised training begins on 28 July 2017. Dates below are inclusive.
+The four expanding folds share UTC boundaries across leagues. Supervised training begins on 28 July 2017. Dates below are inclusive. Counts use the default delay. The four All 48 training sets exclude 4, 2, 5 and 4 additional results respectively. Euro 13 counts and all test populations are unchanged.
 
 | Fold | Train through | Test period | Euro 13 fit / test | All 48 fit / test |
 | --- | --- | --- | ---: | ---: |
-| 0 | 29 May 2022 | 30 May 2022 to 4 Jun 2023 | 23,091 / 4,713 | 67,428 / 14,820 |
-| 1 | 4 Jun 2023 | 5 Jun 2023 to 2 Jun 2024 | 27,804 / 4,575 | 82,248 / 14,018 |
-| 2 | 2 Jun 2024 | 3 Jun 2024 to 1 Jun 2025 | 32,379 / 4,499 | 96,266 / 14,296 |
-| 3 | 1 Jun 2025 | 2 Jun 2025 to 31 May 2026 | 36,878 / 4,500 | 110,562 / 14,030 |
+| 0 | 29 May 2022 | 30 May 2022 to 4 Jun 2023 | 23,091 / 4,713 | 67,424 / 14,820 |
+| 1 | 4 Jun 2023 | 5 Jun 2023 to 2 Jun 2024 | 27,804 / 4,575 | 82,246 / 14,018 |
+| 2 | 2 Jun 2024 | 3 Jun 2024 to 1 Jun 2025 | 32,379 / 4,499 | 96,261 / 14,296 |
+| 3 | 1 Jun 2025 | 2 Jun 2025 to 31 May 2026 | 36,878 / 4,500 | 110,558 / 14,030 |
 
 Each fold refits the model. Weights stay fixed during testing. Histories advance using earlier UTC days. Average H/D/A probabilities over starts 420, 421 and 422 before scoring. These development windows informed model selection.
 

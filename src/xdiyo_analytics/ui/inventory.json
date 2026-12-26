@@ -21516,6 +21516,16 @@
           "max": 60
         },
         {
+          "name": "result_delay_minutes",
+          "title": "Result delay minutes",
+          "required": false,
+          "kind": "number",
+          "default": 120,
+          "help": "Result delay minutes for Native team form from matches, statistics and incidents. Default: 120.",
+          "step": 1,
+          "primary": false
+        },
+        {
           "name": "passing",
           "title": "Passing",
           "required": false,
@@ -26083,6 +26093,17 @@
           ],
           "initial_component": "input.Table",
           "primary": false
+        },
+        {
+          "name": "result_delay_minutes",
+          "title": "Result delay minutes",
+          "required": false,
+          "kind": "number",
+          "default": null,
+          "help": "Minimum minutes after kickoff before historical results are eligible. Team-form features default to 120. Leave disabled to preserve other recipes.",
+          "primary": false,
+          "min": 0,
+          "step": 1
         },
         {
           "name": "team_counts",

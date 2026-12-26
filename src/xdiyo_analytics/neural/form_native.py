@@ -27,7 +27,11 @@ def _windows(d, width=20):
         }
     )
     cutoff = pd.to_datetime(np.repeat(d["issue"], 2), unit="ns", utc=True)
-    return appearance_windows(history, width, group_by=("team_id", "scope"), cutoffs=cutoff)
+    release = pd.to_datetime(np.repeat(d["release"], 2), unit="ns", utc=True)
+    return appearance_windows(
+        history, width, group_by=("team_id", "scope"), cutoffs=cutoff,
+        available_at=release, result_delay_minutes=0,
+    )
 
 
 def _form_fields(d, raw, roles, means, race, windows):
@@ -105,13 +109,18 @@ def _race(data, eligible):
         days = data["kick"][idx] // DAY
         teams = np.searchsorted(clubs, data["teams"][idx])
         score = data["raw"][idx, :2]
-        values[idx] = projected_table_features(teams, score, days, team_count=n, scheduled=rounds)
+        values[idx] = projected_table_features(
+            teams, score, days, team_count=n, scheduled=rounds, admission_days=data["admission"][idx] // DAY
+        )
     return values.astype("f")
 
 
 def construct(d, raw, minutes, population, window, minimum, ratings):
     """Make the panel in memory. Retain original fixture IDs and strictly past links."""
-    calendar = team_spells(d["kick"], d["teams"], d["membership"])
+    # Raw releases already include the configured delay and any later bounds.
+    clock = dict(available_at=d["release"], result_delay_minutes=0)
+    calendar = team_spells(d["kick"], d["teams"], d["membership"], **clock)
+    calendar["release"] = d["release"]
     if population == 13:
         # Match the Euro input's roster ordering within simultaneous entry days.
         from .form_sources import LEAGUES
@@ -137,6 +146,7 @@ def construct(d, raw, minutes, population, window, minimum, ratings):
         membership=d["membership"],
         member_year=d["member_year"],
         parameters=BayesianParameters(**ratings),
+        **clock,
     )
     shots = raw["shotsOnGoal"]
     rounds = np.where(d["competition"] == 242, -1, d["rounds"])
@@ -149,9 +159,10 @@ def construct(d, raw, minutes, population, window, minimum, ratings):
         d["phase"],
         rounds,
         np.nan_to_num(shots, nan=-1).astype(np.int64),
+        **clock,
     )[0]
     standing = np.isin(d["league"], TABLE_LEAGUES)
-    race = _race(d, standing)
+    race = _race(dict(d, admission=calendar["admission"]), standing)
     windows = _windows(d, window)
     summary, context = game_state_summary(windows, d["goals"], raw["totalShotsOnGoal"], minutes, minimum)
     opposite = d["raw"].reshape(-1, 4, 2)[:, :, ::-1].reshape(-1, 8)
@@ -170,6 +181,7 @@ def construct(d, raw, minutes, population, window, minimum, ratings):
             d["raw"],
             d["membership"],
             pooled_leagues=range(1, 14),
+            **clock,
         ),
         roles=roles,
         standing=standing,

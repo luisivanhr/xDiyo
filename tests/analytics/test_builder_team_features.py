@@ -209,3 +209,28 @@ def test_game_state_uses_verified_minutes_and_consistent_shot_aliases():
     shots.loc[2, "value"] = 42
     with pytest.raises(ValueError, match="Conflicting full-time aliases"):
         evaluate_features(h, expr, form_data=data)
+
+def test_form_default_applies_inside_reducers_and_honors_explicit_later_bounds():
+    from xdiyo_analytics.features import RollingMean
+
+    h, data = _history()
+    h.loc[:1, "kickoff_at"] += pd.Timedelta(hours=9, minutes=30)
+    data.matches.loc[0, "kickoff_at"] = h.kickoff_at.iloc[0]
+    features = {"mean": RollingMean(RegulationGoals(), window=2, min_periods=1)}
+    def read(**options):
+        return evaluate_features(h, features, form_data=data,
+                                 cutoffs=h.kickoff_at.dt.floor("D"), **options)["mean"]
+    assert read().iloc[2:4].isna().all()
+    assert read(result_delay_minutes=30).iloc[2:4].tolist() == [2, 1]
+    later = h.kickoff_at + pd.Timedelta(hours=4)
+    assert read(result_delay_minutes=0, available_at=later).iloc[2:4].isna().all()
+
+
+def test_regular_builder_accepts_a_custom_result_delay(ui_recipe):  # noqa: F811
+    ui_recipe["features"] = {
+        "prior": node("features.AppearanceWindow", source=node("features.RegulationGoals"))
+    }
+    baseline = prepare_recipe(ui_recipe).dataset.X
+    ui_recipe.setdefault("feature_options", {})["result_delay_minutes"] = 60 * 24 * 365
+    delayed = prepare_recipe(ui_recipe).dataset.X
+    assert delayed.isna().sum().sum() > baseline.isna().sum().sum()

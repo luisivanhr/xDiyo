@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES, daily_admission
 from .team_memory import DAY, _buckets
 
 
@@ -9,7 +10,7 @@ def _pool(index, values, n):
     return np.column_stack([np.bincount(index, weights=v, minlength=n) for v in values.T])
 
 
-def _sweep(kick, teams, league, raw, members, half_life, prior_mass):
+def _sweep(kick, teams, league, raw, members, half_life, prior_mass, ready):
     width = raw.shape[1] // 2
     names = np.unique(teams)
     n = len(names)
@@ -52,7 +53,7 @@ def _sweep(kick, teams, league, raw, members, half_life, prior_mass):
         incoming.append(np.flatnonzero(dst == u))
         outgoing.append(np.flatnonzero(src == u))
     issue = _buckets(kick // DAY)
-    admission = _buckets(ts // DAY + 1)
+    admission = _buckets(np.repeat(ready // DAY, 2))
     entries = _buckets((when - 1) // DAY + 1)
     days = sorted(set(issue) | set(admission) | set(entries))
     M = np.zeros(len(pairs))
@@ -118,7 +119,8 @@ def _sweep(kick, teams, league, raw, members, half_life, prior_mass):
 
 
 def opponent_walk(
-    event, kick, teams, league, raw, membership, *, pooled_leagues=(), half_life=180.0, prior_mass=5.0
+    event, kick, teams, league, raw, membership, *, pooled_leagues=(), half_life=180.0, prior_mass=5.0,
+    result_delay_minutes=DEFAULT_RESULT_DELAY_MINUTES, available_at=None,
 ):
     """Compute decayed opponent-of-opponent history for arbitrary statistics.
 
@@ -156,6 +158,7 @@ def opponent_walk(
     if not ((league >= 1).all() and (membership[:, 2] >= 1).all()):
         raise ValueError("League indices start at one")
     result = np.empty((n, 2, raw.shape[1] // 2 + 2), np.float64)
+    ready = daily_admission(kick, result_delay_minutes=result_delay_minutes, available_at=available_at)
     pooled_leagues = tuple(pooled_leagues)
     pooled = np.isin(league, pooled_leagues)
     groups = [pooled] + [league == lg for lg in np.unique(league[~pooled])]
@@ -163,6 +166,6 @@ def opponent_walk(
         if mask.any():
             m = membership if number else membership[np.isin(membership[:, 2], pooled_leagues)]
             result[mask] = _sweep(
-                kick[mask], teams[mask], league[mask], raw[mask].astype(float), m, half_life, prior_mass
+                kick[mask], teams[mask], league[mask], raw[mask].astype(float), m, half_life, prior_mass, ready[mask]
             )
     return result

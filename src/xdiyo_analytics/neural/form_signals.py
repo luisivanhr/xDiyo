@@ -9,12 +9,15 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .form_sources import DAY
 
-def inner_windows(days, train):
+
+def inner_windows(days, train, release):
     """Keep one third of dates for warm-up, followed by four expanding prefixes."""
     distinct = np.unique(days[train])
     for dates in np.array_split(distinct[len(distinct) // 3:], 4):
-        yield train[days[train] < dates.min()], train[(days[train] >= dates.min()) & (days[train] <= dates.max())]
+        eligible = (days[train] < dates.min()) & (release[train] <= dates.min() * DAY)
+        yield train[eligible], train[(days[train] >= dates.min()) & (days[train] <= dates.max())]
 
 
 def _regressors(d, fields):
@@ -95,12 +98,13 @@ class Ledger:
     strength: np.ndarray
     sd: np.ndarray
     cov: np.ndarray
+    release: np.ndarray
 
 
 def ledger(d, n, train, test=None):
     fields = d["signals"]
     regressors = _regressors(d, fields)
-    pairs = list(inner_windows(d["days"], train))
+    pairs = list(inner_windows(d["days"], train, d["release"]))
     if test is not None:
         pairs.append((train, test))
     chunks = [b for _, b in pairs]
@@ -109,7 +113,7 @@ def ledger(d, n, train, test=None):
     blocks = [_forecast(d, fields, regressors, a, b, n) for a, b in pairs]
     pred, aspect, sd, cov = zip(*blocks)
     return Ledger(ids, part, d["days"][ids], d["league"][ids], fields["recorded"][ids],
-                  np.vstack(pred), np.vstack(aspect), np.vstack(sd), np.stack(cov))
+                  np.vstack(pred), np.vstack(aspect), np.vstack(sd), np.stack(cov), d["release"][ids])
 
 
 def _log_ratio(mean, shift, cov, count):
@@ -135,8 +139,13 @@ def _log_ratio(mean, shift, cov, count):
 
 def weekly_evidence(t, direction):
     monday = t.days - (t.days - 4) % 7
-    keys, inverse = np.unique(np.c_[t.league, monday], axis=0, return_inverse=True)
-    ix = inverse.reshape(-1)
+    # A late Sunday finish can contribute only at the first Monday
+    # midnight on or after release. Preserve the original query weeks.
+    last_day = np.maximum(t.days, (t.release - 1) // DAY)
+    evidence_week = last_day - (last_day - 4) % 7
+    pairs = np.vstack((np.c_[t.league, monday], np.c_[t.league, evidence_week]))
+    keys, inverse = np.unique(pairs, axis=0, return_inverse=True)
+    ix, update = np.split(inverse.ravel(), 2)
     league, week = keys.T
     direction = np.where(direction == 0, np.nan, direction)
     observed = t.recorded[:, 0] - t.recorded[:, 1]
@@ -145,13 +154,13 @@ def weekly_evidence(t, direction):
     valid = np.isfinite(err)
 
     def aggregate(a):
-        return np.column_stack([np.bincount(ix, weights=v, minlength=len(keys)) for v in a.T])
+        return np.column_stack([np.bincount(update, weights=v, minlength=len(keys)) for v in a.T])
 
     count = aggregate(valid)
     mean = aggregate(np.nan_to_num(err)) / np.maximum(1, count)
     shift = aggregate(np.where(valid, delta, 0.0)) / np.maximum(1, count)
-    first = np.full(len(keys), 5)
-    np.minimum.at(first, ix, t.part)
+    first = np.full(len(keys), len(t.cov) - 1)
+    np.minimum.at(first, update, t.part)
     # If a week straddles a split, keep the earliest forecast covariance.
     cov = t.cov[first, league - 1].copy()
     overlap = aggregate((valid[:, :, None] & valid[:, None, :]).reshape(len(valid), -1))

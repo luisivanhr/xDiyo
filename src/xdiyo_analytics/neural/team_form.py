@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES, validate_result_delay
 from ..ratings.bayesian_core import BayesianParameters
 from .workflow import PreparedRecipeModel
 
@@ -32,7 +33,7 @@ class TeamFormHistory:
     """The native TeamForm v2 transform and its explicit history settings.
 
     Fixed settings define the representation expected by the research networks.
-    Appearance and minimum-support windows may be changed for new experiments.
+    The result delay, appearance window and minimum support are configurable.
     """
 
     version: int = 2
@@ -52,6 +53,7 @@ class TeamFormHistory:
     shots_on_target: str = "shotsOnGoal, 20 appearances, seeded EMA, 20 league fixtures, sample SD"
     appearance_window: int = 20
     minimum_context: int = 10
+    result_delay_minutes: int = DEFAULT_RESULT_DELAY_MINUTES
     passing: tuple = (
         "finalThirdEntries",
         "totalShotsInsideBox",
@@ -69,6 +71,9 @@ class TeamFormHistory:
     def __post_init__(self):
         for name, field in self.__dataclass_fields__.items():
             value = getattr(self, name)
+            if name == "result_delay_minutes":
+                validate_result_delay(value)
+                continue
             if name == "ratings":
                 if not isinstance(value, BayesianParameters):
                     raise TypeError("Use ratings.BayesianParameters in team-form preprocessing.")
@@ -186,7 +191,7 @@ class TeamFormModel(PreparedRecipeModel):
             or not isinstance(preparation["params"], dict)
         ):
             raise ValueError("Use input.TeamFormHistory in native_preprocessing for this recipe.")
-        if set(preparation["params"]) != set(TeamFormHistory.__dataclass_fields__):
+        if set(preparation["params"]) | {"result_delay_minutes"} != set(TeamFormHistory.__dataclass_fields__):
             raise ValueError("Declare all native team-form settings in the recipe.")
         params = dict(preparation["params"])
         rating = params.pop("ratings")

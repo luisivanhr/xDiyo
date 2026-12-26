@@ -1,5 +1,12 @@
 # Team form in Recipe Builder
 
+The **Result delay minutes** option in historical timing sets
+`feature_options.result_delay_minutes` for the shared feature history. With any team-form
+operation present, including a regulation observation inside a rolling mean, the default
+is 120 minutes from kickoff. Later explicit availability still applies. Recipes without
+team-form operations retain their existing behavior when the option is disabled.
+This option affects feature histories. Standalone models retain their own label splits.
+
 Open **Features & ratings → Team form** in an ordinary native match recipe. Choose an operation and select **Add team feature**. Edit its source, window or output in **Named features**. Add it twice to compare settings. Each insertion gets a distinct name. Changing models keeps the feature definitions.
 
 [team-form.json](team-form.json) is an editable example for the Premier League, 2022/23 through 2024/25. It uses a home/draw/away target and a scikit-learn classifier. Use **Prepare** to inspect the inputs without fitting. No saved neural weights, prepared tensors or backfill are required.

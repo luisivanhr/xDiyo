@@ -43,6 +43,17 @@ def availability_times(history, values=None):
     return respect_result_availability(history, aligned_times(history, values, default="kickoff_at"))
 
 
+def form_availability(history, available_at, result_delay_minutes):
+    """Apply the team-form clock without filling an explicitly unknown release."""
+    from ..data.availability import delayed_results
+    kickoff = aligned_times(history, None, default="kickoff_at")
+    floor = delayed_results(history, kickoff, result_delay_minutes)
+    if available_at is None:
+        return floor
+    available = availability_times(history, available_at)
+    return available.mask(available.lt(floor), floor)
+
+
 def completed_history_availability(history, available_at, league_timezones):
     """Supplement a bare resumption date when the release proxy predates that date."""
     if 'completion_date' not in history:

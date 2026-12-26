@@ -9,6 +9,7 @@ import pandas as pd
 
 from ..data import iter_statistics_overlay, regulation_minutes, regulation_scores
 from ..data._source import _open_source
+from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES, delayed_results
 
 DAY = 86_400_000_000_000
 # Model input order. Split competitions use the native annual league name.
@@ -81,6 +82,11 @@ def _read(source, name, columns, filters=None):
     path = source.table_path(name)
     if source.manifest["tables"][name]["bytes"] != path.stat().st_size:
         raise ValueError(f"Incomplete native {name} table")
+    if name == "matches":
+        names = pq.read_schema(path).names
+        for field in ("result_available_at", "completion_date"):
+            if field in names and field not in columns.split():
+                columns += " " + field
     return pq.read_table(path, columns=columns.split(), filters=filters, use_threads=False).to_pandas(
         use_threads=False
     )
@@ -241,7 +247,7 @@ def _fill(matches, graph, options):
             graph[loc] = item["value"]
 
 
-def read_tables(publications, population, overlay):
+def read_tables(publications, population, overlay, result_delay_minutes=DEFAULT_RESULT_DELAY_MINUTES):
     with ThreadPoolExecutor(max_workers=3) as pool:
         collection = list(pool.map(_season, publications))
     matches = pd.concat([frame for frame, _, _ in collection if len(frame)], ignore_index=True)
@@ -282,4 +288,11 @@ def read_tables(publications, population, overlay):
         season=matches.season_id.to_numpy(np.int64),
     )
     d["issue"] = d["kick"] // DAY * DAY
+    kickoff = pd.to_datetime(matches.kickoff_utc, unit="s", utc=True)
+    release = delayed_results(matches, kickoff, result_delay_minutes)
+    if "completion_date" in matches:
+        from ..features.history import completed_history_availability
+
+        release = completed_history_availability(matches.assign(kickoff_at=kickoff), release, None)
+    d["release"] = release.astype("datetime64[ns, UTC]").to_numpy(dtype="int64")
     return matches, d, {k: values[:, :, j] for j, k in enumerate(STAT_FIELDS)}, minutes

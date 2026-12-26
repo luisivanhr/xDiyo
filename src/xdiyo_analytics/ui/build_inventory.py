@@ -983,6 +983,8 @@ def build():
         for field in components[key]['fields']:
             field.pop('annotation', None)
     for field in stages['feature_options']['fields']:
+        if field['name'] == 'result_delay_minutes':
+            field.update(kind='number', min=0, step=1, help='Minimum minutes after kickoff before historical results are eligible. Team-form features default to 120. Leave disabled to preserve other recipes.')
         if field['name'].startswith('standings_') or field['name'] == 'schedule_history':
             field.pop('annotation', None)
     # Presentation schemas contain widgets, not Python signature internals.

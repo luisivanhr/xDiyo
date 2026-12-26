@@ -218,13 +218,14 @@ function render(){
   if(replay){
    if(recipe.native_preprocessing?.component==='input.TeamFormHistory'){
     const settings=recipe.native_preprocessing.params;
-    const controls=['appearance_window','minimum_context'];
+    const controls=['appearance_window','minimum_context','result_delay_minutes'];
     const fixed=Object.entries(settings).filter(([k])=>!controls.includes(k)&&k!=='ratings');
     content.append(section('Native team histories','Builder assembles the shared input panel. The selected network uses its own subset of the columns.',
      el('p',{text:'Source tables · '+recipe.data.tables.join(', ')}),
      el('p',{text:recipe.statistics_overlay?'Missing observations · '+recipe.statistics_overlay.keys.join(', ')+' from '+recipe.statistics_overlay.manifest_path:'Missing observations · no statistics backfill'}),
      fieldsEditor([manual('appearance_window','Recent team matches','number',20,{min:1,max:60,step:1}),
-                   manual('minimum_context','Minimum complete matches for game state','number',10,{min:1,max:60,step:1})],settings,changed),
+                   manual('minimum_context','Minimum complete matches for game state','number',10,{min:1,max:60,step:1}),
+                   manual('result_delay_minutes','Minimum minutes from kickoff to result','number',120,{min:0,step:1})],settings,changed),
      table({columns:['Preparation','Rule'],rows:fixed.map(([k,v])=>[k.replaceAll('_',' '),Array.isArray(v)?v.join(', '):v])})));
     content.append(section('Bayesian ratings','Attack, defensive vulnerability and league home advantage update jointly at each kickoff.',
      fieldsEditor(spec('ratings.BayesianParameters').fields,settings.ratings.params,changed)));

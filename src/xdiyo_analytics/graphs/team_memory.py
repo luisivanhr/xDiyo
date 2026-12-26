@@ -4,10 +4,14 @@ from math import exp2
 
 import numpy as np
 
+from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES, daily_admission
+
 DAY = 86_400_000_000_000
 
 
-def team_spells(kickoff_ns, teams, membership):
+def team_spells(
+    kickoff_ns, teams, membership, *, result_delay_minutes=DEFAULT_RESULT_DELAY_MINUTES, available_at=None
+):
     """Construct reusable team history indices on the UTC midnight calendar.
 
     Supply integer nanosecond kickoffs, home/away ID pairs, and annual roster
@@ -34,6 +38,8 @@ def team_spells(kickoff_ns, teams, membership):
     team = np.searchsorted(names, teams.ravel())
     kick = np.repeat(kickoff_ns, 2)
     cutoff = kick // DAY * DAY
+    admission = daily_admission(kickoff_ns, result_delay_minutes=result_delay_minutes, available_at=available_at)
+    ready = np.repeat(admission, 2)
     previous = np.full(len(team), -1, dtype=np.int64)
     steps = np.zeros_like(previous)
     event = np.zeros((len(team), 2))
@@ -51,17 +57,20 @@ def team_spells(kickoff_ns, teams, membership):
         moved = (np.diff(league) != 0) | np.isin(role[1:], [1, 2])
         spell = np.cumsum(np.r_[False, moved])[pos - 1]
         for block in np.split(rows, np.flatnonzero(np.diff(spell)) + 1):
-            spans.append(block)
+            ordered = block[np.argsort(ready[block], kind="stable")]
+            spans.append(ordered)
             event[block, 0] = (kick[block] - kick[block[0]]) / DAY
             # The source clock includes negative signed zeros. Preserve its floating-point order.
             elapsed = event[block, 0] / 180.0
             event[block, 1] = np.rint(np.log2(np.exp2(elapsed + steps[block] - steps[block[0]])) - elapsed)
-            curr, past = block[1:], block[:-1]
+            end = np.searchsorted(ready[ordered], cutoff[block], side="right")
+            curr, past = block[end > 0], ordered[end[end > 0] - 1]
             previous[curr] = past
             query[curr, 0] = event[past, 0] + (cutoff[curr] - kick[past]) / DAY
             query[curr, 1] = event[past, 1] + steps[curr] - steps[past]
     values = dict(
         last=previous,
+        admission=admission,
         step=steps,
         clock_event=event,
         query=query,
@@ -104,7 +113,7 @@ def decayed_team_history(calendar, observations, *, half_lives=(60, 180, 540), p
     days = d["days"][:n]
     entries = _buckets((entered - 1) // DAY + 1)
     issue = _buckets(days)
-    releases = _buckets(np.repeat(days + 1, 2))
+    releases = _buckets(np.repeat(d["admission"][:n] // DAY, 2))
     kicks = np.repeat(d["kick"][:n], 2)
     receiver = d["teams"][:n].ravel()
     mass = np.zeros((d["n"], len(scales)))
@@ -142,8 +151,8 @@ def decayed_team_history(calendar, observations, *, half_lives=(60, 180, 540), p
             age = (day * DAY - kicks[j]) / DAY
             weight = np.stack([np.exp2(-age / t) for t in scales], 1)
             weight *= (np.power(0.5, changes) * (kicks[j] >= reset[i]))[:, None]
-            mass[i] += weight
-            sums[i] += observations[j, :, None] * weight[:, None, :]
+            np.add.at(mass, i, weight)
+            np.add.at(sums, i, observations[j, :, None] * weight[:, None, :])
         if day in issue:
             j = issue[day]
             i = d["teams"][j]

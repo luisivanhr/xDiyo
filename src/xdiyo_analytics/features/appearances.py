@@ -5,7 +5,8 @@ from numbers import Integral
 
 import numpy as np
 
-from .history import _eligible_history_index
+from ..data.availability import DEFAULT_RESULT_DELAY_MINUTES
+from .history import _eligible_history_index, form_availability
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,7 @@ def appearance_windows(
     group_by=("team_id", "competition_id"),
     cutoffs=None,
     available_at=None,
+    result_delay_minutes=DEFAULT_RESULT_DELAY_MINUTES,
     head_to_head=False,
     venue="all",
 ):
@@ -78,6 +80,7 @@ def appearance_windows(
     """
     if isinstance(window, bool) or not isinstance(window, Integral) or window <= 0:
         raise ValueError("window must be a positive integer")
+    available_at = form_availability(history, available_at, result_delay_minutes)
     rows = _eligible_history_index(
         history,
         group_by=group_by,

@@ -5,6 +5,7 @@ from functools import cached_property
 import numpy as np
 import pandas as pd
 
+from ..data.availability import daily_admission
 from ..data.regulation import regulation_minutes, regulation_scores
 from . import form as op
 from .appearances import appearance_windows, game_state_summary
@@ -202,6 +203,7 @@ class FormEvaluator:
                 group_by=self.group_by,
                 cutoffs=self.issue,
                 available_at=self.release,
+                result_delay_minutes=0,
                 venue=venue,
                 head_to_head=h2h,
             )
@@ -296,12 +298,7 @@ class FormEvaluator:
         if isinstance(node, (op.ProjectedTable, op.DailyBayesianMeans, op.OpponentWalk)):
             played &= np.isfinite(self.goals).all(axis=1)
         regular = np.flatnonzero(played)
-        # A result delayed past the cutoff must disappear from that prefix,
-        # including its contribution to appearance counts and opponents.
-        previous = np.searchsorted(kick[regular], kick // DAY * DAY)
-        latest = np.r_[MISSING, np.maximum.accumulate(released[regular])][previous]
-        lastkick = np.r_[MISSING, kick[regular]][previous]
-        normal = played & (latest <= issue) & (lastkick < issue)
+        normal = played & (issue == kick // DAY * DAY)
         out = np.full((len(kick), 2), np.nan)
         if normal.any():
             out[normal] = self.compute(node, channel, regular)[normal[regular]]
@@ -322,6 +319,9 @@ class FormEvaluator:
 
         kick, teams, league, year, _, _ = self.calendar
         kick, teams, league, year = (a[rows] for a in (kick, teams, league, year))
+        # evaluate_features has applied the configured minimum. Unplayed or
+        # unknown rows are query-only targets of an isolated prefix.
+        clock = dict(available_at=_ns(self.release)[self.pair[rows]].max(axis=1), result_delay_minutes=0)
         if channel is not None:
             values = channel[self.pair[rows]]
         if isinstance(node, op.SeasonalCountContrast):
@@ -352,6 +352,7 @@ class FormEvaluator:
                 counts,
                 window=node.window,
                 policy=node.policy,
+                **clock,
             )
             return np.repeat(diff[:, [int(node.side == "against")]], 2, axis=1)
 
@@ -369,6 +370,7 @@ class FormEvaluator:
                     np.searchsorted(members, teams[use]),
                     goals[use],
                     kick[use] // DAY,
+                    admission_days=daily_admission(kick, **clock)[use] // DAY,
                     team_count=len(members),
                     scheduled=(len(members) - 1) * node.meetings,
                 )
@@ -384,6 +386,7 @@ class FormEvaluator:
                 membership=membership,
                 member_year=member_year,
                 parameters=node.parameters or BayesianParameters(),
+                **clock,
             )
             return result[:, :, int(node.field == "defence")]
         if isinstance(node, op.OpponentWalk):
@@ -394,11 +397,12 @@ class FormEvaluator:
                 league,
                 np.column_stack((goals, values)),
                 membership,
+                **clock,
                 half_life=node.half_life,
                 prior_mass=node.prior_mass,
             )
             return result[:, :, 1]
-        calendar = team_spells(kick, teams, membership)
+        calendar = team_spells(kick, teams, membership, **clock)
         if isinstance(node, op.TeamSpells):
             if node.field == "boundaries":
                 return calendar["query"][:, 1].reshape(-1, 2)
@@ -409,7 +413,7 @@ class FormEvaluator:
             counts = np.zeros(len(last))
             for block in calendar["blocks"]:
                 counts[block] = np.arange(len(block))
-            return counts.reshape(-1, 2)
+            return np.where(last >= 0, counts[last] + 1, 0).reshape(-1, 2)
         obs = values.ravel()
         valid = np.isfinite(obs)
         z, m = decayed_team_history(
