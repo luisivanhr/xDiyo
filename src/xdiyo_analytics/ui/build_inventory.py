@@ -977,6 +977,7 @@ def build():
     staking_widgets(components)
     from .graph_inventory import decorate as graph_widgets
     graph_widgets(components, stages)
+    _team_form_widgets(components)
     for key in ('features.DerivedStandings', 'features.SeasonCountdown', 'input.StandingsRun'):
         for field in components[key]['fields']:
             field.pop('annotation', None)
@@ -989,6 +990,41 @@ def build():
         for field in owner['fields']:
             field.pop('annotation', None)
     Path(__file__).with_name('inventory.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+
+
+def _team_form_widgets(components):
+    """Keep these nested, typed controls when rebuilding the saved catalog."""
+    from ..neural.team_form import NAMES, POPULATIONS
+
+    history = components['input.TeamFormHistory']
+    history['description'] = 'Native team histories from matches, team movements, full-time statistics and incidents.'
+    for option in history['fields']:
+        if option['name'] == 'ratings':
+            option.update(kind='component', components=['ratings.BayesianParameters'],
+                          initial_component='ratings.BayesianParameters',
+                          help='Gamma priors, movement parameters and discounts for the team histories.')
+        elif option['name'] in ('appearance_window', 'minimum_context'):
+            option.update(kind='number', primary=True, min=1, max=60, step=1)
+    split = components['splits.TeamFormWindows']
+    split['description'] = 'Training expands from 28 July 2017. Four tests from 2022/23 to 2025/26 use shared UTC dates. Scoring changes reporting only.'
+    for field in split['fields']:
+        training = field['name'] == 'train'
+        field.update(kind='select', choices=list(POPULATIONS), primary=True,
+                     title='Training population' if training else 'Scoring population',
+                     help='Choose the leagues used to fit all starts.' if training else
+                          'Euro 13 can also be evaluated after training on All 48.')
+    model = components['neural.TeamFormModel']
+    model['description'] = 'Open a saved NN recipe to build histories from native data on the four-fold calendar. CUDA fits one independent model per start and fold.'
+    fields = {f['name']: f for f in model['fields']}
+    fields['architecture'].update(
+        kind='select', primary=True, choices=list(NAMES.values()),
+        help='Use the training population specified by the architecture. Specialists support either population.')
+    fields['starts'].update(
+        title='Independent starts', kind='number', min=1, max=3, step=1, primary=True,
+        help='One to three starts in order from seeds 420, 421 and 422. Published metrics use three.')
+    fields['cuda_graphs'].update(
+        title='Use CUDA graphs', kind='boolean', primary=False,
+        help='Reuse the training computation for the fixed batch. Disable to run ordinary PyTorch operations on the GPU.')
 
 
 def _catboost_widgets(components):

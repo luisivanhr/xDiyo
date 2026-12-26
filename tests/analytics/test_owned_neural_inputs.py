@@ -71,7 +71,8 @@ def test_graph_plan_nested_metadata_is_isolated():
     from xdiyo_analytics.graphs.streaming import GroupPlan
     meta = pd.DataFrame({'notes': [{'parts': ['original']}]})
     context = SimpleNamespace(metadata=meta, X=pd.DataFrame({'x':[1.]}))
-    plan = GroupPlan(None, SimpleNamespace(fixture_features=('x',)), context, pd.Series([1]))
+    config = SimpleNamespace(fixture_features=('x',), boundary_memory=None)
+    plan = GroupPlan(None, config, context, pd.Series([1]))
     meta.at[0, 'notes']['parts'][0] = 'changed'
     context.X.iloc[0, 0] = 99
     assert plan.metadata.at[0, 'notes']['parts'] == ['original']

@@ -27,7 +27,16 @@ function notice(message,error=false){notification.textContent=message;notificati
 async function api(action,data={}){const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Builder-Token':token},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw Error(result.error);return result;}
 function action(fn){return async (...args)=>{try{await fn(...args);}catch(e){notice(e.message,true);}};}
 const changed=()=>{dirty=true;document.title='• Football experiment builder';syncNames();try{localStorage.setItem('football-builder-draft-v2',JSON.stringify(recipe));}catch{}};
-const preparationKey=()=>JSON.stringify([recipe.data,recipe.data_selection,recipe.statistics_overlay,recipe.league_timezones,recipe.stat_selection,recipe.features,recipe.feature_options,recipe.cutoff_hours,recipe.labels,recipe.target,recipe.assembly,recipe.ratings,recipe.history,recipe.split,recipe.split_options,recipe.feature_preset,recipe.preset_seasons,recipe.derived_features,recipe.context_features,recipe.identity_features,recipe.numeric_features,recipe.model?.component==='graphs.TemporalGraphModel'?recipe.model:null]);
+function selectedModel(){return catalog?.components?.find(c=>c.id===recipe.model?.component);}
+function modelPreparation(){
+ const model=recipe.model;
+ if(model?.component==='graphs.TemporalGraphModel')return model;
+ const owner=selectedModel();
+ if(!owner?.prepares_data)return null;
+ const params=Object.entries(model.params||{}).filter(([k])=>!owner.training_parameters?.includes(k));
+ return [model.component,params,recipe.config];
+}
+const preparationKey=()=>JSON.stringify([recipe.data,recipe.data_selection,recipe.statistics_overlay,recipe.native_preprocessing,recipe.league_timezones,recipe.stat_selection,recipe.features,recipe.feature_options,recipe.cutoff_hours,recipe.labels,recipe.target,recipe.assembly,recipe.ratings,recipe.history,recipe.split,recipe.split_options,recipe.feature_preset,recipe.preset_seasons,recipe.derived_features,recipe.context_features,recipe.identity_features,recipe.numeric_features,modelPreparation()]);
 const foldDetails=f=>(f.description?' · '+f.description:'')+' · '+f.train+' train / '+f.test+' test';
 function ratingSources(){
  const sources=Object.fromEntries(Object.entries(recipe.feature_options?.ratings||{}).map(([name,value])=>[name,value?.component]));
@@ -127,6 +136,7 @@ function modal(...children){document.querySelector('#modal-content').replaceChil
 
 function render(){
  syncNames();
+ const replay=selectedModel()?.replay_only;
  content.replaceChildren();const definition=stages.find(s=>s[0]===stage);document.querySelector('#stage-title').textContent=definition[1];document.querySelector('#stage-help').textContent=definition[2];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.stage===stage));
  const zoo=recipe.config?.first_xgb_zoo;
@@ -164,6 +174,24 @@ function render(){
   const selector=el('select',{'aria-label':'Training target',onchange:e=>set('target',e.target.value)});Object.keys(recipe.labels).forEach(n=>selector.append(el('option',{value:n,text:n})));selector.value=recipe.target;
   content.append(section('Dataset layout','Select the label and row layout consumed by the downstream model.',el('label',{class:'inline'},'Target',selector),options('assembly')));
  }else if(stage==='features'){
+  if(replay){
+   if(recipe.native_preprocessing?.component==='input.TeamFormHistory'){
+    const settings=recipe.native_preprocessing.params;
+    const controls=['appearance_window','minimum_context'];
+    const fixed=Object.entries(settings).filter(([k])=>!controls.includes(k)&&k!=='ratings');
+    content.append(section('Native team histories','Builder assembles the shared input panel. The selected network uses its own subset of the columns.',
+     el('p',{text:'Source tables · '+recipe.data.tables.join(', ')}),
+     el('p',{text:recipe.statistics_overlay?'Missing observations · '+recipe.statistics_overlay.keys.join(', ')+' from '+recipe.statistics_overlay.manifest_path:'Missing observations · no statistics backfill'}),
+     fieldsEditor([manual('appearance_window','Recent team matches','number',20,{min:1,max:60,step:1}),
+                   manual('minimum_context','Minimum complete matches for game state','number',10,{min:1,max:60,step:1})],settings,changed),
+     table({columns:['Preparation','Rule'],rows:fixed.map(([k,v])=>[k.replaceAll('_',' '),Array.isArray(v)?v.join(', '):v])})));
+    content.append(section('Bayesian ratings','Attack, defensive vulnerability and league home advantage update jointly at each kickoff.',
+     fieldsEditor(spec('ratings.BayesianParameters').fields,settings.ratings.params,changed)));
+    return;
+   }
+   content.append(section('Historical inputs','This model builds its own features. Inspect preparation to see the available columns and the dates for each fold.'));
+   return;
+  }
   content.append(optionalComponent('Feature bank preset','feature_preset','preparation.FeatureBankPreset','Generate a configurable bank of historical features with stable ordering. Explicit named features below are additional. Remove them if reproducing only the preset.'));
   content.append(section('Preset discovery','Disabled uses identities found in common outer-training rows. Explicit seasons choose the development population without consulting held-out seasons.',fieldsEditor([manual('preset_seasons','Discovery seasons','multiselect',null,{discovery:'seasons',help:'Choose only development seasons. This controls statistic availability discovery, not model training or evaluation membership.'})],recipe,()=>changed())));
   content.append(section('Named features','Choose a raw Stat as a source, then wrap it in Lag, RollingMean, EMA or another historical operator. Wrap a team reducer in History Inspector to reset across gaps in usable observations without removing fixtures. Current-match raw observations cannot be used directly as predictors.',featureMapEditor(recipe.features,v=>set('features',v))));
@@ -187,6 +215,10 @@ function render(){
   content.append(section('Fitted preparation','These reporters run inside each fit, excluding early-stopping and calibration rows. Under Model & training, select Features from for feature selection and Weights from for class balancing.',analysisTitle('fitted'),mapEditor(recipe.fitted_reporters,v=>set('fitted_reporters',v),{componentCategory:['pre_reporter']})));
  }else if(stage==='model'){
   content.append(section('Estimator','Parameters and explanations come from the maintained catalog. Additional settings expose optional controls. Installed optional estimators appear in this catalog.',componentEditor(recipe.model,v=>{const previous=recipe.model?.component;set('model',v);if(previous!==v?.component)render();},['model'])));
+  if(replay){
+   content.append(section('Historical evaluation','The recipe supplies the preprocessing and training schedule. Use Evaluation to choose the folds to run.'));
+   return;
+  }
   if(recipe.model?.component==='neural.HeatmapCNNModel')content.append(section('Standalone heatmap CNN','Select historically wrapped Heatmap features (Lag, RollingMean or EMA). Complete grids of the same resolution are inferred automatically. Choose classification or regression and the corresponding labels. Reconstruction is optional and off by default.',el('button',{text:'Use native CNN preprocessing',onclick:()=>{recipe.preprocessors=[];recipe.adapter=null;recipe.target_transformer=null;recipe.prediction_methods=recipe.model.params?.task==='regression'?['predict']:['predict','predict_proba'];changed();render();}})));
   if(recipe.model?.component==='graphs.TemporalGraphModel')content.append(section('Temporal graph setup','The graph uses native home-outcome labels and owns masked scaling. It builds its event store from selected history and team movements. Use chronological training, validation and test folds with enough gap for the issuance policy.',el('button',{text:'Use native graph labels and preprocessing',onclick:()=>{recipe.preprocessors=[];recipe.adapter=null;recipe.target_transformer=null;recipe.labels={result:{component:'labels.Outcome',params:{perspective:'home'}}};recipe.target='result';recipe.assembly.layout='match';recipe.cutoff_hours=null;if(recipe.feature_options)delete recipe.feature_options.cutoffs;recipe.prediction_methods=['predict','predict_proba'];changed();render();}})));
   if(recipe.model?.component?.startsWith('composition.'))content.append(section('Composition boundaries','Configure each child through its own adapter and preprocessing pipeline. Chronological stacks fit the meta-model on earlier out-of-fold predictions. Top-level preprocessing, target scaling and calibration must be disabled.',el('button',{text:'Disable top-level wrappers',onclick:()=>{recipe.preprocessors=[];recipe.adapter=null;recipe.target_transformer=null;if(recipe.candidate)delete recipe.candidate.calibration;changed();render();}})));
@@ -201,6 +233,10 @@ function render(){
   content.append(optionalComponent('Custom training adapter','adapter','training.BoostingAdapter','Only needed to override the automatic adapter. Iterative Adapter supports SGD-style partial_fit training controls; Boosting Adapter supports native validation.',['training.EstimatorAdapter','training.BoostingAdapter','training.IterativeAdapter']));
   content.append(section('Candidate, feature selection and training controls','Missing fitting rows are kept by default. Missing fit rows optionally excludes only fitting matches missing explicitly required constructed model columns, before imputation. Validation, calibration and test populations remain unchanged. Validation, stopping, scheduling, restart and custom fit statistics depend on adapter support.',options('candidate')));
  }else if(stage==='search'){
+  if(replay){
+   content.append(section('Fixed training schedule','To compare models, open their saved recipes and run the same evaluation folds.'));
+   return;
+  }
   content.append(optional('Enable model selection','search',()=>{
     recipe.search.options??={metrics:['mse']};recipe.search.split??={component:'splits.MatchKFold',params:{n_splits:3}};
     return el('div',{},el('h3',{text:'Parameter grid'}),el('p',{class:'help',text:'Select a model, preprocessing or fitted-reporter parameter and add its candidate values. The search evaluates their combinations on inner splits. The outer test remains reserved for evaluating the selected model.'}),gridEditor(),
@@ -209,6 +245,11 @@ function render(){
       fieldsEditor([manual('nested','Repeat selection within each outer fold','boolean',false,{help:'Disabled: tune inside one outer training set, then evaluate its untouched holdout. Enabled: repeat that search independently within each outer fold; this costs more fits.'})],recipe.search,()=>changed()));
   }));
  }else if(stage==='execution'){
+  if(replay){
+   content.append(section('Historical evaluation','Each fold fits on its own training rows. Builder saves results and reports for later review.',componentEditor(recipe.execution,v=>set('execution',v),null,['training.ExecutionPolicy'])));
+   content.append(section('Run settings','Reuse a completed run or train again.',options('run')));
+   return;
+  }
   content.append(optionalComponent('Export tables and fitted models','artifact_export','experiments.ArtifactExport','Optionally export report tables, predictions and selected feature lists. Save each evaluated fold model and verify that reloading preserves its predictions. This runs after training or reuse.'));
   content.append(section('Parallel processing and device','One fold is one job. Select CPU or a device supported by the chosen model.',componentEditor(recipe.execution,v=>set('execution',v),null,['training.ExecutionPolicy'])));
   content.append(optionalComponent('Save training checkpoints','checkpoint','training.CheckpointPolicy','Recover intermediate training only when the adapter supports resumable fitting. Completed runs and search candidates are saved independently.'));
@@ -223,6 +264,10 @@ function render(){
   const saved=el('div');content.append(section('Saved runs','Open a retained report without loading data or fitting a model.',el('button',{text:'List saved runs',onclick:action(async()=>{const data=await api('runs',{recipe});saved.replaceChildren();if(!data.runs.length)saved.append(el('p',{class:'empty',text:'No saved runs in this experiment yet.'}));data.runs.forEach(r=>saved.append(el('div',{class:'saved-run'},el('span',{text:r.name}),el('button',{text:'Open report',onclick:action(async()=>{const result=await api('load_run',{recipe,id:r.id});saved.replaceChildren(showHtml(result.html));})}))));})}),saved));
   content.append(section('Latest job','Preparation is inspectable before training.',el('div',{id:'job-result'})));if(job)refreshJob(false);
  }else if(stage==='prediction'){
+  if(replay){
+   content.append(section('Historical results only','Open Run & results to review held-out matches. This recipe does not support future fixtures.'));
+   return;
+  }
   content.append(section('Saved model and fixture alignment','Use a model artifact from a trusted producer. Prediction uses the data and features configured in this recipe, including the full history.',fieldsEditor([manual('model_path','Saved model folder','text','',{required:true,help:'Folder created by Save model. The retained model includes its fitted preprocessing.'}),...catalog.stages.prediction.fields,manual('serializer','Custom serializer','component',null,{components:['training.JoblibSerializer','training.BayesianScoreSerializer','graphs.TemporalGraphSerializer','neural.HeatmapCNNSerializer'],help:'Optional serialization backend. Disabled uses the saved artifact’s ordinary model loader.'})],recipe.prediction,()=>changed()),el('button',{class:'primary',text:'Predict selected fixtures',onclick:()=>start('predict')})));
   content.append(el('div',{id:'job-result'}));if(job)refreshJob(false);
  }
@@ -256,6 +301,7 @@ if(stage==='prediction'&&data.action!=='predict')return;
  const host=document.querySelector('#job-result');if(host){host.replaceChildren(el('p',{text:data.message}));if(data.preview){host.append(showPreview(data.preview));}if(data.status==='complete'&&data.action==='run'){
   host.append(el('p',{class:'path help',text:(data.reused?'Loaded retained results · ':'Saved · ')+data.path}));
   host.append(el('button',{text:'Open report',onclick:action(async()=>{const r=await api('report',{id});host.append(showHtml(r.html));})}));
+  if(data.replay_only)return;
   const path=el('input',{placeholder:'experiments/saved_models/lasso','aria-label':'Model save folder'}),fold=el('input',{type:'number',min:0,placeholder:'Fold index (if needed)','aria-label':'Model fold index'}),refit=el('input',{type:'checkbox','aria-label':'Save final refitted model'});
   host.append(el('h3',{text:'Save a fitted model'}),el('div',{class:'inline'},path,fold,el('label',{},refit,' Final refit'),el('button',{text:'Save model',onclick:action(async()=>{const r=await api('save_model',{id,path:path.value,fold_id:fold.value===''?null:Number(fold.value),refit:refit.checked});notice('Model saved to '+r.path);})})));
  }}if(poll&&['queued','running'].includes(data.status))setTimeout(()=>refreshJob(),1500);

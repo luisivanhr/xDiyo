@@ -110,6 +110,8 @@ def _preparation_preview(prepared):
 
 def _fold_description(metadata, fold):
     """Human-readable population and season context for the fold picker."""
+    if fold.metadata.get('description'):
+        return str(fold.metadata['description'])
     train, test = metadata.iloc[fold.train], metadata.iloc[fold.test]
     parts = []
     league_column = 'source_league' if 'source_league' in metadata else 'competition_id'
@@ -201,6 +203,8 @@ class BuilderState:
     def start(self, action, recipe):
         job_id = str(uuid.uuid4())
         job = {'id': job_id, 'action': action, 'status': 'queued', 'message': 'Waiting for the current job', 'recipe': self.recipe_paths(recipe)}
+        if self.catalog.replay_only(job['recipe'].get('model')):
+            job['replay_only'] = True
         self.jobs[job_id] = job
         def work():
             job.update(status='running', message={'prepare': 'Loading histories and preparing features and folds',
@@ -537,6 +541,8 @@ class BuilderState:
             return {'html': render_result_report(result, recipe, spatial_transport=self.spatial_transport())}
         if route == 'save_model':
             from ..training import save_model
+            if self.jobs[request['id']].get('replay_only'):
+                raise ValueError('Historical replay saves results and reports only.')
             result = self._object(self.jobs[request['id']])
             model = result.refit if request.get('refit') else result.training
             if model is None:

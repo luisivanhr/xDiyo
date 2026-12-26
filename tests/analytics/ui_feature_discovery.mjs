@@ -45,7 +45,7 @@ async function harness({deferred=false,previewData=preview,foldIds=null,publicat
  const query=id=>id==='#job-result'?null:elements.get(id)||elements.set(id,new Element()).get(id);
  const recipe={version:1,data:{data_root:'synthetic',seasons:['24_25']},features:{corners_mean:{component:'features.RollingMean',params:{window:5}}},labels:{corners:{}},target:'corners',assembly:{layout:'match'},ratings:{},history:{},feature_options:{},split:{component:'splits.TemporalSplit'},split_options:{},pre_reporters:{plot:{component:'reporting.FeatureDistributionReporter',params:{}}},fitted_reporters:{},post_reporters:{},analysis_options:{},stat_selection:null};
  recipe.fold_ids=structuredClone(foldIds);
- const catalog={recipe,components:[],metrics:[],bundles:{},stages:Object.fromEntries(['data','history','stat_selection','assembly','feature_options','rating_options','candidate','run','split_options'].map(k=>[k,{fields:[]}]))};
+ const catalog={recipe,components:[{id:'neural.TeamFormModel',prepares_data:true,replay_only:true,training_parameters:['starts','cuda_graphs']}],metrics:[],bundles:{},stages:Object.fromEntries(['data','history','stat_selection','assembly','feature_options','rating_options','candidate','run','split_options'].map(k=>[k,{fields:[]}]))};
  let release;
  const jobResponse=new Promise(resolve=>{release=resolve;});
  const fetch=async(url,options)=>{
@@ -215,4 +215,25 @@ test('a selected run without full discovery supplies only local post choices',as
  assert.match(h.discovery.fold_ids[0].label,/outer 1/);
  h.app.testState().recipe.fold_ids=[0];h.app.changed();
  assert.deepEqual(h.discovery.fold_ids,[]); // The retained preview was evaluated for a different selection.
+});
+
+test('native NN recipe exposes team history settings and invalidates a stale fold preview',async()=>{
+ const h=await harness();
+ const recipe=h.app.testState().recipe;
+ const file=new URL('../../examples/recipes/nn-architectures/NN_native_04_joint_13_score13.json',import.meta.url);
+ Object.assign(recipe,JSON.parse(readFileSync(file,'utf8')));
+ h.app.changed();
+ await h.navigate('Features & ratings');
+ const words=node=>[node?.text||'',...(node?.children||[]).flatMap(words)];
+ const view=words(h.query('#content')).join(' ');
+ assert.match(view,/Native team histories/);
+ assert.match(view,/Bayesian ratings/);
+ assert.match(view,/team_seasons/);
+ assert.match(view,/shotsOffGoal/);
+ assert.doesNotMatch(view,/\.npz/);
+ await h.query('#prepare').onclick();await flush();
+ assert.ok(h.app.testState().preparedColumns);
+ recipe.native_preprocessing.params.appearance_window=15;
+ h.app.changed();
+ assert.equal(h.app.testState().preparedColumns,null);
 });
