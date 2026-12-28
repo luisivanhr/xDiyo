@@ -518,6 +518,13 @@ def build():
                 f['choices']=[v for v in ['overall','per_fold','timeline'] if v in f.get('choices', ['overall','per_fold'])]
             if f['name']=='type' and c['id']=='reporting.FeatureTimeline':f['choices']=['overall','per_fold','timeline']
             if f['name']=='partition' and c['category']=='post_reporter' and c['id'] not in ('reporting.LearningCurveReporter','reporting.CoefficientReporter','reporting.FeatureImportanceReporter','reporting.ExperimentLeaderboardReporter'):f['choices']=['score','test']
+            if c['id']=='reporting.CalibrationMonitorReporter':
+                if name=='ratings':f.update(kind='list',item={'kind':'text'},help='Names of retained Bayesian rating runs. Omit to monitor all named Bayesian runs.')
+                if name=='pooling':f.update(kind='select',choices=['first','last','occurrences'],help='Repeated fold observations must not be counted twice in the same rolling path.')
+                if name in ('window_days','min_matches','n_bins','block_days','bootstrap_samples'):f.update(kind='number',min=1,step=1,primary=True)
+                if name=='baseline':f.update(kind='text',help='Optional incumbent rating source; defaults to the first selected source.')
+                if name=='as_of':f.update(kind='text',help='Optional UTC monitoring time; only results released by then are scored.')
+                if name=='allow_kickoff_proxy':f.update(kind='boolean',help='Opt in to retrospective kickoff-proxy releases. Off by default.')
             if c['id']=='reporting.RatingReporter':
                 if name=='ratings':f.update(hidden=True,help='Automatically discovers retained feature ratings and fitted Bayesian rating models. Choose the rating source in the rendered report.')
                 if name=='interval':f.update(title='Glicko band coverage',kind='number',min=0.001,max=0.999,step=0.01,primary=True,help='Glicko rating uncertainty coverage. Default 0.95 gives rating plus/minus 1.96 rating deviations.')

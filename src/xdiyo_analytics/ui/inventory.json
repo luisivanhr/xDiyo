@@ -7062,6 +7062,170 @@
       ],
       "accepts_extra": false
     },
+    "reporting.CalibrationMonitorReporter": {
+      "id": "reporting.CalibrationMonitorReporter",
+      "title": "CalibrationMonitorReporter",
+      "category": "post_reporter",
+      "description": "Monitor direct Bayesian H/D/A probabilities and expected goals over time.",
+      "fields": [
+        {
+          "name": "type",
+          "title": "Analysis scope",
+          "required": false,
+          "kind": "text",
+          "default": "overall",
+          "choices": [
+            "overall",
+            "per_fold",
+            "timeline"
+          ],
+          "help": "Overall combines the selected evaluation rows in one study. Per fold provides a separate view of each split. Timeline preserves chronological order.",
+          "primary": true
+        },
+        {
+          "name": "partition",
+          "title": "Rows to analyze",
+          "required": false,
+          "kind": "text",
+          "default": "test",
+          "choices": [
+            "score",
+            "test"
+          ],
+          "help": "Choose the rows analyzed. Training rows describe fitting data; test contains held-out predictions; score is the configured scoring subset of test.",
+          "primary": true
+        },
+        {
+          "name": "pooling",
+          "title": "Pooling",
+          "required": false,
+          "kind": "select",
+          "default": "first",
+          "choices": [
+            "first",
+            "last",
+            "occurrences"
+          ],
+          "help": "Repeated fold observations must not be counted twice in the same rolling path.",
+          "primary": false
+        },
+        {
+          "name": "ratings",
+          "title": "Ratings",
+          "required": false,
+          "kind": "list",
+          "default": null,
+          "help": "Names of retained Bayesian rating runs. Omit to monitor all named Bayesian runs.",
+          "primary": false,
+          "item": {
+            "kind": "text"
+          }
+        },
+        {
+          "name": "baseline",
+          "title": "Baseline",
+          "required": false,
+          "kind": "text",
+          "default": null,
+          "help": "Optional incumbent rating source; defaults to the first selected source.",
+          "primary": false
+        },
+        {
+          "name": "window_days",
+          "title": "Window days",
+          "required": false,
+          "kind": "number",
+          "default": 90,
+          "help": "Window days for CalibrationMonitorReporter. Default: 90.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "min_matches",
+          "title": "Min matches",
+          "required": false,
+          "kind": "number",
+          "default": 50,
+          "help": "Min matches for CalibrationMonitorReporter. Default: 50.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "n_bins",
+          "title": "N bins",
+          "required": false,
+          "kind": "number",
+          "default": 10,
+          "help": "N bins for CalibrationMonitorReporter. Default: 10.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "block_days",
+          "title": "Block days",
+          "required": false,
+          "kind": "number",
+          "default": 28,
+          "help": "Block days for CalibrationMonitorReporter. Default: 28.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "bootstrap_samples",
+          "title": "Bootstrap samples",
+          "required": false,
+          "kind": "number",
+          "default": 1000,
+          "help": "Bootstrap samples for CalibrationMonitorReporter. Default: 1000.",
+          "step": 1,
+          "primary": true,
+          "min": 1
+        },
+        {
+          "name": "interval",
+          "title": "Interval",
+          "required": false,
+          "kind": "number",
+          "default": 0.95,
+          "help": "Interval for CalibrationMonitorReporter. Default: 0.95.",
+          "step": "any",
+          "primary": false
+        },
+        {
+          "name": "seed",
+          "title": "Seed",
+          "required": false,
+          "kind": "number",
+          "default": 420,
+          "help": "Seed used for reproducible optimization attempts.",
+          "step": 1,
+          "primary": false
+        },
+        {
+          "name": "as_of",
+          "title": "As of",
+          "required": false,
+          "kind": "text",
+          "default": null,
+          "help": "Optional UTC monitoring time; only results released by then are scored.",
+          "primary": false
+        },
+        {
+          "name": "allow_kickoff_proxy",
+          "title": "Allow kickoff proxy",
+          "required": false,
+          "kind": "boolean",
+          "default": false,
+          "help": "Opt in to retrospective kickoff-proxy releases. Off by default.",
+          "primary": false
+        }
+      ],
+      "accepts_extra": false
+    },
     "reporting.PredictionTimelineReporter": {
       "id": "reporting.PredictionTimelineReporter",
       "title": "PredictionTimelineReporter",

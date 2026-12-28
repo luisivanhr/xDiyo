@@ -38,3 +38,6 @@ __all__ += ['binned_explorer']
 
 from .saved import SavedResults, load_saved_results, report_config, report_from_saved
 __all__ += ["SavedResults", "load_saved_results", "report_config", "report_from_saved"]
+
+from .calibration_monitor import CalibrationMonitorReporter
+__all__ += ["CalibrationMonitorReporter"]
